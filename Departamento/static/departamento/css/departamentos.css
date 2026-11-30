@@ -1,0 +1,520 @@
+:root {
+    --department-ink: #17213a; /* Guarda a cor principal usada no texto. */
+    --department-muted: #77869d; /* Define a cor de textos secundários. */
+    --department-line: #dfe6f0; /* Mantém bordas e divisórias suaves. */
+    --department-canvas: #f4f6fb; /* Define o fundo claro das páginas do app. */
+    --department-accent: #5146ed; /* Destaca ações e elementos importantes. */
+    --department-accent-dark: #4035d5; /* Oferece uma variação mais escura para interação. */
+    --department-highlight: #f0eeff; /* Marca áreas pequenas sem competir com o conteúdo. */
+    --department-danger: #d6455d; /* Destaca mensagens de erro. */
+}
+
+body {
+    min-width: 320px; /* Evita que a interface fique estreita demais para ler. */
+    margin: 0; /* Remove a margem padrão do navegador. */
+    color: var(--department-ink); /* Aplica a cor principal aos textos comuns. */
+    background: var(--department-canvas); /* Diferencia o conteúdo do fundo da página. */
+    font-family: 'Manrope', sans-serif; /* Mantém a tipografia uniforme com alternativa genérica. */
+}
+
+.department-page {
+    min-height: 100vh; /* Mantém o conteúdo cobrindo pelo menos a altura da janela. */
+}
+
+.create-page-header {
+    margin-bottom: 24px; /* Separa o título da área de formulário. */
+}
+
+.create-page-header h1 {
+    margin: 12px 0 2px; /* Controla a distância do título aos textos próximos. */
+    font-size: 2rem; /* Dá hierarquia ao título da página. */
+    line-height: 1.2; /* Mantém linhas do título próximas e legíveis. */
+}
+
+.create-page-header p {
+    margin: 0; /* Remove espaços padrão antes e depois do parágrafo. */
+    color: var(--department-muted); /* Mostra que a descrição é texto secundário. */
+    font-size: 0.9rem; /* Mantém a orientação menor que o título. */
+}
+
+.department-back-button {
+    display: inline-flex; /* Alinha o texto dentro de um link com aparência de botão. */
+    min-height: 44px; /* Garante uma área confortável para toque. */
+    align-items: center; /* Centraliza o texto verticalmente. */
+    padding: 10px 18px; /* Cria espaço interno ao redor do rótulo. */
+    border-radius: 8px; /* Suaviza os cantos do botão de retorno. */
+    color: #fff; /* Mantém o texto legível sobre o fundo colorido. */
+    background: var(--department-accent); /* Identifica o link como ação. */
+    font-size: 0.875rem; /* Mantém o texto compacto. */
+    font-weight: 800; /* Destaca a ação de retorno. */
+    text-decoration: none; /* Remove o sublinhado padrão do link. */
+    transition: background-color 0.2s ease; /* Suaviza a mudança de cor ao interagir. */
+}
+
+.department-back-button:hover {
+    background: var(--department-accent-dark); /* Indica que o botão está sob o ponteiro. */
+}
+
+.department-form-panel {
+    width: min(820px, 100%); /* Limita a largura e evita sair da tela. */
+    margin: 0 auto; /* Centraliza o painel horizontalmente. */
+    padding: 28px 32px 32px; /* Separa os campos das bordas do painel. */
+    border: 1px solid var(--department-line); /* Delimita o painel com uma linha suave. */
+    border-radius: 12px; /* Agrupa os campos visualmente em um painel. */
+    background: #fff; /* Mantém o formulário em uma superfície de alto contraste. */
+    box-shadow: 0 4px 16px rgb(23 33 58 / 5%); /* Separa o painel do fundo sem sombra pesada. */
+}
+
+.department-header,
+.panel-heading,
+.list-heading,
+.department-actions {
+    display: flex; /* Organiza conteúdos relacionados em uma linha. */
+    align-items: center; /* Alinha os elementos pelo centro vertical. */
+    justify-content: space-between; /* Mantém grupos afastados nas extremidades. */
+    gap: 16px; /* Evita que elementos encostem quando houver pouco espaço. */
+}
+
+.department-header {
+    margin-bottom: 20px; /* Separa o cabeçalho das ações seguintes. */
+}
+
+.department-eyebrow {
+    margin: 0 0 5px; /* Mantém uma distância pequena do título abaixo. */
+    color: var(--department-accent); /* Usa cor de destaque para o rótulo. */
+    font-size: 0.75rem; /* Faz o rótulo ficar menor que o título principal. */
+    font-weight: 800; /* Reforça uma palavra curta de contexto. */
+    text-transform: uppercase; /* Mantém o padrão visual de rótulo. */
+}
+
+.department-header h1 {
+    margin: 0; /* Remove o espaço padrão para controlar o cabeçalho. */
+    font-size: 1.8rem; /* Destaca o nome da página. */
+}
+
+.department-description,
+.panel-heading p {
+    margin: 5px 0 0; /* Separa a descrição do título e remove outras margens. */
+    color: var(--department-muted); /* Diferencia o texto auxiliar do conteúdo principal. */
+    font-size: 0.9rem; /* Mantém a descrição em tamanho secundário. */
+}
+
+.department-count {
+    display: grid; /* Empilha o número e seu rótulo. */
+    min-width: 112px; /* Evita que a contagem encolha demais. */
+    padding: 12px 16px; /* Cria espaço ao redor da contagem. */
+    border: 1px solid var(--department-line); /* Delimita a área do total. */
+    border-radius: 8px; /* Suaviza os cantos do contador. */
+    background: #fff; /* Mantém o contador visível sobre o fundo. */
+    text-align: center; /* Alinha número e rótulo em coluna. */
+}
+
+.department-count strong {
+    color: var(--department-accent-dark); /* Realça o valor numérico. */
+    font-size: 1.25rem; /* Mostra o total com mais destaque que seu rótulo. */
+}
+
+.department-count span,
+.list-total {
+    color: var(--department-muted); /* Mantém a legenda menos forte que o total. */
+    font-size: 0.75rem; /* Evita competir com nomes e títulos. */
+}
+
+html[data-app-theme="dark"] .department-count {
+    border-color: var(--global-border); /* Usa a borda definida pelo tema escuro global. */
+    background: var(--global-card); /* Mantém o contador na superfície do tema atual. */
+}
+
+html[data-app-theme="dark"] .department-count strong {
+    color: var(--global-text); /* Ajusta o número para contraste no tema escuro. */
+}
+
+html[data-app-theme="dark"] .department-count span {
+    color: var(--global-muted); /* Mantém a legenda legível no tema escuro. */
+}
+
+.department-layout {
+    display: block; /* Mantém o painel em fluxo normal nesta composição. */
+}
+
+.department-toolbar {
+    display: flex; /* Organiza as ações da página em uma linha. */
+    justify-content: flex-end; /* Encosta o botão de cadastro no lado direito. */
+    margin-bottom: 20px; /* Separa a ação do painel de resultados. */
+}
+
+.department-panel {
+    min-width: 0; /* Permite que o painel encolha sem estourar a grade. */
+    padding: 22px; /* Afasta tabela e cabeçalho das bordas. */
+    border: 1px solid var(--department-line); /* Delimita o painel com contraste suave. */
+    border-radius: 8px; /* Mantém os cantos dentro do padrão visual. */
+    background: #fff; /* Separa a área de dados do fundo da página. */
+}
+
+.panel-heading {
+    justify-content: flex-start; /* Mantém título e descrição juntos no início da linha. */
+    margin-bottom: 20px; /* Separa o cabeçalho da tabela. */
+}
+
+.panel-heading h2 {
+    margin: 0; /* Retira margens padrão do título dentro do painel. */
+    font-size: 1.05rem; /* Define hierarquia abaixo do título da página. */
+}
+
+.panel-mark {
+    display: grid; /* Centraliza o símbolo dentro do quadrado. */
+    width: 36px; /* Mantém a largura do ícone estável. */
+    height: 36px; /* Mantém o ícone quadrado. */
+    flex: 0 0 36px; /* Impede que o ícone encolha quando o texto cresce. */
+    place-items: center; /* Alinha o símbolo nos dois eixos. */
+    border-radius: 8px; /* Suaviza o fundo do símbolo. */
+    color: var(--department-accent-dark); /* Mantém o ícone contrastante no destaque claro. */
+    background: var(--department-highlight); /* Cria uma área suave atrás do ícone. */
+    font-size: 1.2rem; /* Torna o símbolo fácil de identificar. */
+}
+
+.department-form-panel,
+.department-form-panel * {
+    box-sizing: border-box; /* Inclui bordas e espaços internos nas dimensões do painel. */
+}
+
+.department-form-heading {
+    display: flex; /* Coloca ícone e textos lado a lado. */
+    align-items: flex-start; /* Alinha o topo do ícone ao começo do texto. */
+    gap: 14px; /* Evita que o ícone encoste no título. */
+    padding-bottom: 22px; /* Reserva espaço antes da linha divisória. */
+    margin-bottom: 24px; /* Separa o cabeçalho dos campos. */
+    border-bottom: 1px solid var(--department-line); /* Divide o título da área editável. */
+}
+
+.department-form-heading h2 {
+    margin: 0; /* Evita margens padrão junto ao ícone. */
+    font-size: 1.25rem; /* Destaca o título do formulário sem competir com o da página. */
+    line-height: 1.3; /* Mantém títulos quebrados em linhas legíveis. */
+}
+
+.department-form-heading p {
+    margin: 4px 0 0; /* Coloca o texto auxiliar logo abaixo do título. */
+    color: var(--department-muted); /* Diferencia a explicação do título principal. */
+    font-size: 0.875rem; /* Mantém o texto auxiliar em tamanho secundário. */
+}
+
+.form-icon {
+    display: inline-flex; /* Centraliza o símbolo sem ocupar a linha inteira. */
+    align-items: center; /* Alinha o símbolo verticalmente. */
+    justify-content: center; /* Alinha o símbolo horizontalmente. */
+    width: 38px; /* Define a largura fixa do ícone. */
+    height: 38px; /* Define a altura fixa do ícone. */
+    flex: 0 0 38px; /* Evita que o ícone seja comprimido pelo texto. */
+    border-radius: 6px; /* Suaviza os cantos da área do símbolo. */
+    background: var(--department-highlight); /* Destaca o ícone sem criar um botão. */
+    color: var(--department-accent); /* Usa a cor principal de destaque no símbolo. */
+    font-size: 1.25rem; /* Deixa o símbolo visível dentro da área fixa. */
+    font-weight: 800; /* Mantém o traço do símbolo forte. */
+}
+
+.department-form-heading .dialog-close {
+    margin-left: auto; /* Empurra o controle de fechar para a ponta oposta. */
+}
+
+.department-form-panel form {
+    display: grid; /* Mantém os blocos do formulário empilhados. */
+}
+
+.department-form-fields {
+    display: grid; /* Alinha os grupos de campo em uma coluna. */
+    gap: 18px; /* Mantém a mesma distância entre os grupos. */
+}
+
+.department-field-group {
+    display: grid; /* Empilha o rótulo e o controle correspondente. */
+    min-width: 0; /* Permite textos e campos encolherem dentro do painel. */
+    gap: 7px; /* Mantém o rótulo próximo do campo. */
+}
+
+.form-field {
+    margin: 0; /* Remove margens padrão dos rótulos. */
+    color: var(--department-ink); /* Mantém contraste alto para o nome do campo. */
+    font-size: 0.8125rem; /* Diferencia rótulos do conteúdo digitado. */
+    font-weight: 800; /* Torna claro qual campo o texto identifica. */
+}
+
+.department-form-panel input,
+.department-form-panel textarea {
+    width: 100%; /* Alinha controles com a largura do grupo. */
+    padding: 10px 12px; /* Cria espaço para ler e editar os valores. */
+    border: 1px solid var(--department-line); /* Delimita os controles de entrada. */
+    border-radius: 6px; /* Mantém cantos suaves nos campos. */
+    color: var(--department-ink); /* Mantém o conteúdo digitado legível. */
+    background: #fff; /* Separa o campo do painel ao redor. */
+    font: inherit; /* Reutiliza a família tipográfica da interface. */
+    font-size: 0.875rem; /* Ajusta a leitura dos valores inseridos. */
+    min-height: 44px; /* Garante altura suficiente para interação por toque. */
+}
+
+.department-form-panel textarea {
+    min-height: 128px; /* Reserva espaço para descrições com mais de uma frase. */
+    resize: vertical; /* Permite aumentar a área sem deformar o layout na horizontal. */
+}
+
+.department-form-panel input:focus,
+.department-form-panel textarea:focus {
+    border-color: var(--department-accent); /* Destaca o campo que está sendo editado. */
+    outline: 3px solid rgb(81 70 237 / 15%); /* Cria um indicador de foco fora da borda. */
+}
+
+.primary-button,
+.secondary-button,
+.new-department-button {
+    display: inline-flex; /* Alinha texto e ícone com aparência de botão. */
+    min-height: 44px; /* Cria altura confortável para toque. */
+    align-items: center; /* Centraliza o conteúdo na vertical. */
+    justify-content: center; /* Centraliza o conteúdo na horizontal. */
+    margin-top: 18px; /* Afasta o botão dos elementos anteriores quando usado no formulário. */
+    padding: 10px 18px; /* Cria espaço em volta do rótulo da ação. */
+    border: 1px solid transparent; /* Reserva espaço para bordas de estados sem deslocamento. */
+    border-radius: 8px; /* Mantém o botão com cantos suaves. */
+    font: inherit; /* Usa a tipografia definida para a página. */
+    font-size: 0.875rem; /* Deixa o texto do botão menor que títulos. */
+    font-weight: 800; /* Destaca ações que podem alterar registros. */
+    cursor: pointer; /* Mostra que o elemento é interativo. */
+    text-decoration: none; /* Retira sublinhado quando o botão é um link. */
+    transition: background-color 0.2s ease, opacity 0.2s ease; /* Suaviza estados de hover e desativação. */
+}
+
+.primary-button {
+    border-color: var(--department-accent); /* Mantém a borda alinhada ao fundo de destaque. */
+    color: #fff; /* Garante contraste entre texto e botão. */
+    background: var(--department-accent); /* Identifica a ação principal. */
+}
+
+.primary-button:hover {
+    background: var(--department-accent-dark); /* Mostra o estado de interação do botão. */
+}
+
+.primary-button:disabled {
+    cursor: not-allowed; /* Indica que a ação está temporariamente indisponível. */
+    opacity: 0.65; /* Reduz o destaque enquanto a ação não pode ser usada. */
+}
+
+.secondary-button {
+    border-color: var(--department-line); /* Delimita uma ação menos importante. */
+    color: var(--department-ink); /* Mantém o texto legível no fundo branco. */
+    background: #fff; /* Diferencia o botão secundário do fundo da página. */
+}
+
+.secondary-button:hover {
+    background: var(--department-canvas); /* Dá retorno visual sem competir com a ação principal. */
+}
+
+.new-department-button {
+    margin: 0; /* Retira a margem compartilhada que não se aplica na barra de ações. */
+    color: #fff; /* Mantém o rótulo contrastante sobre o destaque. */
+    background: var(--department-accent); /* Faz o atalho de criação se destacar na lista. */
+    font-weight: 700; /* Realça a ação de criar um registro. */
+}
+
+.new-department-button:hover {
+    background: var(--department-accent-dark); /* Indica que o link está sob o ponteiro. */
+}
+
+.department-ai-suggestion {
+    display: grid; /* Empilha botão e orientação da sugestão. */
+    justify-items: start; /* Alinha ambos os elementos pelo início. */
+    gap: 7px; /* Evita que a orientação encoste no botão. */
+}
+
+.department-ai-suggestion .primary-button {
+    margin: 0; /* Remove a margem padrão para alinhar a sugestão ao campo. */
+}
+
+.department-form-actions {
+    display: flex; /* Coloca as ações lado a lado. */
+    justify-content: space-between; /* Mantém cancelar e salvar em extremidades opostas. */
+    gap: 12px; /* Evita que os botões se toquem quando falta espaço. */
+    margin-top: 24px; /* Separa as ações dos campos editáveis. */
+}
+
+.department-form-actions .primary-button,
+.department-form-actions .secondary-button {
+    margin: 0; /* Retira a margem compartilhada dentro da barra de ações. */
+}
+
+.field-hint {
+    color: var(--department-muted); /* Diferencia a orientação dos rótulos e campos. */
+    font-size: 0.75rem; /* Mantém a mensagem auxiliar compacta. */
+    line-height: 1.4; /* Melhora a leitura quando a orientação quebra em linhas. */
+}
+
+.list-heading {
+    justify-content: space-between; /* Separa título da contagem no cabeçalho da lista. */
+}
+
+.department-table-wrap {
+    width: 100%; /* Faz a tabela ocupar o painel disponível. */
+    overflow-x: auto; /* Permite rolar a tabela em telas estreitas. */
+}
+
+.department-table {
+    width: 100%; /* Distribui a tabela pela largura do painel. */
+    border-collapse: collapse; /* Evita espaços duplos entre bordas das células. */
+    text-align: left; /* Mantém cabeçalhos e dados alinhados para leitura. */
+}
+
+.department-table th {
+    padding: 11px 12px; /* Cria espaço ao redor dos nomes das colunas. */
+    border-bottom: 1px solid var(--department-line); /* Separa o cabeçalho dos registros. */
+    color: var(--department-muted); /* Distingue títulos de coluna dos valores. */
+    font-size: 0.7rem; /* Mantém cabeçalhos compactos. */
+    text-transform: uppercase; /* Diferencia visualmente os rótulos de coluna. */
+}
+
+.department-table td {
+    padding: 14px 12px; /* Dá respiro aos dados e melhora a área de leitura. */
+    border-bottom: 1px solid #edf1f0; /* Separa cada linha da tabela. */
+    font-size: 0.84rem; /* Mantém os dados em tamanho confortável e compacto. */
+    vertical-align: middle; /* Alinha valores ao centro das ações na mesma linha. */
+}
+
+.department-name {
+    min-width: 150px; /* Reserva espaço para nomes sem quebrar excessivamente. */
+    font-weight: 800; /* Destaca o identificador principal de cada registro. */
+}
+
+.department-description-cell {
+    min-width: 160px; /* Evita comprimir descrições em uma coluna estreita. */
+    color: var(--department-muted); /* Diferencia a explicação do nome do departamento. */
+}
+
+.department-actions {
+    justify-content: flex-start; /* Agrupa as ações a partir do início da célula. */
+    gap: 12px; /* Evita que editar e excluir fiquem encostados. */
+}
+
+.delete-department-form {
+    display: flex; /* Alinha o botão de exclusão com a ação de edição. */
+}
+
+.text-button {
+    display: inline-flex; /* Alinha texto e controles no mesmo fluxo. */
+    min-height: 32px; /* Mantém uma área mínima para interação na tabela. */
+    align-items: center; /* Centraliza o texto no eixo vertical. */
+    justify-content: center; /* Centraliza o texto no eixo horizontal. */
+    padding: 7px 12px; /* Cria espaço ao redor do rótulo da ação. */
+    border: 1px solid transparent; /* Reserva espaço para bordas de estados diferentes. */
+    border-radius: 8px; /* Mantém o padrão visual dos controles. */
+    font: inherit; /* Reutiliza a família tipográfica da tabela. */
+    font-size: 0.75rem; /* Deixa as ações menores que o conteúdo da linha. */
+    font-weight: 800; /* Mantém os nomes das ações fáceis de reconhecer. */
+    cursor: pointer; /* Indica que o elemento pode ser acionado. */
+    line-height: 1; /* Evita que a altura da linha aumente o controle. */
+    appearance: none; /* Retira aparências nativas inconsistentes entre navegadores. */
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; /* Suaviza mudanças de estado. */
+}
+
+.edit-button {
+    min-height: 0; /* Evita altura de botão cheio para uma ação em texto. */
+    padding: 0; /* Retira espaço extra ao redor do link. */
+    border: 0; /* Remove borda que não pertence ao estilo textual. */
+    border-radius: 0; /* Mantém o link sem formato de botão. */
+    color: var(--department-accent); /* Usa cor de destaque para a ação editar. */
+    background: transparent; /* Deixa visível o fundo original da célula. */
+    text-decoration: none; /* Remove sublinhado até o estado de foco ou hover. */
+}
+
+.edit-button:hover {
+    color: var(--department-accent-dark); /* Escurece o link para mostrar interação. */
+    background: transparent; /* Evita pintar o fundo da célula. */
+    text-decoration: none; /* Mantém o padrão visual do link de ação. */
+}
+
+.delete-button {
+    border-color: #fecdd3; /* Delimita a ação destrutiva com tom de alerta suave. */
+    color: #be123c; /* Destaca o texto de exclusão sem esconder sua leitura. */
+    background: #fff1f2; /* Diferencia a ação de apagar das ações comuns. */
+}
+
+.delete-button:hover {
+    border-color: #fda4af; /* Intensifica a borda quando a ação está sob o ponteiro. */
+    color: #9f1239; /* Aumenta o contraste do aviso no hover. */
+    background: #ffe4e6; /* Sinaliza interação com a ação destrutiva. */
+}
+
+.text-button:focus-visible {
+    outline: 3px solid rgb(81 70 237 / 25%); /* Torna o foco de teclado visível. */
+    outline-offset: 2px; /* Afasta o anel do botão para não cobrir sua borda. */
+}
+
+html[data-app-theme="dark"] .edit-button {
+    color: #a5b4fc !important; /* Garante contraste do link no tema escuro. */
+    background: transparent; /* Preserva o fundo definido pelo tema. */
+}
+
+html[data-app-theme="dark"] .edit-button:hover {
+    color: #c7d2fe !important; /* Clareia o link quando recebe interação no tema escuro. */
+    background: transparent; /* Evita uma caixa atrás do link. */
+}
+
+html[data-app-theme="dark"] .delete-button {
+    border-color: #6b263d; /* Usa uma borda escura compatível com o tema. */
+    color: #fb7185 !important; /* Mantém o aviso legível em fundo escuro. */
+    background: #160d12; /* Separa a ação destrutiva da linha da tabela. */
+}
+
+html[data-app-theme="dark"] .delete-button:hover {
+    border-color: #fb7185; /* Destaca a borda quando a ação está sob o ponteiro. */
+    color: #fff !important; /* Aumenta o contraste do texto durante a interação. */
+    background: #2b111b; /* Intensifica o fundo de alerta no hover. */
+}
+
+.empty-departments {
+    padding: 28px 12px !important; /* Dá espaço à mensagem quando não há linhas. */
+    color: var(--department-muted); /* Trata o estado vazio como informação secundária. */
+    text-align: center; /* Centraliza a mensagem na largura da tabela. */
+}
+
+.form-error {
+    margin: 0 0 10px; /* Separa o erro dos campos que precisam ser corrigidos. */
+    color: var(--department-danger); /* Identifica visualmente uma validação falha. */
+    font-size: 0.8rem; /* Mantém a mensagem compacta e legível. */
+}
+
+.form-error[hidden] {
+    display: none; /* Não ocupa espaço quando a mensagem está marcada como oculta. */
+}
+
+html[data-app-theme="dark"] .department-form-heading p,
+html[data-app-theme="dark"] .department-create-page .create-page-header p {
+    color: var(--global-muted); /* Usa a cor secundária do tema escuro no texto auxiliar. */
+}
+
+@media (max-width: 900px) {
+    .department-table-wrap { overflow-x: auto; /* Permite rolagem horizontal em telas menores. */ }
+}
+
+@media (max-width: 560px) {
+    .department-header {
+        align-items: flex-start; /* Alinha o contador ao topo quando o cabeçalho quebra. */
+    }
+
+    .department-header h1 {
+        font-size: 1.5rem; /* Reduz o título para caber em telas estreitas. */
+    }
+
+    .department-count {
+        min-width: 88px; /* Reduz a largura mínima do contador no celular. */
+        padding: 9px; /* Diminui o espaço interno para caber no cabeçalho. */
+    }
+
+    .department-panel {
+        padding: 16px; /* Reduz as bordas internas do painel em telas estreitas. */
+    }
+
+    .department-form-panel {
+        padding: 22px 18px; /* Ajusta o formulário para a largura disponível. */
+    }
+
+    .department-form-heading {
+        gap: 10px; /* Aproxima o ícone e o título em telas pequenas. */
+    }
+}

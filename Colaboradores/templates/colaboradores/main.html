@@ -1,0 +1,316 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara a estrutura HTML moderna da página. -->
+<html lang="pt-br">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo visível. -->
+<head>
+    <!-- Permite que acentos sejam exibidos corretamente. -->
+    <meta charset="UTF-8">
+    <!-- Adapta a largura do conteúdo à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a página na aba do navegador. -->
+    <title>Colaboradores | Talentify</title>
+    <!-- Carrega as regras visuais específicas de colaboradores. -->
+    <link rel="stylesheet" href="{% static 'colaboradores/css/style.css' %}?v=5">
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo que será mostrado à pessoa. -->
+<body class="colaboradores-layout">
+    <!-- Agrupa barra lateral e conteúdo da página. -->
+    <div class="app-shell">
+        <!-- Insere a navegação compartilhada para manter o mesmo menu em todas as telas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área principal para navegação e estilos. -->
+        <main class="main-content colaboradores-page">
+            <!-- Apresenta a função da página e seus filtros e ações. -->
+            <header class="page-header">
+                <!-- Mantém título e explicação da página juntos. -->
+                <div><h1>Colaboradores</h1><p>Gestão de pessoas, cargos e informações da equipe.</p></div>
+                <!-- Agrupa filtro por ano, exportação e cadastro. -->
+                <div class="header-actions">
+                    <!-- Conecta a descrição ao seletor de admissão. -->
+                    <label class="period-control" for="colaboradores-period-filter">
+                        <!-- Mostra um símbolo para reconhecer visualmente o filtro temporal. -->
+                        <span>▣</span>
+                        <!-- Filtra a lista pelo ano em que as pessoas foram admitidas. -->
+                        <select id="colaboradores-period-filter" aria-label="Filtrar por ano de admissão">
+                            <!-- Mantém todos os anos visíveis quando nenhuma data é escolhida. -->
+                            <option value="todos">Filtrar Período</option>
+                            <!-- Cria uma opção para cada ano de admissão enviado pela view. -->
+                            {% for ano in anos_admissao %}<option value="{{ ano.year }}">Ano de {{ ano.year }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <!-- Gera e baixa um relatório com os dados do diretório. -->
+                    <!-- // Chama a função local de geração e download do relatório em PDF. -->
+                    <button class="export-button" id="export-report" data-export-report type="button" onclick="exportarPDFColaboradores()"><span>⇩</span> Exportar Relatório</button>
+                    <!-- Abre o formulário para incluir outra pessoa na equipe. -->
+                    <a class="primary-button" href="{% url 'colaboradores:colaborador_create' %}">＋ &nbsp;Novo colaborador</a>
+                </div>
+            </header>
+
+            <!-- Resume total, ativos e inativos para leitura rápida. -->
+            <section class="metric-grid" aria-label="Resumo de colaboradores">
+                <!-- Mostra a quantidade total de registros da equipe. -->
+                <article class="metric-card"><span class="metric-label">Total de colaboradores</span><strong>{{ total_colaboradores }}</strong></article>
+                <!-- Mostra quantas pessoas estão marcadas como ativas. -->
+                <article class="metric-card"><span class="metric-label">Colaboradores ativos</span><strong class="positive-text">{{ colaboradores_ativos }}</strong></article>
+                <!-- Mostra quantas pessoas estão marcadas como inativas. -->
+                <article class="metric-card"><span class="metric-label">Colaboradores inativos</span><strong class="muted-text">{{ colaboradores_inativos }}</strong></article>
+            </section>
+
+            <!-- Apresenta a busca e a lista de pessoas cadastradas. -->
+            <section class="panel directory-panel" aria-labelledby="directory-title">
+                <!-- Mantém título e busca no cabeçalho do diretório. -->
+                <div class="panel-heading">
+                    <!-- Explica a finalidade da lista. -->
+                    <div><h2 id="directory-title">Diretório de colaboradores</h2><p>Consulte e atualize os dados da sua equipe.</p></div>
+                    <!-- Usa GET para permitir busca compartilhável e manter o termo na URL. -->
+                    <form class="search-form" method="get">
+                        <!-- Nomeia o campo de pesquisa para leitores de tela. -->
+                        <label for="search">Buscar colaborador</label>
+                        <!-- Mantém a busca atual preenchida e procura nome ou cargo. -->
+                        <input id="search" name="q" value="{{ termo }}" type="search" placeholder="Nome ou cargo">
+                        <!-- Envia o termo para a view filtrar os registros. -->
+                        <button class="search-button" type="submit">Buscar</button>
+                    </form>
+                </div>
+                <!-- Agrupa as linhas de pessoas encontradas. -->
+                <div class="directory-list">
+                    <!-- Cria uma linha para cada colaborador enviado pela view. -->
+                    {% for colaborador in colaboradores %}
+                    <!-- Guarda o ano de admissão para o filtro local em JavaScript. -->
+                    <article class="employee-row" data-admission-year="{{ colaborador.data_admissao|date:'Y' }}">
+                        <!-- Mantém foto, nome e e-mail como identidade da pessoa. -->
+                        <div class="employee-identity">
+                            <!-- Mostra a foto ou iniciais quando não existe imagem cadastrada. -->
+                            {% if colaborador.foto %}<img class="employee-avatar" src="{{ colaborador.foto.url }}" alt="Foto de {{ colaborador.nome }}">{% else %}<div class="employee-avatar initials">{{ colaborador.nome|slice:':2'|upper }}</div>{% endif %}
+                            <!-- Apresenta os principais dados para reconhecer a pessoa. -->
+                            <div><strong>{{ colaborador.nome }}</strong><span>{{ colaborador.email }}</span></div>
+                        </div>
+                        <!-- Identifica o cargo associado ao colaborador. -->
+                        <div class="employee-detail"><span class="detail-label">Cargo</span><strong>{{ colaborador.cargo.nome }}</strong></div>
+                        <!-- Apresenta o telefone de contato registrado. -->
+                        <div class="employee-detail"><span class="detail-label">Telefone</span><strong>{{ colaborador.telefone }}</strong></div>
+                        <!-- Escolhe rótulo e estilo conforme o estado ativo salvo. -->
+                        <span class="status {% if colaborador.status %}status-active{% else %}status-inactive{% endif %}">{% if colaborador.status %}Ativo{% else %}Inativo{% endif %}</span>
+                        <!-- Agrupa ações associadas somente a esta pessoa. -->
+                        <div class="row-actions"><a href="{% url 'colaboradores:colaborador_update' colaborador.pk %}">Editar</a><form method="post" action="{% url 'colaboradores:colaborador_delete' colaborador.pk %}" onsubmit="return confirm('Deseja excluir este colaborador?');">{% csrf_token %}<button class="delete-link" type="submit">Excluir</button></form></div>
+                    </article>
+                    <!-- Mostra uma mensagem alternativa quando a busca não retorna pessoas. -->
+                    {% empty %}
+                    <!-- Explica se a lista está vazia ou se o termo não encontrou resultados. -->
+                    <div class="empty-state">
+                        <!-- Ajusta o título ao estado da busca. -->
+                        <strong>{% if termo %}Nenhum colaborador encontrado{% else %}Nenhum colaborador cadastrado{% endif %}</strong>
+                        <!-- Orienta a pessoa conforme há ou não um termo de busca. -->
+                        <span>{% if termo %}Tente buscar por outro nome ou cargo.{% else %}Cadastre o primeiro colaborador para começar a organizar sua equipe.{% endif %}</span>
+                        <!-- Só oferece o cadastro inicial quando a lista está vazia sem filtro. -->
+                        {% if not termo %}<a class="primary-button" href="{% url 'colaboradores:colaborador_create' %}">＋ Cadastrar colaborador</a>{% endif %}
+                    </div>
+                    <!-- Executa uma instrução do mecanismo de templates do Django. -->
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Filtra as linhas já carregadas sem nova requisição ao servidor. -->
+    <script>
+        (() => {
+            // Localiza o seletor de ano e as linhas da lista.
+            const filter = document.getElementById('colaboradores-period-filter');
+            const rows = [...document.querySelectorAll('.employee-row')];
+
+            // Aplica o ano escolhido a cada linha do diretório.
+            filter?.addEventListener('change', () => {
+                rows.forEach((row) => {
+                    // Oculta linhas de outros anos, mantendo todos quando a opção é todos.
+                    row.hidden = filter.value !== 'todos' && row.dataset.admissionYear !== filter.value;
+                });
+            });
+
+        })();
+    </script>
+    <script>
+        // Gera um PDF offline com indicadores e dados do diretório, sem ações ou filtros da tela.
+        window.exportarPDFColaboradores = () => {
+            // 1. Captura os indicadores e somente as linhas de colaboradores visíveis.
+            const indicadores = [...document.querySelectorAll('.metric-card')].map(card => ({
+                titulo: card.querySelector('.metric-label')?.innerText || '',
+                valor: card.querySelector('strong')?.innerText || '0'
+            }));
+            const colaboradores = [...document.querySelectorAll('.employee-row')]
+                .filter(linha => !linha.hidden && getComputedStyle(linha).display !== 'none')
+                .map(linha => {
+                    const detalhes = [...linha.querySelectorAll('.employee-detail')];
+                    const avatar = linha.querySelector('.employee-avatar');
+                    return {
+                        nome: linha.querySelector('.employee-identity strong')?.innerText || 'Sem nome',
+                        email: linha.querySelector('.employee-identity span')?.innerText || '',
+                        cargo: detalhes[0]?.querySelector('strong')?.innerText || '',
+                        telefone: detalhes[1]?.querySelector('strong')?.innerText || '',
+                        status: linha.querySelector('.status')?.innerText.trim() || 'Inativo',
+                        avatar,
+                        iniciais: avatar?.innerText.trim() || linha.querySelector('.employee-identity strong')?.innerText.split(/\s+/).map(parte => parte[0]).slice(0, 2).join('').toUpperCase() || '?'
+                    };
+                });
+            const titulo = document.querySelector('.page-header h1')?.innerText || 'Colaboradores';
+            const subtitulo = document.querySelector('.page-header p')?.innerText || 'Gestão de pessoas, cargos e informações da equipe.';
+
+            // 2. Codifica textos e caracteres do português para a fonte padrão do PDF.
+            const caracteres = {
+                'á': 225, 'à': 224, 'â': 226, 'ã': 227, 'ä': 228, 'é': 233, 'ê': 234,
+                'í': 237, 'ó': 243, 'ô': 244, 'õ': 245, 'ú': 250, 'ü': 252, 'ç': 231,
+                'Á': 193, 'À': 192, 'Â': 194, 'Ã': 195, 'É': 201, 'Ê': 202, 'Í': 205,
+                'Ó': 211, 'Ô': 212, 'Õ': 213, 'Ú': 218, 'Ü': 220, 'Ç': 199, '–': 150, '—': 151
+            };
+            const textoHex = texto => [...String(texto)].map(caractere => {
+                const codigo = caracteres[caractere] ?? caractere.charCodeAt(0);
+                return (codigo <= 255 ? codigo : 63).toString(16).padStart(2, '0');
+            }).join('').toUpperCase();
+
+            // 3. Prepara páginas A4 paisagem e pagina o diretório sem incluir os botões de ação.
+            const linhasPrimeiraPagina = 8;
+            const linhasDemaisPaginas = 12;
+            const paginas = [colaboradores.slice(0, linhasPrimeiraPagina)];
+            for (let inicio = linhasPrimeiraPagina; inicio < colaboradores.length; inicio += linhasDemaisPaginas) {
+                paginas.push(colaboradores.slice(inicio, inicio + linhasDemaisPaginas));
+            }
+            const conteudosPDF = [];
+            const corTexto = '0.10 0.16 0.27';
+            const corSecundaria = '0.39 0.45 0.55';
+
+            // 4. Desenha o cabeçalho, cards de resumo e tabela limpa em cada página.
+            paginas.forEach((colaboradoresPagina, indicePagina) => {
+                const comandos = [];
+                const escrever = (x, y, texto, tamanho = 8, cor = corTexto) => {
+                    comandos.push(`BT /F1 ${tamanho} Tf ${cor} rg 1 0 0 1 ${x} ${y} Tm <${textoHex(texto)}> Tj ET`);
+                };
+                const cartao = (x, y, largura, altura, preenchimento = '1 1 1') => {
+                    const raio = 12;
+                    const curva = 0.55228475 * raio;
+                    comandos.push(`q ${preenchimento} rg 0.89 0.91 0.94 RG 1 w ${x + raio} ${y} m ${x + largura - raio} ${y} l ${x + largura - raio + curva} ${y} ${x + largura} ${y + raio - curva} ${x + largura} ${y + raio} c ${x + largura} ${y + altura - raio} l ${x + largura} ${y + altura - raio + curva} ${x + largura - raio + curva} ${y + altura} ${x + largura - raio} ${y + altura} c ${x + raio} ${y + altura} l ${x + raio - curva} ${y + altura} ${x} ${y + altura - raio + curva} ${x} ${y + altura - raio} c ${x} ${y + raio} l ${x} ${y + raio - curva} ${x + raio - curva} ${y} ${x + raio} ${y} c h B Q`);
+                };
+                comandos.push('q 0.98 0.985 0.99 rg 0 0 842 595 re f Q');
+                escrever(36, 554, titulo, 18);
+                escrever(36, 534, subtitulo, 9, corSecundaria);
+                escrever(750, 554, new Date().toLocaleDateString('pt-BR'), 8, corSecundaria);
+                comandos.push('0.89 0.91 0.94 RG 1 w 36 518 m 806 518 l S');
+
+                // 5. Distribui os três indicadores em cards lado a lado na primeira página.
+                let topoTabela = 480;
+                if (indicePagina === 0) {
+                    const larguraCard = 246;
+                    indicadores.slice(0, 3).forEach((indicador, indice) => {
+                        const x = 36 + indice * 262;
+                        cartao(x, 423, larguraCard, 76);
+                        escrever(x + 14, 474, indicador.titulo, 9, corSecundaria);
+                        escrever(x + 14, 444, indicador.valor, 18);
+                    });
+                    escrever(36, 402, 'Diretório de colaboradores', 12);
+                    topoTabela = 382;
+                } else {
+                    escrever(36, 490, 'Diretório de colaboradores - continuação', 12);
+                    topoTabela = 466;
+                }
+
+                // 6. Desenha as colunas solicitadas com linhas suaves e status em destaque.
+                const colunas = [36, 82, 218, 388, 558, 692, 806];
+                const alturaCabecalho = 24;
+                comandos.push(`q 0.91 0.94 0.98 rg 36 ${topoTabela - alturaCabecalho} 770 ${alturaCabecalho} re f Q`);
+                ['Foto', 'Nome', 'E-mail', 'Cargo', 'Telefone', 'Status'].forEach((rotulo, indice) => {
+                    escrever(colunas[indice] + 5, topoTabela - 16, rotulo, 8, '0.12 0.22 0.39');
+                });
+                if (!colaboradores.length) escrever(46, topoTabela - 43, 'Nenhum colaborador encontrado.', 9, corSecundaria);
+
+                colaboradoresPagina.forEach((colaborador, indiceLinha) => {
+                    const alturaLinha = 38;
+                    const yTopo = topoTabela - alturaCabecalho - indiceLinha * alturaLinha;
+                    const yBase = yTopo - alturaLinha;
+                    if (indiceLinha % 2 === 1) comandos.push(`q 0.985 0.99 1 rg 36 ${yBase} 770 ${alturaLinha} re f Q`);
+                    comandos.push(`0.89 0.91 0.94 RG 0.6 w 36 ${yBase} m 806 ${yBase} l S`);
+
+                    // 7. Incorpora a foto já carregada ou mostra as iniciais como avatar substituto.
+                    const avatarX = colunas[0] + 8;
+                    const avatarY = yBase + 4;
+                    let imagemIncluida = false;
+                    if (colaborador.avatar?.tagName === 'IMG' && colaborador.avatar.complete && colaborador.avatar.naturalWidth) {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 32;
+                            canvas.height = 32;
+                            const contexto = canvas.getContext('2d');
+                            contexto.fillStyle = '#ffffff';
+                            contexto.fillRect(0, 0, 32, 32);
+                            const tamanho = Math.min(colaborador.avatar.naturalWidth, colaborador.avatar.naturalHeight);
+                            const origemX = (colaborador.avatar.naturalWidth - tamanho) / 2;
+                            const origemY = (colaborador.avatar.naturalHeight - tamanho) / 2;
+                            contexto.drawImage(colaborador.avatar, origemX, origemY, tamanho, tamanho, 0, 0, 32, 32);
+                            const pixels = contexto.getImageData(0, 0, 32, 32).data;
+                            let imagemHex = '';
+                            for (let pixel = 0; pixel < pixels.length; pixel += 4) {
+                                imagemHex += pixels[pixel].toString(16).padStart(2, '0');
+                                imagemHex += pixels[pixel + 1].toString(16).padStart(2, '0');
+                                imagemHex += pixels[pixel + 2].toString(16).padStart(2, '0');
+                            }
+                            comandos.push(`q 30 0 0 30 ${avatarX} ${avatarY} cm BI /W 32 /H 32 /CS /RGB /BPC 8 /F /AHx ID\n${imagemHex}>\nEI Q`);
+                            imagemIncluida = true;
+                        } catch (erroImagem) {
+                            imagemIncluida = false;
+                        }
+                    }
+                    if (!imagemIncluida) {
+                        cartao(avatarX, avatarY, 30, 30, '0.91 0.94 0.98');
+                        escrever(avatarX + 6, avatarY + 11, colaborador.iniciais, 8, '0.15 0.32 0.60');
+                    }
+
+                    // 8. Escreve cada campo em sua coluna e destaca o status ativo ou inativo.
+                    const caber = (texto, maximo) => String(texto).length > maximo ? `${String(texto).slice(0, maximo - 3)}...` : texto;
+                    escrever(colunas[1] + 5, yBase + 21, caber(colaborador.nome, 22), 8);
+                    escrever(colunas[2] + 5, yBase + 21, caber(colaborador.email, 29), 7, corSecundaria);
+                    escrever(colunas[3] + 5, yBase + 21, caber(colaborador.cargo, 28), 8);
+                    escrever(colunas[4] + 5, yBase + 21, caber(colaborador.telefone, 20), 8, corSecundaria);
+                    const ativo = colaborador.status.toLocaleLowerCase('pt-BR').includes('ativo') && !colaborador.status.toLocaleLowerCase('pt-BR').includes('inativo');
+                    cartao(colunas[5] + 5, yBase + 8, 60, 21, ativo ? '0.88 0.96 0.91' : '0.99 0.91 0.91');
+                    escrever(colunas[5] + 15, yBase + 15, colaborador.status, 8, ativo ? '0.10 0.45 0.29' : '0.65 0.20 0.20');
+                });
+
+                // 9. Adiciona a identificação e numeração no rodapé de cada página.
+                escrever(36, 20, `Talentify  |  Relatório de Colaboradores  |  Página ${indicePagina + 1} de ${paginas.length}`, 7, corSecundaria);
+                conteudosPDF.push(comandos.join('\n'));
+            });
+
+            // 10. Monta a estrutura PDF e dispara o download direto pelo navegador.
+            const objetos = ['<< /Type /Catalog /Pages 2 0 R >>'];
+            const idsPagina = conteudosPDF.map((_, indice) => 3 + indice * 2);
+            objetos.push(`<< /Type /Pages /Kids [${idsPagina.map(id => `${id} 0 R`).join(' ')}] /Count ${conteudosPDF.length} >>`);
+            conteudosPDF.forEach((conteudo, indice) => {
+                const idPagina = 3 + indice * 2;
+                objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 ${3 + conteudosPDF.length * 2} 0 R >> >> /Contents ${idPagina + 1} 0 R >>`);
+                objetos.push(`<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+            });
+            objetos.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+            let arquivo = '%PDF-1.4\n';
+            const offsets = [0];
+            objetos.forEach((objeto, indice) => {
+                offsets.push(arquivo.length);
+                arquivo += `${indice + 1} 0 obj\n${objeto}\nendobj\n`;
+            });
+            const inicioXref = arquivo.length;
+            arquivo += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+            offsets.slice(1).forEach(offset => { arquivo += `${String(offset).padStart(10, '0')} 00000 n \n`; });
+            arquivo += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF`;
+            const urlPDF = URL.createObjectURL(new Blob([arquivo], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = urlPDF;
+            link.download = 'relatorio-colaboradores.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(urlPDF), 1000);
+        };
+    </script>
+</body>
+</html>

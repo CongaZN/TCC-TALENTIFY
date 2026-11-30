@@ -1,0 +1,68 @@
+<!-- Ativa a busca de arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo da página. -->
+<head>
+    <!-- Permite exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura do formulário à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica se a página está criando ou editando uma avaliação. -->
+    <title>Cadastrar desempenho | Talentify</title>
+    <!-- Carrega os estilos da visão geral de desempenho. -->
+    <link rel="stylesheet" href="{% static 'desempenho/css/style.css' %}">
+    <!-- Carrega ajustes visuais próprios do formulário. -->
+    <link rel="stylesheet" href="{% static 'desempenho/css/cadastro-desempenho.css' %}?v=2">
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body class="performance-form-page">
+    <!-- Agrupa navegação e área principal. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada entre as páginas. -->
+        {% include 'components/sidebar.html' %}
+        <!-- Marca a área principal do formulário. -->
+        <main class="main-content">
+            <!-- Explica a ação de cadastro ou edição e oferece retorno. -->
+            <header class="page-header">
+                <!-- Mantém título dinâmico e orientação juntos. -->
+                <div><h1>{% if editar %}Editar desempenho{% else %}Cadastrar desempenho{% endif %}</h1><p>Registre a avaliação de um colaborador.</p></div>
+                <!-- Volta à lista sem enviar os dados atuais. -->
+                <a class="secondary-button" href="{% url 'desempenho:index' %}">← Voltar</a>
+            </header>
+            <!-- Separa os campos do restante do conteúdo da página. -->
+            <section class="panel form-panel">
+                <!-- Nomeia os dados solicitados pela avaliação. -->
+                <h2>Dados da avaliação</h2>
+                <!-- Envia os campos à view para validação e salvamento. -->
+                <form class="performance-form" method="post">
+                    <!-- Protege o envio contra requisições falsas de outros sites. -->
+                    {% csrf_token %}
+                    <!-- Mostra erros que não pertencem a um único campo. -->
+                    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+                    <!-- Cria cada controle a partir dos campos validados pelo Django. -->
+                    {% for field in form %}
+                    <!-- Agrupa rótulo, campo e possíveis erros. -->
+                    <div class="form-field{% if field.errors %} has-error{% endif %}">
+                        <!-- Liga a instrução ao controle pelo identificador gerado. -->
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <!-- Renderiza o controle com atributos e validações do formulário. -->
+                        {{ field }}
+                        <!-- Exibe o motivo quando este campo não passou na validação. -->
+                        {% if field.errors %}<span class="form-errors">{{ field.errors|striptags }}</span>{% endif %}
+                    </div>
+                    <!-- Fecha a repetição de campos. -->
+                    {% endfor %}
+                    <!-- Agrupa cancelamento e ação final de salvamento. -->
+                    <div class="form-actions"><a class="secondary-button" href="{% url 'desempenho:index' %}">Cancelar</a><button class="primary-button" type="submit">{% if editar %}Salvar alterações{% else %}Salvar desempenho{% endif %}</button></div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
+

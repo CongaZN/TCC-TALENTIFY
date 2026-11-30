@@ -1,0 +1,712 @@
+/* Carrega a tipografia usada nos rótulos e conteúdos da interface. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Centraliza cores reutilizadas pelos painéis, textos e bordas. */
+:root {
+  --ink: #172238; /* Define a cor principal de leitura. */
+  --muted: #52627c; /* Define a cor dos textos secundários. */
+  --soft-muted: #8a9bb7; /* Define uma variação mais suave para notas e cabeçalhos. */
+  --line: #e0e7f0; /* Mantém linhas e bordas discretas. */
+  --canvas: #f6f8fb; /* Define o fundo claro da página. */
+  --white: #ffffff; /* Reutiliza o branco como fundo de painéis. */
+  --blue: #5146ed; /* Destaca ações e links principais. */
+}
+
+* {
+  box-sizing: border-box; /* Inclui bordas e espaços internos nas dimensões calculadas. */
+}
+/* Retira o sublinhado padrão para que os links usem o estilo do componente. */
+a {
+  text-decoration: none; /* Mantém links integrados aos botões e ações visuais. */
+}
+
+/* Define o fundo, fonte e cor base da página. */
+body {
+  margin: 0; /* Remove a margem que o navegador aplica por padrão. */
+  min-width: 320px; /* Evita que o conteúdo fique estreito demais para leitura. */
+  color: var(--ink); /* Aplica o tom principal ao texto comum. */
+  background: var(--canvas); /* Diferencia o fundo da página dos painéis brancos. */
+  font-family: "Manrope", sans-serif; /* Usa a fonte do projeto com alternativa genérica. */
+  font-size: 14px; /* Define o tamanho base dos textos. */
+}
+
+button,
+/* Faz botões e seletores herdarem a tipografia da interface. */
+select {
+  font: inherit; /* Evita que controles usem uma fonte diferente do restante da página. */
+}
+
+/* Coloca navegação lateral e conteúdo principal lado a lado. */
+.app-shell {
+  display: flex; /* Cria a estrutura horizontal principal do aplicativo. */
+  min-height: 100vh; /* Faz o fundo cobrir pelo menos toda a altura da janela. */
+}
+
+/* Reserva uma coluna fixa para a navegação do sistema. */
+.sidebar {
+  width: 180px; /* Define a largura da barra lateral. */
+  flex: 0 0 180px; /* Impede que a coluna mude de largura no layout flexível. */
+  padding: 17px 14px 14px; /* Mantém links afastados das bordas. */
+  background: var(--white); /* Distingue a navegação do fundo da página. */
+  border-right: 1px solid var(--line); /* Marca o limite entre navegação e conteúdo. */
+}
+
+/* Separa a identificação da marca dos links de navegação. */
+.brand {
+  padding: 0 2px 14px; /* Reserva espaço abaixo da marca. */
+  border-bottom: 1px solid var(--line); /* Cria uma divisão suave para a navegação. */
+}
+/* Destaca o nome da marca no topo da barra. */
+.brand-name {
+  display: block; /* Coloca o nome em uma linha própria. */
+  color: var(--blue); /* Usa a cor principal de destaque da interface. */
+  font-size: 15px; /* Mantém a marca visível em uma coluna estreita. */
+  font-weight: 800; /* Reforça visualmente a identificação do produto. */
+  letter-spacing: -0.5px; /* Mantém o nome compacto na largura disponível. */
+}
+/* Mostra a descrição da marca com menor hierarquia. */
+.brand-subtitle {
+  display: block; /* Coloca a descrição abaixo do nome da marca. */
+  margin-top: 2px; /* Mantém um espaço curto entre as duas linhas. */
+  color: var(--soft-muted); /* Diferencia o subtítulo do nome principal. */
+  font-size: 8px; /* Ajusta o texto auxiliar ao espaço da barra lateral. */
+  font-weight: 800; /* Mantém legível o texto pequeno. */
+  letter-spacing: 0.3px; /* Dá respiro às letras do rótulo compacto. */
+}
+
+/* Empilha os links da navegação com pouco espaço entre eles. */
+.main-nav {
+  display: grid; /* Organiza os destinos em uma coluna. */
+  gap: 2px; /* Evita que os links encostem uns nos outros. */
+  margin-top: 12px; /* Separa a lista da identificação da marca. */
+}
+/* Alinha ícone e nome de cada destino de navegação. */
+.nav-item {
+  display: flex; /* Mantém ícone e texto na mesma linha. */
+  align-items: center; /* Centraliza ícone e texto verticalmente. */
+  gap: 9px; /* Separa o ícone do rótulo. */
+  min-height: 29px; /* Garante uma área mínima para cada link. */
+  padding: 0 9px; /* Mantém conteúdo afastado das laterais. */
+  border-radius: 7px; /* Suaviza o fundo de estados ativos. */
+  color: #3b4b66; /* Mantém contraste para links comuns. */
+  text-decoration: none; /* Evita sublinhado que conflita com o estilo de navegação. */
+  font-size: 10px; /* Ajusta o texto à largura da coluna lateral. */
+  font-weight: 600; /* Mantém os nomes legíveis em tamanho compacto. */
+}
+.nav-item:hover,
+/* Destaca o link atual e o link sob o ponteiro. */
+.nav-item.active {
+  color: var(--blue); /* Usa a cor de destaque para mostrar seleção. */
+  background: #eef0ff; /* Cria um fundo claro sob o destino ativo. */
+}
+/* Regra de estilo aplicada ao seletor: .nav-icon. */
+.nav-icon {
+  width: 11px;
+  text-align: center;
+  color: currentColor;
+  font-size: 14px;
+  font-weight: 700;
+}
+/* Regra de estilo aplicada ao seletor: .profile-mini. */
+.profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--line);
+}
+/* Regra de estilo aplicada ao seletor: .profile-avatar. */
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #d58c65, #273c72);
+  font-size: 8px;
+  font-weight: 800;
+}
+.profile-mini strong,
+/* Regra de estilo aplicada ao seletor: .profile-mini span. */
+.profile-mini span {
+  display: block;
+  white-space: nowrap;
+}
+/* Regra de estilo aplicada ao seletor: .profile-mini strong. */
+.profile-mini strong {
+  font-size: 9px;
+}
+/* Regra de estilo aplicada ao seletor: .profile-mini span. */
+.profile-mini span {
+  margin-top: 1px;
+  color: var(--soft-muted);
+  font-size: 7px;
+}
+
+/* Faz o conteúdo crescer ao lado da barra lateral sem ultrapassar a janela. */
+.main-content {
+  display: flex; /* Empilha cabeçalho e painéis. */
+  flex-direction: column; /* Mantém as seções na ordem vertical da página. */
+  flex: 1 1 auto; /* Ocupa o espaço restante ao lado da navegação. */
+  width: auto; /* Deixa a largura ser calculada pelo contêiner flexível. */
+  max-width: none; /* Evita um limite herdado que estreitaria o painel. */
+  min-width: 0; /* Permite que tabelas e textos encolham dentro do layout. */
+  min-height: 100vh; /* Mantém o fundo cobrindo a altura da janela. */
+  padding: 19px 18px 45px; /* Cria margens internas ao redor do conteúdo. */
+}
+/* Formata mensagens temporárias após ações de exclusão ou alteração. */
+.delete-message {
+  margin: 0 0 12px; /* Separa a mensagem do conteúdo que vem depois. */
+  padding: 9px 12px; /* Afasta o texto das bordas do aviso. */
+  border: 1px solid #fecdd3; /* Delimita o estado de alerta com tom suave. */
+  border-radius: 6px; /* Mantém os cantos compatíveis com outros controles. */
+  color: #be123c; /* Mantém o texto do aviso legível. */
+  background: #fff1f2; /* Diferencia a mensagem do fundo principal. */
+  font-size: 11px; /* Mantém o aviso compacto. */
+  font-weight: 700; /* Destaca a mensagem importante. */
+}
+/* Ajusta a mensagem para continuar legível quando o tema escuro está ativo. */
+html[data-app-theme="dark"] .delete-message {
+  border-color: #6b263d; /* Usa uma borda mais escura para o tema. */
+  color: #fb7185; /* Mantém o alerta contrastante no fundo escuro. */
+  background: #160d12; /* Evita o fundo claro no tema escuro. */
+}
+/* Alinha o título e os controles no cabeçalho principal. */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+h1,
+h2,
+h3,
+/* Remove margens padrão para espaçamento ser definido por componentes. */
+p {
+  margin: 0; /* Evita espaços implícitos entre textos. */
+}
+/* Define o tamanho e ritmo do título da página. */
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+/* Diferencia a descrição do cabeçalho do título principal. */
+.page-header p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* Mantém filtro e exportação alinhados ao lado do título. */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.period-control,
+/* Compartilha tamanho base entre o filtro e o botão de exportação. */
+.export-button {
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* Agrupa o ícone e a opção de período em um controle só. */
+.period-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+}
+/* Mantém o seletor integrado ao rótulo visual do período. */
+.period-control select {
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Reduz o destaque do símbolo para manter o foco no filtro. */
+.calendar-icon {
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Dá destaque ao comando que gera o relatório local. */
+.export-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 18px;
+  border-color: var(--blue);
+  color: #fff;
+  background: var(--blue);
+  cursor: pointer;
+}
+/* Mostra interação ao passar o ponteiro sobre a exportação. */
+.export-button:hover {
+  background: #4037d1;
+}
+/* Mantém o símbolo de download alinhado com o rótulo. */
+.export-button span {
+  font-size: 16px;
+  line-height: 1;
+}
+/* Apresenta a ação de adicionar cargo como botão principal. */
+.add-button {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+  color: #fff;
+  background: var(--blue);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+}
+/* Muda a tonalidade do botão ao receber interação. */
+.add-button:hover {
+  background: #4037d1;
+}
+
+/* Define superfície, borda e espaçamento compartilhados pelos painéis. */
+.panel {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+/* Faz a tabela ocupar o espaço restante abaixo do organograma. */
+.salary-panel {
+  flex: 1 1 auto;
+  margin-top: 20px;
+  padding-bottom: 20px;
+}
+/* Alinha título e ação no cabeçalho de cada seção. */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+/* Destaca links auxiliares de inclusão dentro dos painéis. */
+.add-link {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 800;
+}
+/* Mantém títulos de seção menores que o título principal. */
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+/* Distribui os eixos de carreira em três colunas iguais. */
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+/* Dá um formato consistente aos cartões dos eixos profissionais. */
+.career-card {
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+/* Destaca o nome de cada eixo dentro do cartão. */
+.career-card h3 {
+  font-size: 14px;
+}
+/* Mantém a explicação de cada eixo compacta e fácil de ler. */
+.career-card p {
+  max-width: 245px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* Destaca exemplos de níveis profissionais no fim do cartão. */
+.career-card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+}
+/* Identifica o eixo de liderança por uma cor própria. */
+.leadership {
+  border-color: #645cff;
+  background: #eff0ff;
+}
+.leadership h3,
+/* Mantém título e níveis do eixo na mesma cor de destaque. */
+.leadership strong {
+  color: #5146ed;
+}
+/* Diferencia o eixo técnico dos demais caminhos profissionais. */
+.technical {
+  border-color: #0bc687;
+  background: #edfcf6;
+}
+.technical h3,
+/* Mantém título e níveis do eixo técnico coerentes em cor. */
+.technical strong {
+  color: #00ae78;
+}
+/* Usa uma superfície neutra para o eixo operacional. */
+.operational {
+  border-color: #aab8cc;
+  background: #f0f4f8;
+}
+/* Aplica contraste ao título do eixo operacional. */
+.operational h3 {
+  color: #53627a;
+}
+/* Destaca os exemplos de nível operacional. */
+.operational strong {
+  color: #34445e;
+}
+
+/* Permite rolagem horizontal quando a tabela for larga demais. */
+.table-wrap {
+  overflow-x: auto;
+}
+/* Mantém a tabela ocupando o painel e colunas com largura legível. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+/* Diferencia cabeçalhos de coluna dos dados. */
+th {
+  padding: 10px 0 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft-muted);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+/* Define o espaço e a aparência dos dados em cada linha. */
+td {
+  height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf1f6;
+  color: #35445c;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* Remove a borda inferior final para evitar uma linha dupla no painel. */
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th:nth-child(1),
+/* Reserva mais espaço para o nome do cargo. */
+td:nth-child(1) {
+  width: 22%;
+}
+th:nth-child(2),
+/* Reserva uma coluna curta para o nível do cargo. */
+td:nth-child(2) {
+  width: 12%;
+}
+th:nth-child(3),
+/* Dá espaço aos dois valores monetários comparados. */
+td:nth-child(3) {
+  width: 20%;
+}
+th:nth-child(4),
+/* Reserva espaço para a variação percentual do mercado. */
+td:nth-child(4) {
+  width: 15%;
+}
+/* Alinha as ações de edição e exclusão na mesma célula. */
+.cargo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 800;
+}
+/* Destaca a navegação para editar um cargo. */
+.edit-cargo {
+  color: var(--blue);
+}
+/* Formata a ação de exclusão para diferenciá-la das ações comuns. */
+.delete-cargo {
+  padding: 5px 8px;
+  border: 1px solid #fecdd3;
+  border-radius: 5px;
+  color: #be123c;
+  background: #fff1f2;
+  cursor: pointer;
+  font: inherit;
+}
+/* Dá prioridade visual ao nome do cargo em cada linha. */
+.job-name {
+  color: var(--ink);
+  font-weight: 800;
+}
+/* Mostra em verde diferenças salariais não negativas. */
+.positive {
+  color: #00ac72;
+  font-weight: 800;
+}
+/* Mostra em vermelho diferenças salariais negativas. */
+.negative {
+  color: #fa4b4b;
+  font-weight: 800;
+}
+/* Ajusta diferenças positivas para continuarem legíveis no tema escuro. */
+html[data-app-theme="dark"] .salary-panel td.positive {
+  color: #34d399 !important;
+}
+/* Ajusta diferenças negativas para continuarem legíveis no tema escuro. */
+html[data-app-theme="dark"] .salary-panel td.negative {
+  color: #f87171 !important;
+}
+/* Mantém o link de edição visível no tema escuro. */
+html[data-app-theme="dark"] .salary-panel .edit-cargo {
+  color: #a5b4fc !important;
+}
+/* Ajusta borda, texto e fundo da exclusão para o tema escuro. */
+html[data-app-theme="dark"] .salary-panel .delete-cargo {
+  border-color: #6b263d !important;
+  color: #fb7185 !important;
+  background: #160d12 !important;
+}
+/* Dá forma comum às classificações de mercado. */
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.competitive,
+/* Usa um estado verde para classificações competitivas ou equilibradas. */
+.balanced {
+  color: #00aa71;
+  background: #e7fbf3;
+}
+/* Usa um estado de alerta quando a faixa pede atenção. */
+.adjustment {
+  color: #f24c4c;
+  background: #ffeded;
+}
+/* Mantém neutro o estado em que não existe comparação de mercado. */
+.reference-missing {
+  color: var(--muted);
+  background: #eef2f6;
+}
+html[data-app-theme="dark"] .salary-panel .status.competitive,
+/* Preserva a leitura dos estados positivos no tema escuro. */
+html[data-app-theme="dark"] .salary-panel .status.balanced {
+  color: #6ee7b7 !important;
+  background: #123b34 !important;
+}
+/* Preserva o contraste do estado de ajuste no tema escuro. */
+html[data-app-theme="dark"] .salary-panel .status.adjustment {
+  color: #fca5a5 !important;
+  background: #4a2028 !important;
+}
+/* Centraliza uma orientação quando ainda não existem cargos cadastrados. */
+.empty-table {
+  height: 120px;
+  color: var(--soft-muted);
+  text-align: center;
+  font-size: 13px;
+}
+/* Limita e centraliza o formulário de cargo. */
+.form-panel {
+  width: min(100%, 720px);
+  max-width: 720px;
+  margin: 2px auto 0;
+  align-self: center;
+}
+/* Separa o título do formulário dos campos. */
+.form-panel h2 {
+  margin-bottom: 16px;
+}
+/* Empilha os campos e ações do formulário com espaçamento uniforme. */
+.cargo-form {
+  display: grid;
+  gap: 13px;
+}
+/* Mantém rótulo, campo e erro próximos dentro de cada grupo. */
+.form-field {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.form-field input,
+.form-field textarea,
+/* Padroniza os controles de entrada do formulário. */
+.form-field select {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: #fff;
+  outline: 0;
+  font-size: 14px;
+}
+/* Reserva altura para descrições e permite ampliar apenas na vertical. */
+.form-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.form-field input:focus,
+.form-field textarea:focus,
+/* Destaca o campo que está selecionado durante o preenchimento. */
+.form-field select:focus {
+  border-color: var(--blue);
+}
+/* Torna mensagens de validação visíveis junto ao campo correspondente. */
+.form-errors {
+  color: #c53c3c;
+  font-size: 12px;
+}
+.salary-suggestion {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: -5px;
+}
+.salary-suggestion-button {
+  padding: 8px 12px;
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+  color: #fff;
+  background: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.salary-suggestion-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.salary-suggestion-status {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* Alinha as ações de cancelar e salvar no fim do formulário. */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 3px;
+}
+/* Dá ao link de cancelamento aparência de botão secundário. */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Reorganiza navegação e cabeçalho quando a tela fica estreita. */
+@media (max-width: 780px) {
+  /* Reduz a coluna lateral para abrir espaço ao conteúdo. */
+  .sidebar {
+    width: 165px;
+    flex-basis: 165px;
+  }
+  /* Empilha título e controles para evitar sobreposição. */
+  .page-header {
+    flex-direction: column;
+  }
+  /* Permite que os controles usem toda a largura disponível. */
+  .header-actions {
+    width: 100%;
+  }
+  .period-control,
+  /* Divide o espaço igualmente entre filtro e exportação. */
+  .export-button {
+    flex: 1;
+    justify-content: center;
+  }
+  /* Empilha os eixos de carreira em uma coluna. */
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Adapta navegação, cabeçalho e painéis para celulares. */
+@media (max-width: 560px) {
+  /* Remove a escala maior aplicada em telas largas. */
+  body {
+    zoom: 1;
+  }
+  /* Empilha a barra lateral e a área principal no celular. */
+  .app-shell {
+    display: block;
+  }
+  /* Faz a navegação ocupar toda a largura antes do conteúdo. */
+  .sidebar {
+    width: 100%;
+    padding: 13px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  /* Reduz o espaço inferior da marca para poupar altura. */
+  .brand {
+    padding-bottom: 10px;
+  }
+  /* Transforma links em faixa rolável horizontal. */
+  .main-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    margin-top: 10px;
+    padding-bottom: 2px;
+  }
+  /* Impede que cada link de navegação encolha demais. */
+  .nav-item {
+    flex: 0 0 auto;
+    padding: 0 8px;
+  }
+  /* Oculta o resumo de perfil para liberar espaço em telas estreitas. */
+  .profile-mini {
+    display: none;
+  }
+  /* Reduz as margens laterais do conteúdo no celular. */
+  .main-content {
+    padding: 18px 12px 32px;
+  }
+  /* Reduz o título para que caiba em uma tela estreita. */
+  h1 {
+    font-size: 18px;
+  }
+  /* Empilha filtro e botão para manter áreas de toque amplas. */
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .period-control,
+  /* Deixa os controles crescerem naturalmente na coluna móvel. */
+  .export-button {
+    flex: auto;
+  }
+}

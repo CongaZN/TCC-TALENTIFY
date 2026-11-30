@@ -1,0 +1,98 @@
+<!-- Ativa a busca de arquivos CSS e JavaScript pela pasta static do projeto. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<head>
+    <!-- Define a codificação para exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Faz a página ajustar sua largura à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica o formulário na aba do navegador. -->
+    <title>Novo Departamento | Talentify</title>
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}">
+    <!-- Reutiliza cores e configurações visuais globais. -->
+    <link rel="stylesheet" href="{% static 'configuracoes/css/global-theme.css' %}">
+    <!-- Carrega regras de layout do departamento e versão da folha. -->
+    <link rel="stylesheet" href="{% static 'departamento/css/departamentos.css' %}?v=4">
+    <!-- Aplica o tema após o HTML estar disponível. -->
+    <script src="{% static 'configuracoes/js/global-theme.js' %}" defer></script>
+    <!-- Habilita a sugestão de descrição e outras interações do formulário. -->
+    <script src="{% static 'departamento/js/departamentos.js' %}" defer></script>
+</head>
+<body>
+    <!-- Agrupa navegação e conteúdo da página. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada entre páginas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área principal como página de criação de departamento. -->
+        <main class="main-content department-page department-create-page">
+            <!-- Apresenta retorno, título e propósito do formulário. -->
+            <header class="create-page-header">
+                <!-- Permite voltar à tabela sem enviar dados. -->
+                <a class="department-back-button" href="{% url 'departamento:pagina' %}">Voltar para departamentos</a>
+                <!-- Nomeia a tarefa que será executada. -->
+                <h1>Novo Departamento</h1>
+                <!-- Explica o resultado esperado ao preencher os campos. -->
+                <p>Cadastre uma nova área na estrutura organizacional.</p>
+            </header>
+
+            <!-- Associa o painel ao seu título para navegação acessível. -->
+            <section class="department-form-panel" aria-labelledby="department-form-title">
+                <!-- Agrupa o ícone e a explicação dos campos. -->
+                <div class="department-form-heading">
+                    <!-- Decora o título sem acrescentar texto para leitores de tela. -->
+                    <span class="form-icon" aria-hidden="true">＋</span>
+                    <div>
+                        <!-- Nomeia os dados que serão cadastrados. -->
+                        <h2 id="department-form-title">Informações do departamento</h2>
+                        <!-- Orienta sobre o preenchimento do formulário. -->
+                        <p>Preencha os dados básicos para cadastrar a área.</p>
+                    </div>
+                </div>
+
+                <!-- Envia os campos à view e expõe ao JavaScript a rota de sugestão. -->
+                <form id="create-department-form" action="{% url 'departamento:novo_departamento' %}" data-description-url="{% url 'departamento:gerar_descricao' %}" method="post">
+                    <!-- Protege o envio contra requisições falsas. -->
+                    {% csrf_token %}
+                    <!-- Mostra o erro devolvido pela view quando existe. -->
+                    {% if erro %}<p class="form-error" role="alert">{{ erro }}</p>{% endif %}
+                    <!-- Agrupa os campos de identificação e descrição. -->
+                    <div class="department-form-fields">
+                        <!-- Mantém o nome e seu rótulo juntos. -->
+                        <div class="department-field-group">
+                            <!-- Liga o rótulo ao campo pelo identificador. -->
+                            <label class="form-field" for="department-name">Nome do departamento</label>
+                            <!-- Limita a entrada ao tamanho aceito pela aplicação e exige um nome. -->
+                            <input id="department-name" name="nome" type="text" maxlength="100" placeholder="Ex.: Recursos Humanos" value="{{ nome }}" required>
+                        </div>
+                        <!-- Agrupa a sugestão automática e seu estado acessível. -->
+                        <div class="department-ai-suggestion">
+                            <!-- Pede uma sugestão sem enviar o formulário inteiro. -->
+                            <button class="primary-button ai-button" id="suggest-department-description" type="button">✦ Gerar descrição com IA</button>
+                            <!-- Anuncia orientação, progresso e resultado sem deslocar o foco. -->
+                            <span class="field-hint" id="department-ai-status" role="status" aria-live="polite">Informe o nome do departamento para gerar uma sugestão. Revise o texto antes de salvar.</span>
+                        </div>
+                        <!-- Mantém o campo de descrição e seu rótulo juntos. -->
+                        <div class="department-field-group">
+                            <!-- Liga o texto do rótulo à área de descrição. -->
+                            <label class="form-field" for="department-description">Descrição do departamento</label>
+                            <!-- Permite várias linhas e preserva o texto ao reexibir um erro. -->
+                            <textarea id="department-description" name="descricao" rows="5" placeholder="Descreva as principais responsabilidades da área">{{ descricao }}</textarea>
+                        </div>
+                    </div>
+                    <!-- Agrupa as ações de cancelar ou confirmar o cadastro. -->
+                    <div class="department-form-actions">
+                        <!-- Volta à listagem sem gravar o formulário. -->
+                        <a class="secondary-button" href="{% url 'departamento:pagina' %}">Cancelar</a>
+                        <!-- Envia os dados para a view validar e salvar. -->
+                        <button class="primary-button" type="submit">Salvar departamento</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

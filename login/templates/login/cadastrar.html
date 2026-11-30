@@ -1,0 +1,79 @@
+<!-- Ativa a biblioteca que encontra arquivos estáticos, como a folha de estilo. -->
+{% load static %}
+<!doctype html>
+<!-- Informa ao navegador que esta página usa HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda configurações necessárias antes de mostrar o conteúdo. -->
+<head>
+	<!-- Permite que acentos e outros caracteres apareçam corretamente. -->
+	<meta charset="UTF-8">
+	<!-- Faz a página se ajustar à largura de telas pequenas. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- Define o texto que aparece na aba do navegador. -->
+	<title>Criar conta | Talentify</title>
+	<!-- Carrega os estilos compartilhados pelas telas de conta. -->
+	<link rel="stylesheet" href="{% static 'login/css/style.css' %}">
+</head>
+<!-- Começa a parte visível da página. -->
+<body>
+	<!-- Agrupa o formulário de criação em uma área principal. -->
+	<main class="reset-page">
+		<!-- Associa o painel ao título para facilitar a navegação assistiva. -->
+		<section class="reset-panel" aria-labelledby="register-title">
+			<!-- Mostra a inicial da marca sem repeti-la para leitores de tela. -->
+			<div class="brand-mark" aria-hidden="true">T</div>
+			<!-- Identifica a marca acima do título. -->
+			<p class="eyebrow">Talentify</p>
+			<!-- Dá um título único para esta tela e para sua seção. -->
+			<h1 id="register-title">Criar sua conta</h1>
+			<!-- Explica quais dados a pessoa deve preencher. -->
+			<p class="intro">Cadastre seus dados para acessar a plataforma.</p>
+
+			<!-- Envia os dados ao servidor pelo método POST. -->
+			<form class="reset-form" method="post">
+				<!-- Protege o envio contra requisições falsas feitas por outros sites. -->
+				{% csrf_token %}
+				<!-- Mostra erros que não pertencem a um campo específico. -->
+				{% if form.non_field_errors %}
+					<!-- Marca o aviso como urgente para leitores de tela. -->
+					<p class="error" role="alert">{{ form.non_field_errors }}</p>
+				<!-- Fecha a condição que verifica erros gerais. -->
+				{% endif %}
+				<!-- Mantém o nome e seu erro de validação juntos. -->
+				<div class="field">
+					<!-- Conecta o texto ao campo de usuário renderizado pelo Django. -->
+					<label for="id_username">Usuário</label>
+					<!-- Gera o campo com as regras e atributos definidos pelo formulário. -->
+					{{ form.username }}
+					<!-- Exibe erros que a validação encontrou no nome de usuário. -->
+					{{ form.username.errors }}
+				</div>
+				<!-- Mantém o e-mail e seu erro de validação juntos. -->
+				<div class="field">
+					<!-- Conecta o texto ao campo de e-mail renderizado pelo Django. -->
+					<label for="id_email">E-mail</label>
+					<!-- Gera o campo com validação e formato de e-mail do formulário. -->
+					{{ form.email }}
+					<!-- Explica problemas encontrados no e-mail informado. -->
+					{{ form.email.errors }}
+				</div>
+				<!-- Mantém a senha e seu erro de validação juntos. -->
+				<div class="field">
+					<!-- Conecta o texto ao campo de senha renderizado pelo Django. -->
+					<label for="id_password">Senha</label>
+					<!-- Cria o campo oculto definido como senha nova no formulário. -->
+					{{ form.password }}
+					<!-- Explica problemas encontrados na senha informada. -->
+					{{ form.password.errors }}
+				</div>
+				<!-- Envia os dados para a view validar e criar a conta. -->
+				<button type="submit">Criar conta</button>
+			</form>
+
+			<!-- Permite voltar ao login sem enviar o formulário. -->
+			<a class="back-link" href="{% url 'index' %}">Voltar para o login</a>
+		</section>
+	</main>
+</body>
+</html>
+ 

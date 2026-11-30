@@ -1,0 +1,857 @@
+GUIA TECNICO DO PROJETO TALENTIFY
+Roteiro de estudo e apresentacao tecnica
+============================================================
+
+OBJETIVO DESTE DOCUMENTO
+
+Este arquivo explica a organizacao e o funcionamento do codigo do
+Talentify, um sistema de Recursos Humanos feito com Django. Ele foi
+escrito como material de estudo para uma apresentacao: descreve o papel
+dos arquivos, os dados, as rotas, os formularios, as telas, as
+integracoes e os principais fluxos entre os aplicativos.
+
+O projeto possui muitos arquivos de estilo, templates e historico de
+migracoes. Para facilitar a explicacao oral, cada arquivo e explicado
+pela sua responsabilidade e pelo comportamento principal, em vez de
+repetir literalmente milhares de linhas de codigo.
+
+Nao divulgue valores de credenciais durante a apresentacao. O arquivo
+.env local pode conter informacoes privadas; este guia nao reproduz seu
+conteudo. Use .env.example apenas para entender os nomes das variaveis.
+
+
+1. VISAO GERAL
+
+Talentify e uma aplicacao web de RH com funcionalidades para:
+
+- autenticar contas e controlar sessoes;
+- cadastrar cargos, departamentos e referencias salariais;
+- registrar e consultar colaboradores;
+- administrar vagas e candidatos;
+- analisar curriculos PDF com apoio de inteligencia artificial;
+- mostrar indicadores de equipe, recrutamento, atividade e presenca;
+- registrar avaliacoes de desempenho;
+- configurar preferencias de interface e perfil.
+
+O backend e escrito em Python usando Django. Os modelos Django
+representam as tabelas; as views processam requisicoes; os formularios
+validam dados; os templates Django geram HTML; os arquivos CSS e
+JavaScript definem a apresentacao e interacoes no navegador.
+
+O desenho geral de uma requisicao e:
+
+1. O navegador solicita uma URL ou envia um formulario.
+2. tcc/urls.py encaminha a URL para o aplicativo correspondente.
+3. O middleware de sessao verifica se a pessoa pode acessar a pagina.
+4. A view consulta ou altera os modelos por meio do ORM do Django.
+5. Se houver formulario, o formulario valida os dados antes de salvar.
+6. A view devolve HTML, redirecionamento, JSON ou um stream de eventos.
+7. O navegador mostra a resposta e pode executar JavaScript adicional.
+
+Os aplicativos compartilham modelos. Por exemplo, colaboradores
+dependem de cargos e salarios; candidatos pertencem a vagas; o painel
+consulta recrutamento, colaboradores, departamentos e perfis.
+
+
+2. COMO O DJANGO E INICIADO
+
+manage.py
+---------
+E o ponto de entrada dos comandos administrativos. Define
+DJANGO_SETTINGS_MODULE como tcc.settings, importa o executor de comandos
+do Django e encaminha a ele os argumentos recebidos no terminal.
+Assim, comandos como runserver, migrate, makemigrations, check e test
+usam a mesma configuracao do projeto.
+
+tcc/settings.py
+---------------
+Centraliza as configuracoes da aplicacao:
+
+- BASE_DIR identifica a raiz do projeto.
+- load_dotenv carrega variaveis do arquivo .env local.
+- GROQ_API_KEY e GROQ_MODEL configuram os servicos de IA.
+- DJANGO_DEBUG controla o modo de desenvolvimento.
+- DJANGO_SECRET_KEY protege recursos internos do Django. Sem uma chave
+  explicita, o projeto permite uma chave temporaria apenas em DEBUG e
+  exige configuracao explicita fora desse modo.
+- DJANGO_ALLOWED_HOSTS lista os dominios aceitos.
+- INSTALLED_APPS registra os modulos nativos do Django e os aplicativos
+  do Talentify.
+- MIDDLEWARE organiza seguranca, sessoes, autenticacao customizada,
+  CSRF, mensagens e protecao contra clickjacking.
+- TEMPLATES configura a pasta global templates/, templates dentro dos
+  aplicativos e context processors, inclusive os dados da barra lateral
+  preparados pelo app Perfil.
+- DATABASES configura o banco a partir de DB_ENGINE, DB_NAME, DB_USER,
+  DB_PASSWORD, DB_HOST e DB_PORT. O padrao e MySQL, mas DB_ENGINE pode
+  selecionar outro backend Django.
+- AUTH_PASSWORD_VALIDATORS aplica verificacoes de senha do Django.
+- SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SECURE e CSRF_COOKIE_SECURE
+  controlam protecoes de cookies.
+- LANGUAGE_CODE e TIME_ZONE definem idioma e fuso.
+- STATIC_URL/STATIC_ROOT configuram arquivos estaticos; MEDIA_URL e
+  MEDIA_ROOT configuram arquivos enviados, como fotos e curriculos.
+
+.env.example
+------------
+Serve como modelo de nomes de configuracao para ambiente local. Lista
+variaveis de Django, banco e IA, mas os valores reais devem ser mantidos
+fora do codigo e nao devem ser apresentados publicamente.
+
+.vscode/settings.json
+---------------------
+Configura o VS Code para usar o interpretador Python instalado no
+ambiente local e aproveitar o arquivo de ambiente no terminal. E
+configuracao do editor, nao uma regra de negocio do sistema.
+
+tcc/urls.py
+-----------
+E o roteador principal. Inclui as rotas do login na raiz e encaminha
+prefixos como /Dashboard/, /Recrutamento/, /Perfil/ e /Colaboradores/
+para os respectivos urls.py. Tambem registra o painel administrativo.
+Quando DEBUG esta ativo, acrescenta uma rota de arquivos de midia que
+passa pela validacao de tcc/media_views.py.
+
+tcc/wsgi.py e tcc/asgi.py
+-------------------------
+Criam a aplicacao Django para servidores compativeis com WSGI ou ASGI.
+Definem tcc.settings como configuracao padrao e expõem o objeto
+application que o servidor importa. Sao pontos de integracao para
+publicacao; nao contem as regras de negocio das telas.
+
+tcc/middleware.py
+-----------------
+Implementa SessionAuthenticationMiddleware, a autenticacao customizada
+do projeto. Procura usuario_id, usuario_nome e usuario_tipo na sessao e
+confere no banco se a conta correspondente existe e esta ativa. Se a
+validacao falhar, limpa uma sessao vencida e redireciona para login.
+Alguns caminhos publicos, o admin e arquivos estaticos nao passam por
+essa verificacao. O middleware e aplicado globalmente pelo settings.py.
+
+O mecanismo usa os modelos de conta do aplicativo login, nao uma
+implementacao baseada em login Django padrao para todas as paginas.
+
+tcc/media_views.py
+------------------
+Serve arquivos enviados somente das pastas permitidas: curriculos,
+fotos_colaboradores e fotos_perfil. Rejeita caminhos absolutos,
+tentativas de subir diretorios e separadores ou esquemas suspeitos antes
+de delegar o envio ao Django. Isso evita que uma URL de midia exponha
+arquivos arbitrarios da raiz configurada.
+
+tcc/validators.py
+-----------------
+Define validate_phone, um validador reutilizado pelos modelos de
+Colaboradores, Recrutamento e Perfil. Aceita numeros e caracteres
+comuns de formatacao telefonica e exige pelo menos um digito; letras
+nao sao aceitas.
+
+tcc/testutils.py
+----------------
+Contem AuthenticatedClientMixin, utilitario dos testes. Cria uma conta
+de teste e prepara a sessao com os tres campos esperados pelo middleware.
+Assim, os testes de paginas internas exercitam a mesma autenticacao
+customizada usada pela aplicacao.
+
+tcc/tests.py
+------------
+Testa o servico de arquivos de midia em uma pasta temporaria: confirma
+que um upload de uma pasta autorizada pode ser servido e que caminhos
+fora das pastas permitidas ou com traversal sao recusados.
+
+
+3. CONCEITOS IMPORTANTES PARA EXPLICAR
+
+- Model: classe Django que representa uma tabela e seus registros.
+- ORM: API do Django usada para consultar e salvar dados sem escrever
+  SQL diretamente em cada view.
+- ForeignKey: relacao de muitos registros para um registro relacionado.
+- OneToOneField: relacao exclusiva, como uma configuracao por usuario.
+- ManyToManyField: relacao muitos-para-muitos, como varios colaboradores
+  vinculados a um painel.
+- CASCADE: apagar o registro relacionado tambem apaga os dependentes.
+- PROTECT: impede apagar um registro que ainda esta sendo utilizado.
+- SET_NULL: preserva o registro dependente e limpa a referencia.
+- ModelForm: formulario criado a partir de um modelo Django.
+- View: funcao que recebe a requisicao, executa a logica e retorna uma
+  resposta HTTP.
+- Template: arquivo HTML com tags Django para inserir dados dinamicos.
+- Migracao: historico versionado de alteracoes na estrutura do banco.
+- CSRF: protecao contra formularios enviados por outros sites sem
+  autorizacao.
+- JSON/AJAX/fetch: formatos e tecnicas usados pelo navegador para
+  solicitar dados sem renderizar uma pagina inteira.
+- SSE: Server-Sent Events, conexao HTTP que permite ao servidor enviar
+  atualizacoes de presenca ao navegador.
+
+
+4. APLICATIVO login - CONTAS E SESSOES
+
+Responsabilidade
+----------------
+Oferece as paginas de entrada, cadastro, encerramento e alteracao de
+senha. As views escrevem uma sessao propria com usuario_id e
+usuario_nome, que e validada pelo middleware.
+
+login/models.py
+---------------
+Declara duas tabelas de conta: login e CadastrarUsuario. Ambas guardam
+username, senha, email, indicador is_active e data_joined; nome e email
+sao unicos dentro de cada tabela. A separacao reflete dois fluxos
+historicos de conta. O metodo __str__ mostra o username.
+
+login/forms.py
+--------------
+LoginForm e um ModelForm simples. CadastrarUsuarioForm expoe nome,
+senha e email, normaliza espacos e letras do usuario/email e procura
+duplicidades. A senha e apresentada com PasswordInput. A view de
+cadastro aplica make_password antes de persistir.
+
+Ponto de atencao do codigo atual: ha um trecho duplicado depois de um
+return dentro de clean_email(), portanto esse trecho nao e executado.
+O metodo clean() tambem usa validate_password e ValidationError, que
+precisam estar disponiveis no modulo para que essa validacao funcione.
+Essa observacao descreve o estado do arquivo; nao foi feita alteracao
+nele durante a criacao deste guia.
+
+login/views.py
+--------------
+- _senha_valida compara a senha com o hash. Para compatibilidade com
+  contas antigas, se encontrar senha legada em texto, aceita-a e a
+  substitui por hash.
+- index mostra a pagina inicial.
+- cadastrar valida o ModelForm, protege a senha e cria a conta.
+- login_view procura contas ativas nos dois modelos; se a senha for
+  aceita, grava os dados da conta na sessao e direciona ao Dashboard.
+- logout_view limpa presencas vinculadas a sessao e encerra a sessao
+  quando recebe POST.
+- esqueci_senha procura uma conta pelo username e grava nova senha
+  protegida.
+- alterar_senha exige conta ativa na sessao, senha atual correta e
+  validacao da senha nova antes de salvar.
+
+login/urls.py
+-------------
+Mapeia as rotas de entrada, login, logout, cadastro, recuperacao e
+alteracao de senha. Como o app e incluido na raiz em tcc/urls.py, as
+rotas ficam em /entrar/, /cadastrar/, /sair/, /esqueci-senha/ e
+/alterar-senha/.
+Pontos de atencao: a view de recuperacao aponta para
+login/esqueci_senha.html, mas esse template nao aparece na pasta do app.
+O middleware tambem nao inclui /esqueci-senha/ em public_paths; por isso,
+sem sessao valida, a rota pode ser redirecionada antes de chegar a view.
+
+Templates e CSS
+---------------
+templates/login/main.html e a tela de entrada; cadastrar.html apresenta
+o formulario de registro; alterar_senha.html apresenta a troca
+autenticada. static/login/css/style.css controla a identidade visual
+dessas telas.
+
+
+5. APLICATIVO Cargos_Salarios - ESTRUTURA DE CARGOS E REMUNERACAO
+
+Responsabilidade
+----------------
+Mantem cargos, salarios, departamentos e associacoes usadas pelos
+colaboradores e pelas vagas de recrutamento.
+
+Cargos_Salarios/models.py
+-------------------------
+- Cargo guarda nome, descricao, salario_base, nivel e salario_mercado.
+  fator_mercado calcula a diferenca percentual entre salario-base e
+  referencia de mercado. status_estrategico classifica o resultado em
+  competitivo, equilibrado, ajuste necessario ou sem referencia.
+- Salario guarda o valor e seu periodo de vigencia, com data de inicio
+  e data final opcional.
+- Departamento guarda nome e descricao da area.
+- Cargo_Departamento relaciona cargos e departamentos.
+- Salario_Departamento relaciona salarios e departamentos.
+
+Cargos_Salarios/forms.py
+------------------------
+CargoForm valida os campos de um cargo, incluindo niveis e valores
+salariais. SalarioForm representa dados de vigencia salarial.
+DepartamentoForm recebe nome e descricao. Os formularios permitem
+aproveitar a validacao automatica dos campos dos modelos.
+
+Cargos_Salarios/views.py e urls.py
+----------------------------------
+A rota principal apresenta os registros e indicadores de cargos,
+departamentos e salarios. As rotas de novo, editar e excluir tratam
+cargos. A exclusao e feita por POST e pode ser impedida quando uma
+relacao protegida ainda utiliza o cargo. A rota de sugestao salarial
+recebe POST, valida o pedido, chama o servico de IA e devolve JSON.
+
+O app tambem contem formularios/views auxiliares de salarios e
+departamentos que nao estao todos conectados a rotas neste momento.
+Ao explicar o codigo, diferencie uma funcao que existe no arquivo de
+uma funcao que efetivamente esta acessivel por URL.
+
+Cargos_Salarios/ai_service.py
+-----------------------------
+Define SugestaoSalarial com Pydantic para validar salario-base,
+referencia de mercado e descricao. Consulta a API Groq usando
+GROQ_API_KEY e GROQ_MODEL; solicita uma resposta JSON e rejeita conteudo
+ausente ou valores fora dos limites. A sugestao e uma estimativa gerada
+com o contexto do cargo, nao uma consulta garantida a dados de mercado
+em tempo real.
+
+Templates e CSS
+---------------
+templates/Cargos_Salarios/main.html exibe cargos e comparacoes de
+salario. cargo_form.html cria ou edita um cargo e pode solicitar uma
+sugestao por IA. Os estilos ficam em static/cargos_salarios/css/style.css
+e tambem ha um arquivo de estilo legado em static/css/style.css.
+
+
+6. APLICATIVO Departamento - CADASTRO DE AREAS
+
+Departamento/models.py
+----------------------
+O modelo Departamento e um proxy de Cargos_Salarios.Departamento.
+Isso significa que o app oferece uma interface propria para as areas,
+mas usa a mesma tabela do banco e nao duplica departamentos.
+
+Departamento/views.py
+---------------------
+- pagina_departamentos ordena os registros e monta a pagina HTML.
+- listar_departamentos retorna uma lista JSON com id, nome e descricao.
+- sugerir_descricao_departamento valida o nome e solicita descricao
+  pela Groq; falta de chave e falhas do servico retornam erros claros.
+- novo_departamento cria um registro pelo formulario HTML.
+- criar_departamento cria registro via POST e retorna JSON com status
+  de criacao.
+- editar_departamento apresenta o formulario em GET e salva em POST;
+  para chamadas AJAX, responde em JSON.
+- excluir_departamento exige POST e remove o registro.
+
+Departamento/urls.py
+--------------------
+Liga as operacoes de pagina, listagem JSON, criacao, edicao, exclusao e
+sugestao de descricao as respectivas views.
+
+Departamento/ai_service.py
+--------------------------
+Faz a chamada ao provedor de IA para propor uma descricao de area. A
+view controla a validacao da entrada, a configuracao e as respostas de
+erro.
+
+Interface
+---------
+templates/Departamento/main.html apresenta a tabela de areas e suas
+acoes; novo.html cria uma area; editar.html altera seus dados.
+static/departamento/js/departamentos.js implementa operacoes
+assincronas, incluindo atualizacao, exclusao e sugestao. Os estilos
+especificos ficam em static/departamento/css/departamentos.css.
+
+Relacao com recrutamento
+------------------------
+O seletor de departamento da vaga consulta os registros oficiais desta
+tabela compartilhada. Assim, a inclusao/exclusao pela aba Departamento
+atualiza as opcoes futuras de Recrutamento. As vagas guardam o nome
+selecionado como texto; apagar o cadastro nao apaga a vaga historica.
+
+
+7. APLICATIVO Colaboradores - DIRETORIO DE PESSOAS
+
+Colaboradores/models.py
+-----------------------
+- Colaborador guarda nome, CPF, email, datas de admissao/nascimento e
+  desligamento, telefone, status, foto, cargo e salario. CPF e email
+  sao unicos. Cargo e salario usam PROTECT para evitar apagar registros
+  ainda referenciados. Telefone usa o validador compartilhado.
+- Bonificacao guarda valor e data e pertence a um colaborador.
+- Curriculo guarda um arquivo e a data de upload.
+
+Colaboradores/forms.py
+----------------------
+ColaboradorForm converte o status selecionado em booleano, mostra o
+salario do cargo como campo auxiliar desabilitado e configura entradas
+de data e telefone. Ao salvar, procura um registro salarial vigente
+igual ao salario-base do cargo; se nao encontra, cria um novo registro
+e o associa ao colaborador. BonificacaoForm e CurriculoForm validam os
+respectivos registros.
+
+Colaboradores/views.py e urls.py
+-------------------------------
+index filtra colaboradores por nome ou cargo e fornece contagens,
+bonificacoes, curriculos e anos para a pagina. As views de criar,
+editar e excluir colaborador processam os formularios; a exclusao
+aguarda POST. Ha funcoes adicionais para bonificacoes e curriculos,
+mas nem todas estao ligadas a rotas neste urls.py.
+
+Interface
+---------
+main.html mostra o diretorio, busca, indicadores e detalhes. novo.html
+serve a criacao e edicao; editar.html, excluir.html e ver_mais.html
+apresentam fluxos auxiliares. Os estilos principais ficam em
+static/colaboradores/css/style.css; ha tambem um arquivo legado em
+static/css/style.css.
+
+
+8. APLICATIVO Recrutamento - VAGAS E CANDIDATOS
+
+Responsabilidade
+----------------
+Coordena vagas, candidatos, curriculos e analises. E o fluxo que liga
+cargo e departamento ao processo seletivo, e o principal consumidor
+da analise de curriculos por IA.
+
+Recrutamento/models.py
+----------------------
+- RecrutamentoGeral representa uma vaga: titulo, cargo opcional,
+  departamento, status, data, salario, quantidade de candidatos e
+  comentarios/requisitos. A relacao com cargo usa PROTECT.
+- Candidato guarda contato, cargo, pretensao salarial, vaga opcional,
+  curriculo, pontuacao match_ai, resumo, analise_ia em JSON, estado da
+  analise e datas. match_ai tem limite de 0 a 100. Apagar uma vaga
+  remove candidatos relacionados por CASCADE; cargo usa PROTECT.
+- As propriedades salario e data_admissao existem por compatibilidade
+  com trechos legados.
+- RecrutamentoPorDepartamento e RecrutamentoPorColaborador armazenam
+  metricas de recrutamento.
+- RelatorioDoCurriculo armazena um resultado e comentarios ligados a
+  colaborador.
+
+Recrutamento/forms.py
+---------------------
+- CandidatoForm exige vaga e exige PDF na criacao. Deriva o cargo a
+  partir do cargo da vaga ou do titulo, valida telefone e exige
+  extensao PDF. Se nao encontrar um cargo vinculado nem um cargo com o
+  mesmo titulo, cria um cargo de apoio durante a validacao do formulario.
+- RecrutamentoGeralForm carrega os cargos e departamentos do banco.
+  Exige um cargo para novas vagas. Se um cargo for escolhido, seu nome
+  passa a ser o titulo da vaga. As opcoes de departamento usam os
+  registros criados no app Departamento. Vagas antigas sem cargo
+  continuam editaveis.
+- Formularios de metrica e relatorio sao ModelForms com os campos
+  correspondentes.
+
+Recrutamento/views.py
+---------------------
+- index agrega media de match e quantidade de curriculos por vaga,
+  carrega candidatos, metricas, analises e departamentos para o painel.
+- candidato_create valida os dados, exige a chave de IA, analisa o
+  PDF antes de salvar e grava a analise junto do candidato. Se uma
+  analise previa corresponder ao mesmo arquivo e vaga, pode reutilizar
+  o resultado guardado na sessao.
+- analisar_curriculo_upload valida vaga e PDF, analisa o arquivo antes
+  de criar candidato e responde JSON para a pre-visualizacao.
+- analisar_com_ia percorre candidatos com curriculo de uma vaga,
+  atualiza estado e resultado de cada analise e continua mesmo se um
+  candidato falhar.
+- sugerir_dados_vaga usa o servico salarial para sugerir salario,
+  comentarios e departamentos associados ao cargo.
+- candidato_rejeitar remove candidato por POST.
+- candidato_converter transforma candidato aprovado em colaborador,
+  cria/usa salario e remove a candidatura.
+- recrutamento_geral_create e update salvam vagas e registram atividade
+  no Dashboard. delete registra atividade e remove a vaga.
+- ver_mais prepara a tela de detalhes.
+- Views auxiliares para metricas e relatorios existem, embora nem
+  todas estejam ligadas a rotas neste momento.
+
+Recrutamento/ai_service.py
+--------------------------
+Usa pypdf para extrair texto de todas as paginas do PDF. Um PDF sem
+texto extraivel e recusado e precisaria de OCR, que nao esta
+implementado. O texto e os requisitos da vaga seguem para a Groq.
+Modelos Pydantic definem e validam campos da resposta: match,
+resumo, experiencias, competencias tecnicas, formacao/certificacoes,
+pontos compativeis, avaliacao de cada requisito e itens para verificar.
+O servico tenta novamente em algumas falhas temporarias. As instrucoes
+proibem inventar experiencia e usar atributos pessoais irrelevantes.
+A resposta apoia a avaliacao humana; nao toma a decisao de contratacao.
+
+Recrutamento/urls.py
+--------------------
+Define o namespace vagas sob /Recrutamento/. Publica painel, criacao
+de vaga, sugestao, criacao de candidato, analise de PDF, edicao/exclusao
+de vaga, detalhes de candidato, rejeicao, conversao em colaborador e
+analise em lote.
+
+Templates e CSS
+---------------
+- main.html mostra vagas, busca, filtros por departamento/status,
+  indicadores e modais com candidatos e resultados de analise. Scripts
+  embutidos tratam interacoes, chamadas fetch e impressao/exportacao.
+- nova_vaga.html cria ou edita uma vaga; o botao de IA preenche dados
+  sugeridos e o JavaScript tenta preservar os campos alterados pela
+  pessoa.
+- novo_candidato.html envia dados e PDF em multipart/form-data,
+  permite pre-analise e mostra match e resumo.
+- ver_mais.html mostra os detalhes de um candidato e suas acoes.
+- static/recrutamento/css/style.css reune estilos de painel, formularios,
+  modais e regras responsivas.
+
+Fluxo de recrutamento para apresentar
+-------------------------------------
+1. Um cargo ja cadastrado e selecionado ao criar a vaga.
+2. A pessoa seleciona um departamento real cadastrado na aba
+   Departamento e informa os requisitos em comentarios.
+3. O candidato e associado a vaga e envia um curriculo PDF.
+4. O sistema extrai texto e solicita uma analise estruturada a IA.
+5. Resultado, pontuacao e estado ficam persistidos no candidato.
+6. O painel apresenta resultado ao recrutador, que decide os proximos
+   passos. Se aprovado, o registro pode virar colaborador.
+
+
+9. APLICATIVO Dashboard - INDICADORES E PRESENCA
+
+Dashboard/models.py
+-------------------
+- Dashboard representa um painel com nome, total, descricao, data e
+  muitos colaboradores.
+- ExportarRelatorio guarda colaborador, data e formato PDF/CSV.
+- TaxaSalarialPorDepartamento guarda taxa ligada a departamento.
+- Atividade guarda mensagens recentes, ordenadas por data.
+- AdministradorPresenca guarda usuario, sessao/aba e ultimo sinal; ha
+  uma restricao unica por usuario e sessao/aba.
+- ColaboradorQuerySet/ColaboradorManager definem uma busca reutilizavel.
+
+Dashboard/forms.py
+------------------
+Define formularios para painel, exportacao de relatorio e taxa
+salarial por departamento.
+
+Dashboard/views.py
+------------------
+- index consolida dados de outros apps: total de colaboradores,
+  vagas abertas/em analise, rotatividade, custo medio e admissoes por
+  mes. Para atribuir departamento a colaborador, tenta Perfil, depois
+  departamento vinculado ao cargo, nome do cargo e por fim "Outros".
+  Tambem lista administradores e calcula quem esta online.
+- presenca_online expira sinais com mais de 15 segundos.
+- presence_heartbeat atualiza o sinal de uma aba autenticada por POST.
+- presence_disconnect remove o sinal da aba por POST.
+- presence_stream usa SSE para enviar apenas mudancas, com heartbeat
+  periodico para manter a conexao.
+- limpar_atividades remove historico por POST.
+- Existem views de criacao/edicao/exclusao de paines, relatorios e taxa.
+  Algumas dessas funcoes nao estao ligadas a urlpatterns atuais.
+- exporta_relatorio grava um registro de exportacao.
+- graficos renderiza uma pagina de graficos.
+
+Dashboard/urls.py
+-----------------
+Expõe a pagina principal, limpeza de atividades, exportacao, graficos
+e endpoints de heartbeat, desconexao e stream de presenca. As rotas de
+presenca usam POST para alteracoes e GET para o stream; CSRF protege os
+POSTs.
+
+Interface
+---------
+main.html exibe cartoes e graficos Chart.js, distribuicao de equipe,
+atividade e presenca. chart.js contem logica de grafico; site-nav.css
+define a navegacao lateral compartilhada; style.css apresenta os demais
+elementos do Dashboard. O PDF do painel pode ser montado pelo navegador.
+A rota de exportacao tambem registra metadados no banco; isso e
+diferente de gerar um arquivo PDF no cliente.
+
+
+10. APLICATIVO Desempenho - AVALIACOES
+
+Desempenho/models.py
+--------------------
+- DesempenhoGeral guarda data, pontuacao media e comentarios.
+- DesempenhoPorDepartamento adiciona relacao para Departamento.
+- DesempenhoPorColaborador guarda relacao para Colaborador, data,
+  pontuacao individual e comentarios.
+
+Desempenho/forms.py
+-------------------
+Define formularios para os tres tipos de avaliacao. O formulario
+individual configura a nota e o seletor de data.
+
+Desempenho/views.py
+-------------------
+index calcula media das notas individuais, taxa de colaboradores
+avaliados e medias por cargo; prepara o contexto para tabela e graficos.
+Outras views criam avaliacao geral, por departamento ou colaborador,
+editam e excluem avaliacao individual. As rotas publicas no urls.py
+concentram-se na pagina e no CRUD individual; algumas views auxiliares
+existem sem rota correspondente.
+
+Interface
+---------
+main.html mostra indicadores e graficos; desempenho_colaborador_form.html
+cria ou edita uma nota; colaborador.html e um template adicional.
+style.css e cadastro-desempenho.css compoem os estilos.
+
+
+11. APLICATIVO Perfil - DADOS E IDENTIDADE VISUAL DA CONTA
+
+Perfil/models.py
+----------------
+Perfil guarda nome, email, bio, foto_url, telefone, endereco, cargo e
+departamento. Cargo/departamento sao opcionais e usam SET_NULL para
+preservar o perfil se a referencia for apagada. FotoPerfil liga uma
+imagem a um perfil por OneToOneField.
+
+Perfil/forms.py
+---------------
+PerfilForm permite alterar dados de perfil e define campo de telefone
+com formato apropriado. FotoPerfilForm associa arquivo ao perfil.
+
+Perfil/views.py
+---------------
+index procura uma conta ativa pela sessao, primeiro no modelo login e
+depois em CadastrarUsuario; entao procura o Perfil pelo email. perfil_edit
+e POST e responde JSON com nome, bio, foto e iniciais; pode salvar
+arquivo enviado ou URL. perfil_update e foto_upload sao fluxos
+tradicionais definidos no codigo, mas nao estao expostos pelas rotas
+atuais.
+
+Perfil/context_processors.py
+----------------------------
+sidebar_profile disponibiliza dados de nome, iniciais, foto e perfil
+para os templates globais. O processador e instalado em settings.py e
+permite a barra lateral mostrar a identidade da conta.
+
+Perfil/urls.py e interface
+--------------------------
+As rotas do app expõem a pagina principal e o endpoint editar. main.html
+tem o perfil e dialogos de interface; editar.html e logout.html sao
+templates adicionais. static/css/style.css fornece os estilos.
+
+
+12. APLICATIVO Configuracoes - PREFERENCIAS
+
+Configuracoes/models.py
+-----------------------
+Configuracao guarda uma chave e valor global. ConfiguracaoUsuario
+guarda preferencias por conta: modo escuro, contraste, tamanho da fonte,
+notificacoes e exibicao publica. A relacao OneToOne com AUTH_USER_MODEL
+garante um conjunto por usuario Django.
+
+Configuracoes/forms.py
+----------------------
+ConfiguracaoForm edita par chave/valor. ConfiguracaoUsuarioForm expoe
+as preferencias pessoais com caixas de selecao e escolhas de fonte.
+
+Configuracoes/signals.py e apps.py
+---------------------------------
+Um sinal post_save cria preferencias padrao quando um usuario Django
+e criado. O AppConfig importa o modulo de sinais em ready() para
+registrar o comportamento ao iniciar o app.
+
+Configuracoes/views.py e urls.py
+--------------------------------
+A rota principal permite ver/salvar preferencias pessoais; a view
+garante um usuario Django ligado a sessao quando necessario. A view de
+toggle global altera valores de uma lista conhecida de preferencias.
+Existem views CRUD para configuracoes globais. A funcao index que monta
+preferencias globais e algumas rotas CRUD podem existir no codigo sem
+serem usadas pela configuracao de rotas atual.
+
+Templates e estilos
+-------------------
+configuracoes.html apresenta preferencias. main.html e um template
+adicional. global-theme.js aplica temas, contraste e tamanho da fonte,
+usando atributos no elemento html e localStorage para comportamento
+visual; global-theme.css define as variacoes de tema/acessibilidade.
+style.css contem estilos da pagina.
+
+Distincao importante: a autenticacao principal usa modelos proprios em
+login, enquanto ConfiguracaoUsuario referencia o modelo Django definido
+em AUTH_USER_MODEL. O codigo faz a ponte criando/localizando um usuario
+Django para associar preferencia.
+
+
+13. TEMPLATES, CSS E JAVASCRIPT
+
+Os templates usam HTML combinado com tags Django:
+
+- {% url %} resolve rotas pelo nome em vez de fixar links na pagina.
+- {% static %} resolve o caminho de CSS, JS e outros arquivos estaticos.
+- {% csrf_token %} coloca token nos formularios POST.
+- {% for %} percorre listas e registros vindos da view.
+- {% if %} escolhe estados diferentes de tela.
+- {{ variavel }} imprime dados do contexto preparados no backend.
+
+O projeto tem navegacao lateral compartilhada em
+templates/components/sidebar.html. As telas combinam esse componente
+com folhas de estilo por aplicativo. CSS define cores, espacamento,
+tipografia, cartoes, botoes e media queries para telas menores.
+
+JavaScript aparece em arquivos externos e embutido nos templates:
+
+- Departamento usa departamentos.js para operacoes dinamicas.
+- Dashboard usa chart.js para visualizacoes; a presenca tambem usa
+  eventos enviados pelo servidor.
+- Configuracoes usa global-theme.js para aplicar preferencias visuais.
+- Recrutamento usa scripts nos templates para modais, filtros, chamadas
+  fetch, analise previa e atualizacao de formularios.
+- Outras paginas usam scripts locais para filtros, exportacao,
+  pre-visualizacao e comportamento de interface.
+
+O navegador ajuda na experiencia, mas nao substitui validacao no
+servidor: os formularios Django e os modelos continuam sendo a
+validacao importante para dados enviados.
+
+
+14. BANCO DE DADOS, RELACOES E MIGRACOES
+
+Os modelos dos aplicativos compoem o esquema relacional. Exemplos de
+relacoes que vale explicar na banca:
+
+- Colaborador referencia Cargo e Salario.
+- Vaga referencia Cargo e guarda um departamento.
+- Candidato referencia Vaga e Cargo.
+- Departamento e compartilhado entre a tela Departamento e outros apps.
+- Perfil pode referenciar Cargo e Departamento.
+- Avaliacoes ligam departamentos ou colaboradores.
+- Candidato convertido gera um registro de Colaborador.
+
+As pastas migrations/ guardam o historico de mudancas no banco. Cada
+arquivo representa uma operacao como criar uma tabela, adicionar campo,
+alterar tipo ou ajustar relacao. O Django compara models.py com esse
+historico para gerar novas migracoes e aplica as alteracoes com migrate.
+Uma migracao nao e uma view nem uma tela.
+
+TALENTIFY.sql e um arquivo SQL no diretorio raiz, relacionado ao banco
+ou a uma exportacao. Ele nao e chamado pelo fluxo normal das views.
+Pastas curriculos/, fotos_colaboradores/ e fotos_perfil/ guardam
+arquivos enviados conforme upload_to dos modelos.
+
+
+15. TESTES
+
+Os arquivos tests.py de cada app usam o cliente de teste do Django para
+simular requisicoes sem abrir um navegador. Testes podem conferir:
+
+- status HTTP, redirecionamento, template e conteudo;
+- validade de formularios e persistencia dos modelos;
+- regras de autenticacao e sessao;
+- operacoes de departamento, colaborador, vaga e perfil;
+- protecao CSRF nos endpoints de presenca;
+- rejeicao de telefones com letras;
+- respostas de IA com mocks, sem realizar chamada externa real;
+- isolamento temporario de arquivos e configuracoes.
+
+Mocks substituem servicos externos para que os testes sejam previsiveis,
+rapidos e nao precisem de credenciais reais. Para executar a suite:
+
+    python manage.py test
+
+Outros comandos uteis na apresentacao:
+
+    python manage.py check
+    python manage.py makemigrations --check --dry-run
+    python manage.py migrate
+    python manage.py runserver
+
+
+16. DEPENDENCIAS E DOCUMENTACAO DO PROJETO
+
+requirements-ai.txt lista bibliotecas adicionais usadas pela IA:
+Groq, pypdf, Pydantic e python-dotenv. README_IA.md explica como
+configurar a integracao, instalar essas dependencias, migrar o banco e
+usar a analise de curriculos. O README tambem recomenda manter chave
+fora do frontend e tratar a analise como apoio, nao decisao automatica.
+
+O projeto inclui arquivos admin.py e apps.py em cada aplicativo. Em
+geral, apps.py identifica a configuracao do aplicativo Django e
+admin.py e o lugar de registrar modelos na interface administrativa.
+Nem todo modelo precisa estar registrado no admin para funcionar nas
+views.
+
+
+17. OBSERVACOES TECNICAS PARA UMA APRESENTACAO HONESTA
+
+1. Explique a diferenca entre arquivo existente e funcionalidade
+   exposta: algumas views e formularios auxiliares estao definidos, mas
+   nao possuem rota ativa em urls.py.
+2. O sistema tem modelos de login proprios. Nao diga que todas as telas
+   usam o usuario padrao do Django; as preferencias tem relacao com
+   AUTH_USER_MODEL e existe uma ponte no codigo.
+3. A pasta de midia e ampla, mas a view customizada permite somente as
+   pastas de upload autorizadas.
+4. A analise do PDF exige texto extraivel. PDF escaneado como imagem
+   depende de OCR, que nao esta implementado.
+5. A IA produz uma sugestao estruturada, mas a decisao de contratacao
+   e do recrutador.
+6. O cadastro de departamento usa tabela compartilhada por meio de um
+   modelo proxy. Isso evita duplicar departamentos.
+7. Alguns templates referenciados por views auxiliares podem nao estar
+   presentes ou algumas views podem nao estar roteadas. Ao apresentar,
+   descreva o fluxo realmente acessivel pela URL, nao apenas a funcao
+   definida.
+8. Nunca mostre .env, senha, chave de API ou dados reais de usuarios.
+
+
+18. ROTEIRO ORAL SUGERIDO
+
+"O Talentify e uma aplicacao web de Recursos Humanos desenvolvida em
+Django. O projeto foi dividido em aplicativos por responsabilidade:
+login, cargos e salarios, departamentos, colaboradores, recrutamento,
+dashboard, desempenho, perfil e configuracoes.
+
+O navegador envia uma requisicao, o roteador principal encaminha a URL
+para o aplicativo, o middleware valida a sessao e a view executa a
+regra de negocio. Os formularios validam os dados, os modelos salvam no
+banco relacional e os templates apresentam a resposta.
+
+O fluxo principal de recrutamento comeca com um cargo e uma vaga. A
+vaga usa um departamento cadastrado, descreve os requisitos e recebe
+candidatos com curriculo PDF. O sistema extrai o texto do arquivo,
+solicita uma analise estruturada a um servico de IA e salva pontuacao,
+resumo e evidencias. O resultado ajuda o recrutador, mas nao substitui
+a avaliacao humana.
+
+O Dashboard consolida os dados dos outros aplicativos e mostra
+indicadores de pessoas, vagas, salarios, atividades e presenca. As
+avaliacoes de desempenho ficam em um modulo separado. Preferencias e
+perfil completam a experiencia da pessoa usuaria.
+
+Seguranca e validacao estao distribuidas entre middleware, CSRF,
+formularios, validadores e protecao das pastas de arquivos. As
+migracoes mantem o esquema do banco sincronizado com os modelos, e os
+testes verificam os principais fluxos sem depender de chamadas reais a
+servicos externos."
+
+
+19. MAPA RESUMIDO DE ARQUIVOS
+
+Raiz:
+- manage.py: comandos administrativos do Django.
+- .env.example: exemplo dos nomes das configuracoes.
+- requirements-ai.txt: dependencias opcionais/de IA.
+- README_IA.md: orientacoes da analise de curriculos.
+- TALENTIFY.sql: artefato SQL do banco, nao executado pelas views.
+- .vscode/settings.json: preferencias locais do editor.
+
+tcc/:
+- settings.py: configuracao global.
+- urls.py: roteamento principal.
+- middleware.py: verificacao da sessao customizada.
+- media_views.py: entrega validada de uploads.
+- validators.py: validacao de telefone compartilhada.
+- testutils.py e tests.py: apoio e testes de autenticacao/midia.
+- asgi.py e wsgi.py: pontos de entrada dos servidores.
+
+Cada aplicativo de negocio normalmente possui:
+- models.py: estrutura e relacoes dos dados.
+- forms.py: validacao e widgets de entrada.
+- views.py: processamento de requisicoes.
+- urls.py: rotas locais do aplicativo.
+- admin.py/apps.py: integracao com o Django.
+- tests.py: testes automatizados.
+- migrations/: evolucao do banco.
+- templates/: paginas HTML.
+- static/: estilos e scripts do navegador.
+
+Aplicativos:
+- login: contas e sessoes.
+- Cargos_Salarios: cargos, departamentos, salarios e sugestao salarial.
+- Departamento: interface de gestao para a tabela compartilhada de areas.
+- Colaboradores: pessoas, salarios vigentes, fotos e curriculos.
+- Recrutamento: vagas, candidatos e analise de curriculos.
+- Dashboard: indicadores, atividades e presenca online.
+- Desempenho: avaliacoes gerais, departamentais e individuais.
+- Perfil: informacoes pessoais e imagem de perfil.
+- Configuracoes: preferencias globais e pessoais.
+
+
+FIM DO GUIA

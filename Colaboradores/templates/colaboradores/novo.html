@@ -1,0 +1,174 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo da página. -->
+<head>
+	<!-- Permite exibir corretamente caracteres acentuados. -->
+	<meta charset="UTF-8">
+	<!-- Adapta a largura do formulário à tela do dispositivo. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- Identifica se a página está criando ou editando alguém. -->
+	<title>{% if colaborador %}Editar colaborador{% else %}Novo colaborador{% endif %} | Talentify</title>
+	<!-- Carrega os estilos próprios do diretório de colaboradores. -->
+	<link rel="stylesheet" href="{% static 'colaboradores/css/style.css' %}?v=3">
+	<!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+	<link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+	<!-- Agrupa navegação e conteúdo principal. -->
+	<div class="app-shell">
+		<!-- Insere a barra lateral padrão do sistema. -->
+		{% include 'components/sidebar.html' %}
+		<!-- Marca a área principal do formulário. -->
+		<main class="main-content colaboradores-page">
+			<!-- Apresenta a tarefa e oferece navegação de retorno. -->
+			<header class="page-header">
+				<!-- Mantém título dinâmico e orientação juntos. -->
+				<div><h1>{% if colaborador %}Editar colaborador{% else %}Novo colaborador{% endif %}</h1><p>Preencha os dados cadastrais da pessoa colaboradora.</p></div>
+				<!-- Volta à lista sem enviar os dados atuais. -->
+				<a class="secondary-button" href="{% url 'colaboradores:index' %}">← Voltar</a>
+			</header>
+			<!-- Separa os campos do restante do conteúdo da página. -->
+			<section class="panel form-panel">
+				<!-- Nomeia o conjunto de dados do formulário. -->
+				<h2>Dados do colaborador</h2>
+				<!-- Permite enviar dados e arquivo de foto no mesmo formulário. -->
+				<form class="employee-form" method="post" enctype="multipart/form-data">
+					<!-- Protege o envio contra requisições falsas de outros sites. -->
+					{% csrf_token %}
+					<!-- Exibe erros que pertencem ao formulário inteiro. -->
+					{{ form.non_field_errors }}
+					<!-- Cria os controles a partir dos campos definidos no ModelForm. -->
+					{% for field in form %}
+					<!-- O salário associado é oculto porque o formulário o escolhe pelo cargo. -->
+					{% if field.name != 'salario' %}
+						<!-- A foto usa uma área personalizada para mostrar prévia e upload. -->
+						{% if field.name == 'foto' %}
+						<!-- Agrupa rótulo, imagem atual e seletor de arquivo. -->
+						<div class="form-field form-field-photo">
+							<!-- Identifica o campo de imagem sem substituir seu controle real. -->
+							<span class="field-label">{{ field.label }}</span>
+							<!-- Mantém prévia e upload lado a lado. -->
+							<div class="photo-layout">
+								<!-- Mostra a imagem existente ou um aviso quando ela falta. -->
+								<div class="current-photo">
+									<!-- Exibe foto salva e controles de ampliação ou informa quando não existe. -->
+									{% if colaborador and colaborador.foto %}<img src="{{ colaborador.foto.url }}" alt="Foto de {{ colaborador.nome }}" onerror="this.hidden=true; this.nextElementSibling.hidden=false;"><span class="photo-placeholder" hidden>Foto indisponível</span><button class="photo-expand" type="button" aria-label="Ampliar foto" title="Ampliar foto">⛶</button>{% else %}<span class="photo-placeholder">Sem foto</span>{% endif %}
+								</div>
+								<!-- Agrupa o seletor de foto e a opção de limpar arquivo atual. -->
+								<div class="photo-upload">
+									<!-- Abre o seletor de arquivos ao clicar no rótulo visual. -->
+									<label class="photo-upload-button" for="{{ field.id_for_label }}">Adicionar foto</label>
+									<!-- Mantém o campo de arquivo real necessário para o upload. -->
+									<input class="photo-file" type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}">
+									<!-- Só oferece limpar quando já há uma foto salva. -->
+									{% if colaborador and colaborador.foto %}<label class="photo-clear" for="foto-clear_id"><input type="checkbox" name="foto-clear" id="foto-clear_id"> Limpar</label>{% endif %}
+								</div>
+							</div>
+							<!-- Mostra erros do campo de foto junto do controle. -->
+							{% if field.errors %}<span class="form-errors">{{ field.errors|striptags }}</span>{% endif %}
+						</div>
+						<!-- Para os demais campos, usa a renderização padrão do Django. -->
+						{% else %}
+						<!-- Conecta cada rótulo ao controle pelo identificador gerado. -->
+						<label class="form-field form-field-{{ field.name }}" for="{{ field.id_for_label }}">
+							<!-- Exibe o nome legível do campo. -->
+							<span class="field-label">{{ field.label }}</span>
+							<!-- Insere o controle e atributos produzidos pelo ModelForm. -->
+							{{ field }}
+							<!-- Mostra falhas de validação junto ao campo correspondente. -->
+							{% if field.errors %}<span class="form-errors">{{ field.errors|striptags }}</span>{% endif %}
+						</label>
+						<!-- Fecha o ramo de campos comuns. -->
+						{% endif %}
+					<!-- Fecha a condição que deixa o campo salário oculto. -->
+					{% endif %}
+					<!-- Fecha a repetição de campos do formulário. -->
+					{% endfor %}
+					<!-- Agrupa o cancelamento e o envio final do formulário. -->
+					<div class="form-actions"><a class="secondary-button" href="{% url 'colaboradores:index' %}">Cancelar</a><button class="primary-button" type="submit">Salvar colaborador</button></div>
+				</form>
+			</section>
+		</main>
+	</div>
+	<!-- Só cria a janela ampliada quando existe uma foto atual. -->
+	{% if colaborador and colaborador.foto %}
+	<!-- Janela modal que mostra a foto em tamanho maior. -->
+	<div class="photo-modal" id="photo-modal" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+		<!-- Fecha a visualização ampliada. -->
+		<button class="photo-modal-close" type="button" aria-label="Fechar foto ampliada" title="Fechar">&times;</button>
+		<!-- Exibe a foto do perfil dentro do modal. -->
+		<img src="{{ colaborador.foto.url }}" alt="Foto ampliada de {{ colaborador.nome }}">
+	</div>
+	<!-- Fecha a condição que verifica a existência da foto. -->
+	{% endif %}
+	<!-- Serializa salários por cargo em JSON escapado para leitura segura pelo JavaScript. -->
+	{{ cargos_salarios|json_script:"cargos-salarios" }}
+	<!-- Atualiza o salário exibido e controla a janela de foto ampliada. -->
+	<script>
+		// Localiza o seletor de cargo e o campo de salário somente para exibição.
+		const cargoSelect = document.getElementById('id_cargo');
+		// Localiza o controle que mostra o valor do cargo selecionado.
+		const salarioDisplay = document.getElementById('id_salario_cargo');
+		// Lê os valores serializados pelo template sem construir JSON manualmente.
+		const cargosSalarios = JSON.parse(document.getElementById('cargos-salarios').textContent);
+
+		// Atualiza a visualização do salário conforme o cargo selecionado.
+		function atualizarSalario() {
+			// Procura o item cujo identificador corresponde à opção selecionada.
+			const cargo = cargosSalarios.find(item => String(item.id) === cargoSelect.value);
+			// Formata o valor em reais ou limpa o campo quando não há cargo.
+			salarioDisplay.value = cargo ? Number(cargo.salario).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+		}
+
+		// Atualiza o salário quando a pessoa escolhe outro cargo.
+		cargoSelect.addEventListener('change', atualizarSalario);
+		// Preenche o salário correto ao abrir ou reexibir o formulário.
+		atualizarSalario();
+
+		// Localiza o botão que amplia uma foto já existente.
+		const photoExpand = document.querySelector('.photo-expand');
+		// Localiza o campo que recebe um arquivo novo.
+		const photoFile = document.querySelector('.photo-file');
+		// Localiza o rótulo visual que abre o seletor de arquivo.
+		const photoUploadButton = document.querySelector('.photo-upload-button');
+		// Localiza a janela de visualização ampliada.
+		const photoModal = document.getElementById('photo-modal');
+		// Localiza o botão para fechar a janela da foto.
+		const photoModalClose = document.querySelector('.photo-modal-close');
+		// Só liga eventos quando todos os elementos necessários estão presentes.
+		if (photoExpand && photoModal && photoModalClose) {
+			// Fecha o modal e devolve a rolagem da página ao estado normal.
+			const fecharFoto = () => {
+				photoModal.hidden = true;
+				document.body.classList.remove('photo-modal-open');
+			};
+			// Abre a foto e move o foco para o botão de fechar.
+			photoExpand.addEventListener('click', () => {
+				photoModal.hidden = false;
+				document.body.classList.add('photo-modal-open');
+				photoModalClose.focus();
+			});
+			// Permite fechar o modal pelo botão visível.
+			photoModalClose.addEventListener('click', fecharFoto);
+			// Fecha ao clicar no fundo, mas não ao clicar na imagem.
+			photoModal.addEventListener('click', event => {
+				if (event.target === photoModal) fecharFoto();
+			});
+			// Permite fechar a janela usando a tecla Escape.
+			document.addEventListener('keydown', event => {
+				if (event.key === 'Escape' && !photoModal.hidden) fecharFoto();
+			});
+		}
+		// Atualiza o rótulo visual com o nome do arquivo escolhido.
+		if (photoFile && photoUploadButton) {
+			photoFile.addEventListener('change', () => {
+				photoUploadButton.textContent = photoFile.files.length ? photoFile.files[0].name : 'Adicionar foto';
+			});
+		}
+	</script>
+</body>
+</html>

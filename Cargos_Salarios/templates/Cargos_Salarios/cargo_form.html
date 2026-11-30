@@ -1,0 +1,202 @@
+<!-- Ativa a busca de arquivos estáticos do projeto. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<!-- Guarda configurações necessárias antes do conteúdo da página. -->
+<head>
+    <!-- Permite exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Adapta a largura da página à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Mostra na aba se a pessoa está criando ou editando um cargo. -->
+    <title>{% if Cargo %}Editar cargo{% else %}Adicionar cargo{% endif %} | Talentify</title>
+    <!-- Carrega a folha de estilo de cargos e salários. -->
+    <link rel="stylesheet" href="{% static 'cargos_salarios/css/style.css' %}?v=4">
+    <!-- Reutiliza a navegação lateral compartilhada do dashboard. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+    <!-- Agrupa a navegação e o conteúdo principal. -->
+    <div class="app-shell">
+        <!-- Reutiliza a barra lateral padrão do sistema. -->
+        {% include 'components/sidebar.html' %}
+        <!-- Marca a área onde o formulário será mostrado. -->
+        <main class="main-content">
+            <!-- Explica a ação de criar ou editar o registro atual. -->
+            <header class="page-header">
+                <!-- Mantém título e instrução da página juntos. -->
+                <div><h1>{% if Cargo %}Editar cargo{% else %}Adicionar cargo{% endif %}</h1><p>Cadastre o cargo e sua faixa salarial base.</p></div>
+            </header>
+            <!-- Associa os campos a um painel com título próprio. -->
+            <section class="panel form-panel">
+                <!-- Nomeia os dados que serão cadastrados ou alterados. -->
+                <h2>Dados do cargo</h2>
+                <!-- Envia os campos e expõe a rota de sugestão apenas na criação. -->
+                <form class="cargo-form" method="post"{% if not Cargo %} data-suggestion-url="{% url 'cargo_salario:salary_suggestion' %}"{% endif %}>
+                    <!-- Protege o envio contra requisições falsas de outros sites. -->
+                    {% csrf_token %}
+                    <!-- Exibe erros que pertencem ao formulário inteiro. -->
+                    {{ form.non_field_errors }}
+                    <!-- Gera um rótulo e controle para cada campo definido no formulário. -->
+                    {% for field in form %}
+                    <!-- Liga cada rótulo ao controle e mostra erros daquele campo. -->
+                    <label class="form-field" for="{{ field.id_for_label }}">{{ field.label }}{{ field }}{% if field.errors %}<span class="form-errors">{{ field.errors|striptags }}</span>{% endif %}</label>
+                    <!-- Só oferece sugestão automática ao criar, não ao editar. -->
+                    {% if not Cargo and field.name == 'nome' %}
+                    <!-- Agrupa a ação de IA e a orientação sobre o texto gerado. -->
+                    <div class="salary-suggestion">
+                        <!-- Solicita estimativas sem enviar o formulário principal. -->
+                        <button class="salary-suggestion-button" type="button" id="suggest-salaries">✦ Sugerir salários com IA</button>
+                        <!-- Anuncia estados e lembra que os valores são estimativas. -->
+                        <span class="salary-suggestion-status" id="salary-suggestion-status" role="status" aria-live="polite">
+                            A sugestão será gerada após você informar o cargo. Os valores são estimativas, não uma consulta em tempo real.
+                        </span>
+                    </div>
+                    {% endif %}
+                    <!-- Fecha a repetição dos campos iniciada acima. -->
+                    {% endfor %}
+                    <!-- Agrupa navegação de cancelamento e ação de salvar. -->
+                    <div class="form-actions"><a class="back-button" href="{% url 'cargo_salario:index' %}">Cancelar</a><button class="add-button" type="submit">Salvar cargo</button></div>
+                </form>
+            </section>
+        </main>
+    </div>
+    <!-- O script de sugestão só é necessário ao criar um cargo novo. -->
+    {% if not Cargo %}
+    <script>
+        // Localiza o formulário para enviar dados e obter o endereço da API.
+        const cargoForm = document.querySelector('.cargo-form');
+        // Localiza a entrada do nome que inicia sugestões.
+        const cargoName = document.getElementById('id_nome');
+        // Localiza o nível que influencia as estimativas.
+        const cargoLevel = document.getElementById('id_nivel');
+        // Localiza a descrição que poderá receber texto sugerido.
+        const cargoDescription = document.getElementById('id_descricao');
+        // Localiza a entrada de salário-base.
+        const baseSalary = document.getElementById('id_salario_base');
+        // Localiza a entrada de referência de mercado.
+        const marketSalary = document.getElementById('id_salario_mercado');
+        // Localiza o botão que solicita a estimativa.
+        const suggestButton = document.getElementById('suggest-salaries');
+        // Localiza a área acessível de status e erros.
+        const suggestionStatus = document.getElementById('salary-suggestion-status');
+        // Lê o token do Django para autorizar o POST.
+        const csrfToken = cargoForm.querySelector('[name="csrfmiddlewaretoken"]').value;
+        // Guarda o temporizador para substituir sugestões automáticas pendentes.
+        let suggestionTimer;
+        // Distingue a resposta mais recente de respostas antigas ainda em voo.
+        let requestVersion = 0;
+        // Registra se a pessoa já alterou manualmente algum salário.
+        let salaryWasEdited = Boolean(baseSalary.value || marketSalary.value);
+        // Registra se a pessoa já alterou manualmente a descrição.
+        let descriptionWasEdited = Boolean(cargoDescription.value);
+
+        // Observa os dois valores salariais para proteger edições manuais.
+        [baseSalary, marketSalary].forEach((input) => {
+            // Marca a edição e invalida respostas anteriores.
+            input.addEventListener('input', () => {
+                salaryWasEdited = true;
+                requestVersion += 1;
+                suggestButton.disabled = false;
+            });
+        });
+
+        // Protege uma descrição digitada contra substituição automática.
+        cargoDescription.addEventListener('input', () => {
+            descriptionWasEdited = true;
+            requestVersion += 1;
+            suggestButton.disabled = false;
+        });
+
+        // Solicita uma estimativa e pode forçar a substituição dos valores existentes.
+        async function requestSalarySuggestion(force = false) {
+            // Remove espaços externos para validar o nome digitado.
+            const nome = cargoName.value.trim();
+            // Exige nome mínimo antes de iniciar uma chamada ao servidor.
+            if (nome.length < 2) {
+                suggestionStatus.textContent = 'Digite o nome do cargo para gerar uma sugestão.';
+                return;
+            }
+            // Preserva dados se a pessoa já editou salário e descrição manualmente.
+            if (!force && salaryWasEdited && descriptionWasEdited) {
+                suggestionStatus.textContent = 'Seus valores foram mantidos. Use o botão para gerar e aplicar uma nova sugestão.';
+                return;
+            }
+
+            // Guarda a versão para descartar respostas que chegarem fora de ordem.
+            const currentVersion = ++requestVersion;
+            // Bloqueia cliques repetidos enquanto o servidor processa.
+            suggestButton.disabled = true;
+            // Informa que a estimativa está sendo preparada.
+            suggestionStatus.textContent = 'Consultando a IA para estimar os salários...';
+            // Monta os campos que a view espera receber por POST.
+            const payload = new URLSearchParams({
+                csrfmiddlewaretoken: csrfToken,
+                nome,
+                nivel: cargoLevel.value,
+                descricao: cargoDescription.value,
+            });
+
+            // Trata falhas da rede, da resposta JSON ou do provedor.
+            try {
+                // Envia os dados usando a URL que a view inseriu no formulário.
+                const response = await fetch(cargoForm.dataset.suggestionUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: payload,
+                });
+                // Lê campos sugeridos ou mensagem de erro devolvida pelo servidor.
+                const result = await response.json();
+                // Ignora respostas antigas se a pessoa mudou os campos enquanto aguardava.
+                if (currentVersion !== requestVersion) return;
+                // Encaminha respostas HTTP de falha para o bloco de erro.
+                if (!response.ok) throw new Error(result.error || 'Não foi possível gerar a sugestão.');
+
+                // Preenche salários apenas se não foram editados ou se houve pedido forçado.
+                if (!salaryWasEdited || force) {
+                    baseSalary.value = result.salario_base;
+                    marketSalary.value = result.salario_mercado;
+                    salaryWasEdited = false;
+                }
+                // Preenche descrição apenas se não foi editada ou se houve pedido forçado.
+                if (!descriptionWasEdited || force) {
+                    cargoDescription.value = result.descricao;
+                    descriptionWasEdited = false;
+                }
+                // Explica que a pessoa ainda deve revisar estimativas antes de salvar.
+                suggestionStatus.textContent = 'Sugestão gerada. Campos editados manualmente foram mantidos; confira antes de salvar.';
+            // Mostra a falha somente se esta ainda for a solicitação mais recente.
+            } catch (error) {
+                if (currentVersion === requestVersion) {
+                    suggestionStatus.textContent = error.message;
+                }
+            } finally {
+                // Reativa o botão apenas para a solicitação atual.
+                if (currentVersion === requestVersion) suggestButton.disabled = false;
+            }
+        }
+
+        // Aguarda a digitação parar antes de solicitar uma sugestão automática.
+        cargoName.addEventListener('input', () => {
+            window.clearTimeout(suggestionTimer);
+            requestVersion += 1;
+            suggestButton.disabled = false;
+            suggestionTimer = window.setTimeout(() => requestSalarySuggestion(), 900);
+        });
+        // Também tenta sugerir quando a pessoa sai do campo do nome.
+        cargoName.addEventListener('blur', () => {
+            window.clearTimeout(suggestionTimer);
+            requestSalarySuggestion();
+        });
+        // Atualiza estimativas quando o nível escolhido muda e há um nome.
+        cargoLevel.addEventListener('change', () => {
+            if (cargoName.value.trim()) requestSalarySuggestion();
+        });
+        // Permite solicitar explicitamente uma nova sugestão mesmo após editar campos.
+        suggestButton.addEventListener('click', () => requestSalarySuggestion(true));
+    </script>
+    {% endif %}
+</body>
+</html>

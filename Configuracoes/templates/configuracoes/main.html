@@ -1,0 +1,293 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!doctype html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br">
+  <!-- Guarda metadados, fonte e folhas de estilo antes do conteúdo da página. -->
+  <head>
+    <!-- Permite que acentos sejam exibidos corretamente. -->
+    <meta charset="UTF-8" />
+    <!-- Ajusta a largura da página à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Identifica a página de preferências na aba do navegador. -->
+    <title>Configurações | Talentify</title>
+    <!-- Prepara conexão antecipada para carregar a fonte com menos espera. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <!-- Prepara conexão segura com o servidor de arquivos da fonte. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Carrega a tipografia usada pelas telas de configurações. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Reutiliza a navegação lateral compartilhada pelo dashboard. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}" />
+    <!-- Carrega os estilos próprios da tela de configurações. -->
+    <link rel="stylesheet" href="{% static 'configuracoes/css/style.css' %}" />
+  </head>
+
+  <!-- Inicia o conteúdo visível para a pessoa. -->
+  <body
+    class="{% if preferences.modo_escuro %}dark-mode{% endif %} {% if preferences.alto_contraste %}high-contrast{% endif %} font-{{ preferences.tamanho_fonte|default:'medio' }}"
+  >
+    <!-- Agrupa a navegação e a área principal de preferências. -->
+    <div class="app-shell">
+      <!-- Reutiliza a barra lateral compartilhada pelo sistema. -->
+      {% include 'components/sidebar.html' %}
+
+      <!-- Marca a área onde as opções serão exibidas. -->
+      <main class="main-content">
+        <!-- Apresenta título e finalidade da página. -->
+        <header class="page-header">
+          <!-- Mantém rótulo, título e descrição juntos. -->
+          <div>
+            <!-- Identifica a seção administrativa. -->
+            <span class="eyebrow">CONFIGURAÇÕES</span>
+            <!-- Nomeia a área de personalização e privacidade. -->
+            <h1>Personalização e Privacidade</h1>
+            <!-- Resume o que a pessoa pode controlar nesta tela. -->
+            <p>
+              Personalize sua experiência e controle a privacidade dos seus dados.
+            </p>
+          </div>
+        </header>
+
+        <!-- Envia todas as preferências no mesmo formulário. -->
+        <form
+          id="settings-form"
+          method="post"
+          action="{% url 'configuracoes:salvar' %}"
+        >
+          <!-- Protege o envio contra requisições falsas de outros sites. -->
+          {% csrf_token %}
+
+          <!-- Agrupa controles visuais e de acessibilidade. -->
+          <section class="panel settings-panel">
+            <!-- Apresenta o título e o contexto das opções. -->
+            <div class="panel-heading">
+              <!-- Explica a categoria das preferências. -->
+              <div>
+                <!-- Destaca o grupo de aparência. -->
+                <span class="section-kicker">APARÊNCIA</span>
+                <!-- Nomeia as opções visuais abaixo. -->
+                <h2>Como o sistema aparece</h2>
+                <!-- Informa que as escolhas são guardadas na conta. -->
+                <p>As alterações ficam vinculadas à sua conta.</p>
+              </div>
+            </div>
+
+            <!-- Agrupa elementos relacionados da interface. -->
+            <div class="preference-list">
+              <!-- Agrupa explicação e controle do tema escuro. -->
+              <div class="preference-row">
+                <!-- Explica o efeito antes do controle. -->
+                <div class="preference-copy">
+                  <!-- Nomeia a opção visual. -->
+                  <strong>Modo escuro</strong>
+                  <!-- Resume o benefício do tema escuro. -->
+                  <span>Reduz o brilho da interface em ambientes escuros.</span>
+                </div>
+                <!-- Associa o controle visual ao checkbox enviado ao servidor. -->
+                <label class="switch">
+                  <!-- Envia a escolha de tema como valor booleano. -->
+                  <input
+                    type="checkbox"
+                    name="modo_escuro"
+                    id="toggle-dark"
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if preferences.modo_escuro %}checked{% endif %}
+                  />
+                  <!-- Desenha a aparência do interruptor. -->
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- Agrupa explicação e controle de alto contraste. -->
+              <div class="preference-row">
+                <!-- Explica o efeito antes do controle. -->
+                <div class="preference-copy">
+                  <!-- Nomeia a opção de acessibilidade. -->
+                  <strong>Alto contraste</strong>
+                  <!-- Resume como a opção pode ajudar na leitura. -->
+                  <span>Reforça cores e bordas para melhorar a leitura.</span>
+                </div>
+                <!-- Associa o controle visual ao checkbox enviado ao servidor. -->
+                <label class="switch">
+                  <!-- Envia a preferência de contraste como valor booleano. -->
+                  <input
+                    type="checkbox"
+                    name="alto_contraste"
+                    id="toggle-contrast"
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if preferences.alto_contraste %}checked{% endif %}
+                  />
+                  <!-- Desenha a aparência do interruptor. -->
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- Agrupa explicação e opções de tamanho tipográfico. -->
+              <div class="preference-row">
+                <!-- Explica a opção de acessibilidade antes das escolhas. -->
+                <div class="preference-copy">
+                  <!-- Nomeia o grupo de opções. -->
+                  <strong>Tamanho da fonte</strong>
+                  <!-- Incentiva a escolha de um tamanho confortável. -->
+                  <span>Escolha o tamanho mais confortável para sua leitura.</span>
+                </div>
+                <!-- Mantém as três opções de fonte agrupadas. -->
+                <div class="radio-group">
+                  <!-- Rótulo associado a um campo do formulário. -->
+                  <label>
+                    <!-- Campo usado para entrada de dados do usuário. -->
+                    <input
+                      type="radio"
+                      name="tamanho_fonte"
+                      value="pequeno"
+                      <!-- Aplica uma condição na renderização da página. -->
+                      {% if preferences.tamanho_fonte == 'pequeno' %}checked{% endif %}
+                    />
+                    Pequeno
+                  </label>
+                  <!-- Rótulo associado a um campo do formulário. -->
+                  <label>
+                    <!-- Campo usado para entrada de dados do usuário. -->
+                    <input
+                      type="radio"
+                      name="tamanho_fonte"
+                      value="medio"
+                      <!-- Aplica uma condição na renderização da página. -->
+                      {% if preferences.tamanho_fonte == 'medio' or not preferences.tamanho_fonte %}checked{% endif %}
+                    />
+                    Médio
+                  </label>
+                  <!-- Rótulo associado a um campo do formulário. -->
+                  <label>
+                    <!-- Campo usado para entrada de dados do usuário. -->
+                    <input
+                      type="radio"
+                      name="tamanho_fonte"
+                      value="grande"
+                      <!-- Aplica uma condição na renderização da página. -->
+                      {% if preferences.tamanho_fonte == 'grande' %}checked{% endif %}
+                    />
+                    Grande
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PRIVACIDADE E COMUNICAÇÃO -->
+          <!-- Agrupa uma seção funcional da interface. -->
+          <section class="panel settings-panel" style="margin-top: 24px">
+            <!-- Agrupa elementos relacionados da interface. -->
+            <div class="panel-heading">
+              <!-- Agrupa elementos relacionados da interface. -->
+              <div>
+                <!-- Elemento <span> usado na estrutura da interface. -->
+                <span class="section-kicker">PRIVACIDADE E COMUNICAÇÃO</span>
+                <!-- Elemento <h2> usado na estrutura da interface. -->
+                <h2>Controle dos seus dados</h2>
+                <!-- Elemento <p> usado na estrutura da interface. -->
+                <p>Você pode alterar estas escolhas a qualquer momento.</p>
+              </div>
+            </div>
+
+            <!-- Agrupa elementos relacionados da interface. -->
+            <div class="preference-list">
+              <!-- Notificações -->
+              <!-- Agrupa elementos relacionados da interface. -->
+              <div class="preference-row">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="preference-copy">
+                  <!-- Elemento <strong> usado na estrutura da interface. -->
+                  <strong>Receber notificações</strong>
+                  <!-- Elemento <span> usado na estrutura da interface. -->
+                  <span>Receba alertas sobre atualizações importantes na conta.</span>
+                </div>
+                <!-- Rótulo associado a um campo do formulário. -->
+                <label class="switch">
+                  <!-- Campo usado para entrada de dados do usuário. -->
+                  <input
+                    type="checkbox"
+                    name="receber_notificacoes"
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if preferences.receber_notificacoes %}checked{% endif %}
+                  />
+                  <!-- Elemento <span> usado na estrutura da interface. -->
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <!-- Exibir Dados -->
+              <!-- Agrupa elementos relacionados da interface. -->
+              <div class="preference-row">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="preference-copy">
+                  <!-- Elemento <strong> usado na estrutura da interface. -->
+                  <strong>Exibir dados resumidos</strong>
+                  <!-- Elemento <span> usado na estrutura da interface. -->
+                  <span>Utilize a visualização compacta nos relatórios.</span>
+                </div>
+                <!-- Rótulo associado a um campo do formulário. -->
+                <label class="switch">
+                  <!-- Campo usado para entrada de dados do usuário. -->
+                  <input
+                    type="checkbox"
+                    name="exibir_dados"
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if preferences.exibir_dados %}checked{% endif %}
+                  />
+                  <!-- Elemento <span> usado na estrutura da interface. -->
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Agrupa elementos relacionados da interface. -->
+          <div class="form-actions" style="margin-top: 20px">
+            <!-- Ação interativa disponível na interface. -->
+            <button type="submit" class="primary-button">
+              Salvar Alterações
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <!-- Script de alternância instantânea de classes -->
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const body = document.body;
+
+        // Alternar Modo Escuro em tempo real
+        const toggleDark = document.getElementById("toggle-dark");
+        if (toggleDark) {
+          toggleDark.addEventListener("change", (e) => {
+            body.classList.toggle("dark-mode", e.target.checked);
+          });
+        }
+
+        // Alternar Alto Contraste em tempo real
+        const toggleContrast = document.getElementById("toggle-contrast");
+        if (toggleContrast) {
+          toggleContrast.addEventListener("change", (e) => {
+            body.classList.toggle("high-contrast", e.target.checked);
+          });
+        }
+
+        // Alternar Tamanho da Fonte em tempo real
+        const fontRadios = document.querySelectorAll('input[name="tamanho_fonte"]');
+        fontRadios.forEach((radio) => {
+          radio.addEventListener("change", (e) => {
+            body.classList.remove("font-pequeno", "font-medio", "font-grande");
+            body.classList.add(`font-${e.target.value}`);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

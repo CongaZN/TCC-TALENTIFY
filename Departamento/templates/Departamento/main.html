@@ -1,0 +1,127 @@
+<!-- Ativa a busca de arquivos CSS e JavaScript pela pasta static do projeto. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<head>
+    <!-- Define a codificação para exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Faz a página ajustar sua largura à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a página na aba do navegador. -->
+    <title>Departamentos | Talentify</title>
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}">
+    <!-- Reutiliza cores e configurações visuais globais. -->
+    <link rel="stylesheet" href="{% static 'configuracoes/css/global-theme.css' %}">
+    <!-- Carrega as regras próprias da listagem e versão atual da folha. -->
+    <link rel="stylesheet" href="{% static 'departamento/css/departamentos.css' %}?v=6">
+    <!-- Carrega o tema sem bloquear a montagem do conteúdo HTML. -->
+    <script src="{% static 'configuracoes/js/global-theme.js' %}" defer></script>
+    <!-- Carrega as interações da listagem depois de interpretar o documento. -->
+    <script src="{% static 'departamento/js/departamentos.js' %}" defer></script>
+</head>
+<body>
+    <!-- Agrupa a navegação e a área principal do aplicativo. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada entre páginas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca o conteúdo principal e identifica a página para o CSS. -->
+        <main class="main-content department-page">
+            <!-- Agrupa título, descrição e contagem da listagem. -->
+            <header class="department-header">
+                <div>
+                    <!-- Dá contexto organizacional antes do título. -->
+                    <p class="department-eyebrow">Estrutura organizacional</p>
+                    <!-- Nomeia a área que a pessoa está gerenciando. -->
+                    <h1>Departamentos</h1>
+                    <!-- Explica a finalidade da listagem. -->
+                    <p class="department-description">Organize as áreas da sua empresa.</p>
+                </div>
+                <!-- Resume o total e fornece um rótulo acessível para leitores de tela. -->
+                <div class="department-count" aria-label="Total de departamentos">
+                    <!-- Conta os itens entregues pela view. -->
+                    <strong id="department-total">{{ departamentos|length }}</strong>
+                    <!-- Explica o número mostrado acima. -->
+                    <span>departamentos</span>
+                </div>
+            </header>
+
+            <!-- Agrupa a ação principal disponível nesta página. -->
+            <section class="department-toolbar" aria-label="Ações de departamentos">
+                <!-- Abre a página dedicada para cadastrar uma nova área. -->
+                <a class="new-department-button" href="{% url 'departamento:novo_departamento' %}">＋ Novo Departamento</a>
+            </section>
+
+            <!-- Reserva o espaço onde fica a tabela de registros. -->
+            <div class="department-layout">
+                <!-- Associa a tabela ao título para navegação acessível. -->
+                <section class="department-panel department-list-panel" aria-labelledby="list-title">
+                    <!-- Apresenta título, explicação e total dentro do painel. -->
+                    <div class="panel-heading list-heading">
+                        <div>
+                            <!-- Nomeia a lista de departamentos. -->
+                            <h2 id="list-title">Áreas cadastradas</h2>
+                            <!-- Explica de onde vêm as linhas exibidas. -->
+                            <p>Departamentos registrados no sistema.</p>
+                        </div>
+                        <!-- Repete o total em linguagem simples junto à tabela. -->
+                        <span class="list-total">{{ departamentos|length }} no total</span>
+                    </div>
+
+                    <!-- Permite rolagem horizontal caso a tabela não caiba na tela. -->
+                    <div class="department-table-wrap">
+                        <!-- Organiza os departamentos em colunas com cabeçalhos. -->
+                        <table class="department-table">
+                            <thead>
+                                <tr>
+                                    <!-- Identifica a coluna de nomes. -->
+                                    <th scope="col">Departamento</th>
+                                    <!-- Identifica a coluna de descrições. -->
+                                    <th scope="col">Descrição</th>
+                                    <!-- Identifica as ações disponíveis para cada linha. -->
+                                    <th scope="col">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Cria uma linha para cada registro recebido da view. -->
+                                {% for departamento in departamentos %}
+                                <tr>
+                                    <!-- Mostra o nome do departamento nesta linha. -->
+                                    <td class="department-name">{{ departamento.nome }}</td>
+                                    <!-- Usa texto de reserva se a descrição estiver vazia. -->
+                                    <td class="department-description-cell">{{ departamento.descricao|default:'Sem descrição' }}</td>
+                                    <td>
+                                        <!-- Mantém editar e excluir agrupados por registro. -->
+                                        <div class="department-actions">
+                                            <!-- Abre o formulário de edição do item atual. -->
+                                            <a class="text-button edit-button" href="{% url 'departamento:editar' departamento.pk %}">Editar</a>
+                                            <!-- Envia POST para a rota de exclusão do item atual. -->
+                                            <form class="delete-department-form" action="{% url 'departamento:excluir' departamento.pk %}" method="post">
+                                                <!-- Protege a operação contra requisições falsas. -->
+                                                {% csrf_token %}
+                                                <!-- Envia o formulário de exclusão. -->
+                                                <button class="text-button delete-button" type="submit">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- Mostra uma mensagem em vez de uma tabela vazia. -->
+                                {% empty %}
+                                <tr>
+                                    <!-- Ocupa as três colunas com o estado sem resultados. -->
+                                    <td class="empty-departments" colspan="3">Nenhum departamento cadastrado.</td>
+                                </tr>
+                                <!-- Fecha a repetição dos departamentos. -->
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

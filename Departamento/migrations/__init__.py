@@ -1,0 +1,1 @@
+# Pacote que reúne as migrações do aplicativo Departamento.

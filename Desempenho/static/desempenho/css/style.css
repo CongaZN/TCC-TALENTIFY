@@ -1,0 +1,592 @@
+/* Centraliza cores, medidas e sombras reutilizadas na página. */
+:root {
+    --primary: #5146ed;
+    --primary-light: #f0eeff;
+    --primary-hover: #4135d4;
+    --bg-main: #f4f6fa;
+    --bg-card: #ffffff;
+    --text-dark: #17213a;
+    --text-muted: #8b9bb5;
+    --border-color: #e2e8f0;
+    --success-bg: #e6f4ea;
+    --success-text: #1e7e34;
+    --warning-bg: #fef3c7;
+    --warning-text: #d97706;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03);
+
+    /* Cores das barras do gráfico por time */
+    --bar-purple: #5146ed;
+    --bar-blue: #3b82f6;
+    --bar-green: #10b981;
+    --bar-yellow: #f59e0b;
+}
+
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Define fonte, fundo, texto e espaçamento base do documento. */
+body {
+    font-family: 'Manrope', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Mantém navegação lateral e conteúdo em uma estrutura vertical completa. */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Compensa a navegação fixa e define margens da área principal. */
+.main-content {
+    margin-left: 260px;
+    flex: 1;
+    padding: 32px 40px;
+    max-width: calc(100% - 260px);
+}
+
+/* Alinha título e ações no topo da página. */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+/* Dá hierarquia ao nome da página. */
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* Mantém a descrição em tom secundário abaixo do título. */
+.page-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 2px;
+}
+
+/* Agrupa o filtro de período e a ação de exportar. */
+.header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Une ícone e seletor em um controle visual único. */
+.period-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 0.875rem;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+/* Mantém o seletor integrado ao controle de período. */
+.period-control select {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+/* Destaca a ação de gerar o relatório. */
+.export-button {
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Indica que a ação está sob o ponteiro. */
+.export-button:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Mantém o conteúdo alinhado ao lado da navegação fixa. */
+.main-content {
+    margin-left: 260px;
+    flex: 1;
+    padding: 32px 40px;
+    max-width: calc(100% - 260px);
+}
+
+/* Organiza o cabeçalho da página. */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+/* Aplica tamanho e peso ao título principal. */
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* Distingue a descrição de apoio do título. */
+.page-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 2px;
+}
+
+/* Mantém controles do cabeçalho alinhados lado a lado. */
+.header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Formata o controle de período como ação secundária. */
+.period-button {
+    background-color: var(--bg-card);
+    color: var(--text-dark);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Mostra retorno visual ao interagir com o filtro. */
+.period-button:hover {
+    background-color: var(--bg-main);
+    border-color: #cbd5e1;
+}
+
+/* Dá destaque às ações principais do painel. */
+.primary-button {
+    background-color: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+/* Escurece a ação principal durante a interação. */
+.primary-button:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Diferencia ações de apoio das ações principais. */
+.secondary-button {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+/* Dá retorno visual ao botão de apoio. */
+.secondary-button:hover {
+    background-color: #e0dcfe;
+}
+
+/* Organiza métricas e gráfico em duas colunas. */
+.overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+/* Define a superfície comum para painéis do dashboard. */
+.panel {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(23, 33, 58, 0.07);
+    border: 1px solid #d8e0ec;
+}
+
+/* Mantém os títulos de painel em hierarquia intermediária. */
+.panel h2 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 20px;
+}
+
+/* Empilha as métricas dentro do painel consolidado. */
+.metrics-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Separa rótulo e valor de cada indicador. */
+.metric-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Remove a divisória após a última métrica. */
+.metric-row:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+}
+
+/* Mantém os rótulos das métricas em tom auxiliar. */
+.metric-row span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* Destaca os valores das métricas consolidadas. */
+.metric-row strong {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+}
+
+/* Organiza título e área de desenho do gráfico. */
+.chart-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Reserva um espaço elástico para o canvas do gráfico. */
+.chart-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 190px;
+}
+
+/* Centraliza a mensagem quando não existem médias para desenhar. */
+.chart-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Regra de estilo aplicada ao seletor: .bars. */
+.bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 180px;
+    padding-top: 10px;
+}
+
+/* Regra de estilo aplicada ao seletor: .bar-item. */
+.bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    justify-content: flex-end;
+    flex: 1;
+}
+
+/* Regra de estilo aplicada ao seletor: .bar. */
+.bar {
+    width: 28px;
+    border-radius: 6px;
+    background-color: var(--bar-blue);
+    transition: height 0.3s ease;
+}
+
+/* Regra de estilo aplicada ao seletor: .bar.purple. */
+.bar.purple { background-color: var(--bar-purple); }
+/* Regra de estilo aplicada ao seletor: .bar.blue. */
+.bar.blue   { background-color: var(--bar-blue); }
+/* Regra de estilo aplicada ao seletor: .bar.green. */
+.bar.green  { background-color: var(--bar-green); }
+/* Regra de estilo aplicada ao seletor: .bar.yellow. */
+.bar.yellow { background-color: var(--bar-yellow); }
+
+/* Regra de estilo aplicada ao seletor: .bar-item span. */
+.bar-item span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   4. DESEMPENHO POR COLABORADOR & EMPTY STATE
+   ========================================== */
+/* Regra de estilo aplicada ao seletor: .people-section. */
+.people-section {
+    margin-top: 12px;
+}
+
+/* Regra de estilo aplicada ao seletor: .section-heading. */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* Regra de estilo aplicada ao seletor: .section-heading h2. */
+.section-heading h2 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .people-grid. */
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-card. */
+.person-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-heading. */
+.person-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-avatar. */
+.person-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-avatar[src]. */
+.person-avatar[src] {
+    object-fit: cover;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-heading div. */
+.person-heading div {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Regra de estilo aplicada ao seletor: .person-heading strong. */
+.person-heading strong {
+    font-size: 0.95rem;
+    color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .person-heading span. */
+.person-heading span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Regra de estilo aplicada ao seletor: .score-row. */
+.score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Regra de estilo aplicada ao seletor: .score-row span. */
+.score-row span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Regra de estilo aplicada ao seletor: .score-row strong. */
+.score-row strong {
+    font-size: 1rem;
+    color: var(--primary);
+    font-weight: 800;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions. */
+.performance-actions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.performance-actions a,
+/* Regra de estilo aplicada ao seletor: .performance-actions button. */
+.performance-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions form. */
+.performance-actions form {
+    margin: 0;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions a. */
+.performance-actions a {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions a:hover. */
+.performance-actions a:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions form button. */
+.performance-actions form button {
+    background-color: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-actions form button:hover. */
+.performance-actions form button:hover {
+    background-color: #ffe4e6;
+    border-color: #fda4af;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .performance-actions a. */
+html[data-app-theme="dark"] .performance-actions a {
+    color: #ffffff !important;
+    background-color: #5146ed !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .performance-actions form button. */
+html[data-app-theme="dark"] .performance-actions form button {
+    color: #ffffff !important;
+    background-color: #160d12 !important;
+    border: 1px solid #6b263d !important;
+    border-radius: 8px !important;
+    padding: 7px 12px !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .performance-actions form button:hover. */
+html[data-app-theme="dark"] .performance-actions form button:hover {
+    color: #ffffff !important;
+    background-color: #2b111b !important;
+    border-color: #fb7185 !important;
+}
+
+/* ESTADO VAZIO (EMPTY STATE) */
+/* Regra de estilo aplicada ao seletor: .empty-state. */
+.empty-state {
+    grid-column: 1 / -1;
+    background: var(--bg-card);
+    border: 1px solid #d8e0ec;
+    border-radius: var(--radius-lg);
+    padding: 56px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(23, 33, 58, 0.07);
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-state strong. */
+.empty-state strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-state span. */
+.empty-state span {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin-bottom: 16px;
+}
+

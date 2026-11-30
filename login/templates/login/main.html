@@ -1,0 +1,78 @@
+<!-- Ativa a biblioteca que encontra arquivos estáticos, como folhas de estilo. -->
+{% load static %}
+<!doctype html>
+<!-- Informa ao navegador que esta página usa HTML moderno. -->
+<html lang="pt-br">
+    <!-- Guarda configurações necessárias antes de mostrar o conteúdo. -->
+    <head>
+        <!-- Permite que acentos e outros caracteres sejam exibidos corretamente. -->
+        <meta charset="UTF-8">
+        <!-- Faz a largura da página acompanhar a tela de celulares. -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Define o texto mostrado na aba do navegador. -->
+        <title>Entrar | Talentify</title>
+        <!-- Carrega os estilos próprios da tela de login. -->
+        <link rel="stylesheet" href="{% static 'login/css/style.css' %}">
+    </head>
+
+    <!-- Inicia a parte da página que a pessoa vê e usa. -->
+    <body>
+        <!-- Agrupa a tela de entrada e o painel visual em uma área principal. -->
+        <main class="login-page">
+            <!-- Identifica o painel do formulário para navegação acessível. -->
+            <section class="login-panel" aria-labelledby="login-title">
+                <!-- Mostra a inicial da marca sem repeti-la para leitores de tela. -->
+                <div class="brand-mark" aria-hidden="true">T</div>
+                <!-- Identifica a marca acima do título principal. -->
+                <p class="eyebrow">Talentify</p>
+                <!-- Dá um título principal que também é alvo do rótulo da seção. -->
+                <h1 id="login-title">Bem-vindo de volta</h1>
+                <!-- Explica brevemente o que a pessoa pode fazer nesta tela. -->
+                <p class="login-intro">Acesse sua conta para continuar.</p>
+                <!-- Envia as credenciais por POST para a rota nomeada de login. -->
+                <form class="login-form" method="post" action="{% url 'login' %}">
+                    <!-- Protege o envio contra requisições falsas feitas por outros sites. -->
+                    {% csrf_token %}
+                    <!-- Só mostra erro quando a view envia uma mensagem de falha. -->
+                    {% if login_error %}
+                        <!-- Anuncia o erro para leitores de tela e ajuda a pessoa a corrigi-lo. -->
+                        <p class="form-error" role="alert">{{ login_error }}</p>
+                    <!-- Fecha a condição iniciada acima. -->
+                    {% endif %}
+                    <!-- Mantém o rótulo e o campo de usuário juntos. -->
+                    <div class="form-field">
+                        <!-- O atributo for conecta este texto ao campo de usuário. -->
+                        <label for="username">Usuário</label>
+                        <!-- Recebe o nome da conta e permite ao navegador sugerir o usuário salvo. -->
+                        <input id="username" name="username" type="text" autocomplete="username" placeholder="Digite seu usuário" required>
+                    </div>
+                    <!-- Mantém o rótulo e o campo de senha juntos. -->
+                    <div class="form-field">
+                        <!-- O atributo for conecta este texto ao campo de senha. -->
+                        <label for="password">Senha</label>
+                        <!-- Oculta o que é digitado e permite sugerir uma senha já salva. -->
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+                    </div>
+                    <!-- Envia o formulário para a view conferir as credenciais. -->
+                    <button class="login-button" type="submit">Entrar</button>
+                    <!-- Abre a página para quem não lembra da senha. -->
+                    <a class="forgot-link" href="{% url 'esqueci_senha' %}">Esqueci a senha</a>
+                    <!-- Direciona novas pessoas ao formulário de cadastro. -->
+                    <a class="back-link" href="{% url 'cadastrar' %}">Criar uma conta</a>
+                </form>
+            </section>
+            <!-- Separa a mensagem visual complementar do formulário principal. -->
+            <aside class="login-visual" aria-label="Gestão de pessoas">
+                <!-- Agrupa textos que formam a mensagem institucional da lateral. -->
+                <div class="visual-content">
+                    <!-- Destaca uma frase curta antes da mensagem principal. -->
+                    <span class="visual-kicker">Gestão que aproxima</span>
+                    <!-- Apresenta a ideia principal do painel complementar. -->
+                    <h2>Pessoas no centro das decisões.</h2>
+                    <!-- Acrescenta contexto sem competir com o formulário de entrada. -->
+                    <p>Organize talentos, acompanhe resultados e construa o próximo passo.</p>
+                </div>
+            </aside>
+        </main>
+    </body>
+</html>

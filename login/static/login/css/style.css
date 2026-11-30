@@ -1,0 +1,394 @@
+/* Busca os pesos da fonte usados nos textos para manter uma tipografia consistente. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Centraliza cores para que telas e estados reutilizem os mesmos valores. */
+:root {
+    --navy: #17213a; /* Cor escura usada em títulos e no painel lateral. */
+    --blue: #5146ed; /* Cor de destaque usada em ações principais. */
+    --sky: #f4f6fa; /* Fundo claro que separa os painéis brancos. */
+    --ink: #17213a; /* Cor padrão do texto para manter leitura confortável. */
+    --muted: #8b9bb5; /* Cor secundária para textos de apoio. */
+    --border: #e2e8f0; /* Borda suave para delimitar campos. */
+    --white: #fff; /* Branco reutilizável em painéis e textos escuros. */
+}
+
+* {
+    box-sizing: border-box; /* Inclui borda e espaço interno nas medidas dos elementos. */
+}
+
+/* Define a base visual compartilhada por todas as páginas desta folha. */
+body {
+    margin: 0; /* Remove a margem padrão que o navegador coloca na página. */
+    min-width: 320px; /* Evita que o conteúdo fique ilegível em telas muito estreitas. */
+    color: var(--ink); /* Mantém os textos comuns na cor de leitura definida. */
+    background: var(--sky); /* Diferencia o fundo da página dos painéis brancos. */
+    font-family: "Manrope", sans-serif; /* Usa a fonte carregada e mantém alternativa genérica. */
+}
+
+/* Organiza o formulário e o painel de contexto lado a lado em telas largas. */
+.login-page {
+    display: grid; /* Cria colunas controladas para os dois painéis. */
+    grid-template-columns: minmax(360px, .92fr) minmax(420px, 1.08fr); /* Impede colunas estreitas e distribui o espaço disponível. */
+    gap: 28px; /* Mantém distância entre o formulário e o painel visual. */
+    min-height: 100vh; /* Faz a composição ocupar ao menos a altura da janela. */
+    padding: 28px; /* Evita que os painéis encostem nas bordas da tela. */
+}
+
+/* Centraliza e limita a largura do formulário para facilitar a leitura. */
+.login-panel {
+    display: flex; /* Organiza os conteúdos internos em um eixo flexível. */
+    flex-direction: column; /* Empilha marca, textos e formulário na ordem da página. */
+    justify-content: center; /* Centraliza o conteúdo quando sobra altura. */
+    width: min(100%, 460px); /* Evita ultrapassar a tela e limita a largura em telas grandes. */
+    margin: auto; /* Centraliza o painel dentro da coluna disponível. */
+    padding: 48px clamp(24px, 5vw, 72px); /* Cria espaço interno responsivo sem ficar apertado ou exagerado. */
+    background: var(--white); /* Destaca o formulário sobre o fundo claro. */
+    border-radius: 18px; /* Suaviza os cantos do painel. */
+    box-shadow: 0 18px 45px rgba(16, 42, 67, .1); /* Separa visualmente o painel do fundo sem borda forte. */
+}
+
+/* Desenha o quadrado da marca e centraliza sua letra. */
+.brand-mark {
+    display: grid; /* Permite centralizar o conteúdo nos dois eixos. */
+    width: 46px; /* Mantém o símbolo com largura estável. */
+    height: 46px; /* Mantém o símbolo quadrado. */
+    margin-bottom: 22px; /* Separa a marca dos textos seguintes. */
+    place-items: center; /* Coloca a letra exatamente no centro do quadrado. */
+    color: var(--white); /* Faz a letra contrastar com o fundo azul. */
+    background: var(--blue); /* Usa a cor de destaque na marca. */
+    border-radius: 12px; /* Arredonda os cantos sem perder o formato quadrado. */
+    font-size: 24px; /* Deixa a inicial fácil de reconhecer. */
+    font-weight: 700; /* Dá força visual à inicial. */
+}
+
+.eyebrow,
+/* Padroniza os pequenos rótulos acima dos títulos. */
+.visual-kicker {
+    margin: 0 0 10px; /* Remove margens extras e separa o rótulo do título. */
+    color: var(--blue); /* Destaca o rótulo sem competir com o título. */
+    font-size: 12px; /* Mantém o rótulo menor que o conteúdo principal. */
+    font-weight: 700; /* Reforça a leitura de poucas palavras. */
+    letter-spacing: .14em; /* Abre as letras para diferenciar o rótulo. */
+    text-transform: uppercase; /* Mantém o estilo visual uniforme. */
+}
+
+h1,
+h2,
+/* Remove margens superiores padrão para controlar o espaçamento por seção. */
+p {
+    margin-top: 0; /* Evita um espaço inesperado antes dos parágrafos. */
+}
+
+/* Dá ao título principal destaque e uma altura de linha compacta. */
+h1 {
+    margin-bottom: 12px; /* Mantém uma distância curta até o texto de apoio. */
+    color: var(--navy); /* Usa contraste alto para o título. */
+    font-size: clamp(28px, 4vw, 38px); /* Ajusta o tamanho entre telas sem perder limites legíveis. */
+    line-height: 1.12; /* Aproxima linhas do título sem deixá-las se tocar. */
+}
+
+/* Separa a introdução do formulário e diferencia o texto de apoio. */
+.login-intro {
+    margin-bottom: 32px; /* Cria espaço claro antes dos campos. */
+    color: var(--muted); /* Mostra que o texto é secundário ao título. */
+}
+
+/* Empilha os campos e ações com espaçamento igual. */
+.login-form {
+    display: grid; /* Organiza os elementos em uma coluna. */
+    gap: 20px; /* Mantém distância constante entre campos e ações. */
+}
+
+/* Mantém cada rótulo próximo do campo a que pertence. */
+.form-field {
+    display: grid; /* Empilha rótulo e entrada de texto. */
+    gap: 8px; /* Evita que o rótulo encoste no campo. */
+}
+
+/* Torna os rótulos legíveis e visualmente associados aos campos. */
+.form-field label {
+    color: var(--navy); /* Mantém contraste com o fundo branco. */
+    font-size: 14px; /* Deixa o rótulo menor que o título principal. */
+    font-weight: 600; /* Diferencia o rótulo do texto de apoio. */
+}
+
+/* Define tamanho, contraste e tipografia dos campos de entrada. */
+.form-field input {
+    width: 100%; /* Alinha o campo às laterais do contêiner. */
+    padding: 14px 15px; /* Cria área de toque e espaço para o texto digitado. */
+    color: var(--ink); /* Mantém o valor digitado com contraste legível. */
+    border: 1px solid var(--border); /* Delimita o campo sem uma borda pesada. */
+    border-radius: 8px; /* Suaviza os cantos do campo. */
+    outline: none; /* Substitui o contorno padrão pelo estado de foco abaixo. */
+    font: inherit; /* Mantém a mesma família e tamanho dos textos ao redor. */
+}
+
+/* Mostra visualmente qual campo está ativo para teclado e mouse. */
+.form-field input:focus {
+    border-color: var(--blue); /* Destaca a borda do campo selecionado. */
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, .14); /* Cria um anel visível sem alterar o tamanho do campo. */
+}
+
+/* Faz erros de validação ficarem fáceis de notar sem esconder os campos. */
+.form-error {
+    margin: 0; /* Evita que a mensagem ganhe margens inesperadas. */
+    padding: 12px; /* Mantém o texto afastado das bordas do aviso. */
+    color: #a33a3a; /* Usa uma cor escura para o erro continuar legível. */
+    background: #fff1f1; /* Diferencia o aviso do restante do formulário. */
+    border-radius: 8px; /* Mantém o mesmo acabamento dos campos. */
+    font-size: 14px; /* Deixa a mensagem compacta sem reduzir a leitura. */
+}
+
+/* Dá ao botão de entrada tamanho e contraste adequados para a ação principal. */
+.login-button {
+    margin-top: 8px; /* Separa a ação dos campos acima. */
+    padding: 14px 18px; /* Cria uma área confortável para clicar ou tocar. */
+    color: var(--white); /* Mantém o rótulo contrastante sobre o azul. */
+    background: var(--blue); /* Identifica a ação mais importante da tela. */
+    border: 0; /* Remove a borda padrão que conflitaria com o fundo. */
+    border-radius: 8px; /* Mantém os cantos consistentes com os campos. */
+    cursor: pointer; /* Indica que o botão pode ser acionado. */
+    font: inherit; /* Mantém a tipografia usada no restante da interface. */
+    font-weight: 700; /* Realça o texto da ação principal. */
+}
+
+/* Muda a tonalidade quando o ponteiro passa sobre o botão. */
+.login-button:hover {
+    background: #4135d4; /* Sinaliza interação sem mudar o tamanho do botão. */
+}
+
+/* Centraliza e destaca a navegação para recuperação da senha. */
+.forgot-link {
+    display: block; /* Permite que o link ocupe sua própria linha. */
+    margin-top: 4px; /* Afasta o link do botão sem criar um intervalo grande. */
+    color: #5146ed; /* Usa a cor de destaque para mostrar que é clicável. */
+    text-align: center; /* Alinha o link com a ação principal. */
+    text-decoration: none; /* Retira o sublinhado padrão até a interação. */
+    font-size: 14px; /* Mantém a navegação menor que o botão. */
+    font-weight: 600; /* Ajuda a encontrar o link rapidamente. */
+}
+
+.forgot-link:hover,
+/* Sublinha ambos os links ao passar o ponteiro para indicar interação. */
+.back-link:hover {
+    text-decoration: underline; /* Acrescenta um sinal conhecido de link ativo. */
+}
+
+/* Centraliza o painel de cadastro ou recuperação na janela. */
+.reset-page {
+    display: grid; /* Usa a grade para centralizar nos dois eixos. */
+    min-height: 100vh; /* Mantém a centralização baseada na altura da janela. */
+    place-items: center; /* Coloca o painel no centro horizontal e vertical. */
+    padding: 24px; /* Evita que o painel encoste nas bordas da tela. */
+}
+
+/* Limita a largura e define a aparência do painel de formulários menores. */
+.reset-panel {
+    width: min(100%, 480px); /* Evita que o painel ultrapasse a tela ou fique largo demais. */
+    padding: clamp(28px, 6vw, 56px); /* Ajusta o espaço interno à largura disponível. */
+    background: var(--white); /* Mantém contraste entre o formulário e o fundo. */
+    border-radius: 18px; /* Suaviza as bordas do painel. */
+    box-shadow: 0 18px 45px rgba(16, 42, 67, .1); /* Separa o painel do fundo com sombra discreta. */
+}
+
+/* Mantém a distância do título igual dentro do painel de recuperação. */
+.reset-panel h1 {
+    margin-bottom: 12px; /* Reserva espaço antes do texto de orientação. */
+}
+
+/* Formata o texto que explica o objetivo do formulário. */
+.intro {
+    margin: 0 0 28px; /* Remove margens padrão e separa o formulário da introdução. */
+    color: var(--muted); /* Mostra que a orientação é secundária ao título. */
+    line-height: 1.5; /* Deixa frases longas mais fáceis de acompanhar. */
+}
+
+/* Empilha os campos e ações dos formulários de recuperação. */
+.reset-form {
+    display: grid; /* Organiza todos os campos em uma coluna. */
+    gap: 18px; /* Separa grupos sem depender de margens diferentes em cada um. */
+}
+
+/* Mantém o rótulo e o campo de cada formulário próximos. */
+.field {
+    display: grid; /* Coloca o rótulo acima da entrada de dados. */
+    gap: 8px; /* Evita que o texto encoste no campo. */
+}
+
+/* Dá contraste e hierarquia aos rótulos desses campos. */
+.field label {
+    color: var(--navy); /* Mantém o rótulo legível sobre o painel branco. */
+    font-size: 14px; /* Distingue o rótulo do título sem torná-lo pequeno demais. */
+    font-weight: 600; /* Destaca o texto que explica cada campo. */
+}
+
+/* Padroniza o tamanho, a borda e a fonte das entradas de recuperação. */
+.field input {
+    width: 100%; /* Alinha o campo com o restante do painel. */
+    padding: 14px 15px; /* Cria espaço para digitar e uma área de toque confortável. */
+    color: var(--ink); /* Mantém o conteúdo digitado com contraste. */
+    border: 1px solid var(--border); /* Delimita o campo sem chamar mais atenção que o texto. */
+    border-radius: 8px; /* Mantém o acabamento igual ao dos demais campos. */
+    outline: none; /* Permite usar o indicador de foco personalizado logo abaixo. */
+    font: inherit; /* Evita que o campo use fonte diferente do restante da página. */
+}
+
+/* Indica qual entrada está selecionada durante o preenchimento. */
+.field input:focus {
+    border-color: var(--blue); /* Colore a borda do campo ativo. */
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, .14); /* Cria um anel de foco visível sem deslocar o layout. */
+}
+
+/* Faz o botão do formulário de recuperação parecer uma ação principal. */
+.reset-form button {
+    padding: 14px 18px; /* Cria uma área confortável para clicar ou tocar. */
+    color: var(--white); /* Mantém o texto contrastante sobre o azul. */
+    background: var(--blue); /* Destaca a ação de enviar os dados. */
+    border: 0; /* Remove a borda padrão para manter o visual limpo. */
+    border-radius: 8px; /* Usa os mesmos cantos dos campos. */
+    cursor: pointer; /* Indica que o botão pode ser acionado. */
+    font: inherit; /* Mantém a tipografia coerente com os campos. */
+    font-weight: 700; /* Realça o texto da ação. */
+}
+
+/* Muda a tonalidade quando o ponteiro passa sobre o botão. */
+.reset-form button:hover {
+    background: #125ca8; /* Mostra a interação sem mudar posição ou tamanho. */
+}
+
+.message,
+/* Compartilha espaçamento para mensagens positivas e de erro. */
+.error {
+    margin: 0 0 18px; /* Separa o aviso dos campos seguintes. */
+    padding: 12px; /* Afasta o texto das bordas do aviso. */
+    border-radius: 8px; /* Mantém os avisos com cantos consistentes. */
+    font-size: 14px; /* Mantém a mensagem compacta e legível. */
+}
+
+/* Usa cores tranquilas para indicar que a operação deu certo. */
+.message {
+    color: #17633a; /* Mantém a confirmação legível em fundo claro. */
+    background: #e9f7ef; /* Diferencia o sucesso sem usar cor muito forte. */
+}
+
+/* Usa cores de alerta para chamar atenção aos dados que precisam de correção. */
+.error {
+    color: #a33a3a; /* Mantém o texto do erro legível sobre o fundo claro. */
+    background: #fff1f1; /* Distingue a falha sem depender apenas do texto. */
+}
+
+/* Centraliza a navegação de retorno abaixo dos formulários. */
+.back-link {
+    display: block; /* Coloca o link em uma linha própria. */
+    margin-top: 22px; /* Afasta o link do botão enviado acima. */
+    color: #125ca8; /* Usa cor de link para indicar navegação. */
+    text-align: center; /* Alinha o retorno ao centro do painel. */
+    text-decoration: none; /* Evita sublinhado até o estado de interação. */
+    font-size: 14px; /* Mantém o link menor que o botão principal. */
+    font-weight: 600; /* Facilita encontrar a navegação de retorno. */
+}
+
+/* Cria o painel lateral e ancora sua mensagem na parte inferior. */
+.login-visual {
+    position: relative; /* Serve de referência para a decoração posicionada dentro dele. */
+    display: flex; /* Permite posicionar a mensagem no painel. */
+    min-height: 520px; /* Reserva altura suficiente para o conteúdo visual. */
+    overflow: hidden; /* Esconde partes decorativas que ultrapassam os cantos. */
+    align-items: flex-end; /* Encosta a mensagem na parte inferior do painel. */
+    padding: clamp(34px, 7vw, 88px); /* Mantém espaço interno adaptado ao tamanho da tela. */
+    color: var(--white); /* Mantém os textos claros sobre o fundo escuro. */
+    background: var(--navy); /* Contrasta o painel visual com o formulário. */
+    border-radius: 18px; /* Arredonda o painel para combinar com o formulário. */
+}
+
+/* Desenha círculos sutis como detalhe visual sem adicionar marcação HTML. */
+.login-visual::before {
+    position: absolute; /* Permite posicionar o detalhe em relação ao painel. */
+    width: 520px; /* Define a largura do círculo decorativo. */
+    height: 520px; /* Mantém o detalhe circular. */
+    top: -190px; /* Deixa parte do círculo fora da área principal. */
+    right: -150px; /* Posiciona o círculo no canto superior direito. */
+    content: ""; /* Cria o elemento visual sem texto. */
+    border: 1px solid rgba(255, 255, 255, .14); /* Deixa apenas um contorno discreto. */
+    border-radius: 50%; /* Transforma o quadrado em círculo. */
+}
+
+/* Mantém a mensagem acima do elemento decorativo. */
+.visual-content {
+    position: relative; /* Permite controlar a camada em relação à decoração. */
+    z-index: 1; /* Coloca o texto na frente do círculo. */
+    max-width: 470px; /* Evita linhas largas demais para leitura. */
+}
+
+/* Aumenta o contraste do rótulo sobre o fundo escuro. */
+.visual-kicker {
+    color: #8cc8f7; /* Usa um tom claro que continua legível no painel. */
+}
+
+/* Controla a largura e o tamanho do título do painel lateral. */
+.visual-content h2 {
+    max-width: 440px; /* Limita o comprimento das linhas do título. */
+    margin-bottom: 18px; /* Separa o título do parágrafo de apoio. */
+    font-size: clamp(32px, 4.5vw, 58px); /* Ajusta o destaque do título com limites definidos. */
+    line-height: 1.03; /* Mantém o título grande e compacto. */
+}
+
+/* Mantém o parágrafo lateral estreito e confortável para leitura. */
+.visual-content p {
+    max-width: 390px; /* Evita linhas extensas no texto secundário. */
+    color: #b8d1e5; /* Diferencia o parágrafo do título sem perder contraste. */
+    line-height: 1.6; /* Dá espaço entre linhas em frases maiores. */
+}
+
+/* Empilha os painéis quando a tela não comporta duas colunas confortáveis. */
+@media (max-width: 840px) {
+    /* Faz a tela de login usar uma coluna em tablets e janelas estreitas. */
+    .login-page {
+        grid-template-columns: 1fr; /* Coloca formulário e painel visual um abaixo do outro. */
+        padding: 16px; /* Reduz as bordas externas em uma tela menor. */
+    }
+
+    /* Dá mais largura ao formulário sem deixá-lo ocupar toda a tela. */
+    .login-panel {
+        width: min(100%, 520px); /* Mantém o painel dentro da tela e limita sua largura. */
+        padding: 40px 28px; /* Reduz o espaço interno para telas menores. */
+    }
+
+    /* Reduz a altura lateral porque os painéis agora ficam empilhados. */
+    .login-visual {
+        min-height: 300px; /* Mantém espaço visual sem desperdiçar altura. */
+    }
+}
+
+/* Remove espaços e cantos de cartão em celulares estreitos. */
+@media (max-width: 480px) {
+    /* Deixa o conteúdo ocupar a largura inteira do celular. */
+    .login-page {
+        grid-template-columns: 1fr; /* Mantém uma coluna no celular. */
+        gap: 0; /* Evita uma faixa vazia entre áreas em tela pequena. */
+        padding: 0; /* Usa toda a largura disponível. */
+    }
+
+    .login-panel,
+    /* Remove cantos arredondados para alinhar os painéis às bordas do celular. */
+    .login-visual {
+        border-radius: 0; /* Evita cantos flutuando dentro de uma tela estreita. */
+    }
+
+    /* Mantém o painel lateral legível sem ocupar altura excessiva. */
+    .login-visual {
+        min-height: 280px; /* Reserva altura suficiente para a mensagem. */
+        padding: 32px 28px; /* Evita que o texto encoste nas bordas do celular. */
+    }
+
+    /* Remove as margens externas do formulário em celulares. */
+    .reset-page {
+        padding: 0; /* Faz o painel de recuperação ocupar a tela disponível. */
+    }
+
+    /* Faz o painel de recuperação preencher a altura do celular. */
+    .reset-panel {
+        min-height: 100vh; /* Evita que o fundo termine antes do fim da tela. */
+        border-radius: 0; /* Alinha o painel com as bordas do dispositivo. */
+    }
+}

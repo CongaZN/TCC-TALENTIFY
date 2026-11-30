@@ -1,0 +1,444 @@
+<!-- Reúne indicadores, gráfico de médias e avaliações individuais de desempenho. -->
+
+<!-- Ativa a busca de arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo da página. -->
+<head>
+    <!-- Permite que acentos sejam exibidos corretamente. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura da página à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a área na aba do navegador. -->
+    <title>Desempenho | Talentify</title>
+    <!-- Carrega os estilos da visão geral de desempenho. -->
+    <link rel="stylesheet" href="{% static 'desempenho/css/style.css' %}?v=4">
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+    <!-- Agrupa navegação e área principal do aplicativo. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada por outras telas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área que contém métricas e avaliações. -->
+        <main class="main-content">
+            <!-- Apresenta a finalidade do painel e suas ações. -->
+            <header class="page-header">
+                <!-- Mantém título e explicação juntos. -->
+                <div>
+                    <!-- Nomeia a visão geral de desempenho. -->
+                    <h1>Visão Geral de Desempenho</h1>
+                    <!-- Explica que o painel reúne desempenho individual e de equipe. -->
+                    <p>Status atual de performance individual e por equipe corporativa.</p>
+                </div>
+                <!-- Agrupa filtro temporal e exportação. -->
+                <div class="header-actions">
+                    <!-- Mantém o espaço de filtro temporal disponível na interface. -->
+                    <button class="period-button" type="button">▣ &nbsp;Filtrar Período</button>
+                    <!-- Exporta os dados de desempenho sem abrir outra página. -->
+                    <button class="primary-button" type="button" onclick="exportarPDFDesempenho()">⇩ &nbsp;Exportar Relatório</button>
+                </div>
+            </header>
+
+            <!-- Resume conclusão de avaliações e nota média geral. -->
+            <section class="overview-grid" aria-label="Resumo de desempenho">
+                <!-- Apresenta indicadores agregados de avaliação. -->
+                <article class="panel metrics-panel">
+                    <!-- Nomeia os indicadores resumidos. -->
+                    <h2>Métricas Consolidadas</h2>
+                    <!-- Agrupa a taxa de avaliações concluídas. -->
+                    <div class="metric-row">
+                        <!-- Explica o percentual mostrado ao lado. -->
+                        <span>Taxa de Conclusão de Avaliações</span>
+                        <!-- Mostra a proporção de colaboradores avaliados. -->
+                        <strong>{{ taxa_conclusao|floatformat:1 }}%</strong>
+                    </div>
+                    <!-- Agrupa a média de todas as notas individuais. -->
+                    <div class="metric-row">
+                        <!-- Explica qual valor aparece ao lado. -->
+                        <span>Média de Desempenho</span>
+                        <!-- Mostra a média ou zero quando ainda não há avaliações. -->
+                        <strong>{% if media_desempenho is not None %}{{ media_desempenho|floatformat:2 }}{% else %}0.00{% endif %}/100</strong>
+                    </div>
+                </article>
+
+                <!-- Compara as médias individuais agrupadas por cargo. -->
+                <article class="panel chart-panel">
+                    <!-- Nomeia os dados exibidos no gráfico. -->
+                    <h2>Médias por Cargo</h2>
+                    <!-- Reserva um contêiner para o gráfico e seu estado vazio. -->
+                    <div class="chart-canvas-wrap">
+                        <!-- Canvas onde Chart.js desenha as médias por cargo. -->
+                        <canvas id="cargo-performance-chart" aria-label="Média de desempenho por cargo"></canvas>
+                        <!-- Informa que nenhuma nota foi cadastrada ainda. -->
+                        {% if not tem_medias_cargos %}
+                            <!-- Explica por que o gráfico está vazio. -->
+                            <p class="chart-empty">Nenhuma média cadastrada.</p>
+                        <!-- Fecha a condição do estado vazio. -->
+                        {% endif %}
+                    </div>
+                </article>
+            </section>
+
+            <!-- Lista as avaliações individuais já cadastradas. -->
+            <section class="people-section" aria-labelledby="people-title">
+                <!-- Mantém o título da lista e a ação de cadastro juntos. -->
+                <div class="section-heading">
+                    <!-- Nomeia a lista de avaliações. -->
+                    <h2 id="people-title">Desempenho por Colaborador</h2>
+                    <!-- Abre o formulário para registrar outra nota individual. -->
+                    <a class="secondary-button" href="{% url 'desempenho:cadastrar' %}">＋ Cadastrar desempenho</a>
+                </div>
+
+                <!-- Agrupa cartões de cada avaliação. -->
+                <div class="people-grid">
+                    <!-- Cria um cartão para cada avaliação enviada pela view. -->
+                    {% for desempenho in por_colaborador %}
+                        <!-- Mantém informações de uma avaliação em uma unidade própria. -->
+                        <article class="person-card">
+                            <!-- Apresenta a pessoa e o cargo associado à avaliação. -->
+                            <div class="person-heading">
+                                <!-- Mostra a foto ou usa iniciais quando não há arquivo. -->
+                                {% if desempenho.colaborador.foto %}
+                                    <!-- Exibe a imagem do colaborador com texto alternativo. -->
+                                    <img class="person-avatar" src="{{ desempenho.colaborador.foto.url }}" alt="Foto de {{ desempenho.colaborador.nome }}">
+                                <!-- Usa iniciais como alternativa à fotografia. -->
+                                {% else %}
+                                    <!-- Mostra as primeiras letras do nome. -->
+                                    <div class="person-avatar">{{ desempenho.colaborador.nome|slice:':2'|upper }}</div>
+                                <!-- Fecha a condição que escolhe foto ou iniciais. -->
+                                {% endif %}
+                                <!-- Agrupa nome e cargo da pessoa avaliada. -->
+                                <div>
+                                    <!-- Identifica a pessoa associada à nota. -->
+                                    <strong>{{ desempenho.colaborador.nome }}</strong>
+                                    <!-- Contextualiza a avaliação com o cargo. -->
+                                    <span>{{ desempenho.colaborador.cargo.nome }}</span>
+                                </div>
+                            </div>
+                            <!-- Destaca a nota individual em relação ao máximo de cem. -->
+                            <div class="score-row">
+                                <!-- Nomeia o número exibido ao lado. -->
+                                <span>Score da avaliação</span>
+                                <!-- Formata a nota com duas casas decimais. -->
+                                <strong>{{ desempenho.pontuacao|floatformat:2 }} / 100</strong>
+                            </div>
+                            <!-- Agrupa navegação para edição e formulário de exclusão. -->
+                            <div class="performance-actions">
+                                <!-- Abre o formulário preenchido com esta avaliação. -->
+                                <a class="edit-button" href="{% url 'desempenho:editar' desempenho.pk %}">Editar</a>
+                                <!-- Envia POST para excluir esta avaliação após confirmação. -->
+                                <form method="post" action="{% url 'desempenho:excluir' desempenho.pk %}" onsubmit="return confirm('Deseja excluir este desempenho?');">
+                                    <!-- Protege a ação de exclusão contra requisições falsas. -->
+                                    {% csrf_token %}
+                                    <!-- Confirma a exclusão do registro atual. -->
+                                    <button type="submit">Excluir</button>
+                                </form>
+                            </div>
+                        </article>
+                    <!-- Mostra estado vazio quando não há avaliações individuais. -->
+                    {% empty %}
+                        <!-- Orienta como começar quando ainda não há notas. -->
+                        <div class="empty-state">
+                            <!-- Informa que a lista está vazia. -->
+                            <strong>Nenhum desempenho cadastrado</strong>
+                            <!-- Explica a ação necessária para preencher o painel. -->
+                            <span>Cadastre a primeira avaliação para acompanhar a performance dos colaboradores.</span>
+                            <!-- Abre o formulário de avaliação para iniciar o acompanhamento. -->
+                            <a class="primary-button" href="{% url 'desempenho:cadastrar' %}">＋ Cadastrar desempenho</a>
+                        </div>
+                    <!-- Executa uma instrução do mecanismo de templates do Django. -->
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bloco de estilos CSS desta página. -->
+    <style>
+        .performance-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .performance-actions a,
+        .performance-actions form {
+            flex: 1 1 0;
+            min-width: 95px;
+        }
+
+        .performance-actions a,
+        .performance-actions form button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            cursor: pointer;
+        }
+
+        .performance-actions a {
+            background: rgba(99, 102, 241, 0.9);
+            color: #fff;
+            border-color: rgba(99, 102, 241, 0.8);
+        }
+
+        .performance-actions form button {
+            background: #fff1f2;
+            color: #be123c;
+            border-color: #fecdd3;
+            width: 100%;
+            height: 40px;
+            box-sizing: border-box;
+            padding: 8px;
+            font-size: 0.8rem;
+        }
+
+        .performance-actions .edit-button {
+            flex: 1 1 0;
+            min-width: 95px;
+            height: 40px;
+            box-sizing: border-box;
+            padding: 8px;
+            font-size: 0.8rem;
+        }
+
+        .performance-actions a:hover,
+        .performance-actions form button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+    </style>
+
+    {{ medias_cargos|json_script:"cargo-performance-data" }}
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script>
+            const chartRows = JSON.parse(document.querySelector('#cargo-performance-data').textContent);
+            const minorWords = new Set(['da', 'das', 'de', 'do', 'dos', 'e', 'em']);
+            const formatCargo = cargo => cargo
+                .toLocaleLowerCase('pt-BR')
+                .split(' ')
+                .map((word, index) => index && minorWords.has(word)
+                    ? word
+                    : word.charAt(0).toLocaleUpperCase('pt-BR') + word.slice(1))
+                .join(' ');
+            const wrapCargo = cargo => {
+                const lines = [];
+                let line = '';
+                cargo.split(' ').forEach(word => {
+                    if (line && `${line} ${word}`.length > 16) {
+                        lines.push(line);
+                        line = word;
+                    } else {
+                        line = line ? `${line} ${word}` : word;
+                    }
+                });
+                if (line) lines.push(line);
+                return lines;
+            };
+
+            new Chart(document.querySelector('#cargo-performance-chart'), {
+                type: 'bar',
+                data: {
+                    labels: chartRows.map(row => formatCargo(row.cargo)),
+                    datasets: [{
+                        label: 'Média por cargo',
+                        data: chartRows.map(row => row.media),
+                        borderColor: '#5146ed',
+                        backgroundColor: '#5146ed',
+                        borderWidth: 1,
+                        borderRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { bottom: 16 } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: context => `${context.label}: ${context.parsed.y.toFixed(2)}` } }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                minRotation: 0,
+                                maxRotation: 0,
+                                align: 'center',
+                                autoSkip: true,
+                                maxTicksLimit: 6,
+                                padding: 8,
+                                callback(value) {
+                                    return wrapCargo(this.getLabelForValue(value));
+                                }
+                            }
+                        },
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Média de desempenho' } }
+                    }
+                }
+            });
+    </script>
+    <script>
+        // Gera um PDF local com métricas, gráfico por time e scores individuais.
+        window.exportarPDFDesempenho = () => {
+            // 1. Captura os dados visíveis necessários sem copiar a navegação nem os botões.
+            const titulo = document.querySelector('.page-header h1')?.innerText || 'Visão Geral de Desempenho';
+            const subtitulo = document.querySelector('.page-header p')?.innerText || '';
+            const metricas = [...document.querySelectorAll('.metrics-panel .metric-row')].map(linha => ({
+                rotulo: linha.querySelector('span')?.innerText || '',
+                valor: linha.querySelector('strong')?.innerText || ''
+            }));
+            const pessoas = [...document.querySelectorAll('.person-card')].map(card => ({
+                nome: card.querySelector('.person-heading strong')?.innerText || 'Colaborador',
+                cargo: card.querySelector('.person-heading span')?.innerText || '',
+                score: card.querySelector('.score-row strong')?.innerText || '0 / 100'
+            }));
+            const dadosGrafico = JSON.parse(document.querySelector('#cargo-performance-data')?.textContent || '[]');
+            const cargos = dadosGrafico.map(item => item.cargo);
+            const valoresGrafico = dadosGrafico.map(item => Number(item.media) || 0);
+
+            // 2. Converte caracteres em português para a codificação da fonte PDF padrão.
+            const caracteres = {
+                'á': 225, 'à': 224, 'â': 226, 'ã': 227, 'ä': 228, 'é': 233, 'ê': 234,
+                'í': 237, 'ó': 243, 'ô': 244, 'õ': 245, 'ú': 250, 'ü': 252, 'ç': 231,
+                'Á': 193, 'À': 192, 'Â': 194, 'Ã': 195, 'É': 201, 'Ê': 202, 'Í': 205,
+                'Ó': 211, 'Ô': 212, 'Õ': 213, 'Ú': 218, 'Ü': 220, 'Ç': 199, '–': 150, '—': 151
+            };
+            const textoHex = texto => [...String(texto)].map(caractere => {
+                const codigo = caracteres[caractere] ?? caractere.charCodeAt(0);
+                return (codigo <= 255 ? codigo : 63).toString(16).padStart(2, '0');
+            }).join('').toUpperCase();
+
+            // 3. Divide os cards em páginas para manter os nomes e scores legíveis.
+            const pessoasPorPaginaInicial = 4;
+            const pessoasPorPaginaSeguinte = 8;
+            const paginasPessoas = [pessoas.slice(0, pessoasPorPaginaInicial)];
+            for (let inicio = pessoasPorPaginaInicial; inicio < pessoas.length; inicio += pessoasPorPaginaSeguinte) {
+                paginasPessoas.push(pessoas.slice(inicio, inicio + pessoasPorPaginaSeguinte));
+            }
+            const conteudos = [];
+            const corTexto = '0.10 0.16 0.27';
+            const corSecundaria = '0.39 0.45 0.55';
+
+            // 4. Desenha cabeçalho, painel de métricas e gráfico em cards com fundo claro.
+            paginasPessoas.forEach((pessoasPagina, indicePagina) => {
+                const comandos = [];
+                const escrever = (x, y, texto, tamanho = 9, cor = corTexto) => {
+                    comandos.push(`BT /F1 ${tamanho} Tf ${cor} rg 1 0 0 1 ${x} ${y} Tm <${textoHex(texto)}> Tj ET`);
+                };
+                const cartao = (x, y, largura, altura, preenchimento = '1 1 1') => {
+                    const raio = 12;
+                    const curva = 0.55228475 * raio;
+                    comandos.push(`q ${preenchimento} rg 0.89 0.91 0.94 RG 1 w ${x + raio} ${y} m ${x + largura - raio} ${y} l ${x + largura - raio + curva} ${y} ${x + largura} ${y + raio - curva} ${x + largura} ${y + raio} c ${x + largura} ${y + altura - raio} l ${x + largura} ${y + altura - raio + curva} ${x + largura - raio + curva} ${y + altura} ${x + largura - raio} ${y + altura} c ${x + raio} ${y + altura} l ${x + raio - curva} ${y + altura} ${x} ${y + altura - raio + curva} ${x} ${y + altura - raio} c ${x} ${y + raio} l ${x} ${y + raio - curva} ${x + raio - curva} ${y} ${x + raio} ${y} c h B Q`);
+                };
+                comandos.push('q 0.98 0.985 0.99 rg 0 0 842 595 re f Q');
+                escrever(36, 554, titulo, 18);
+                escrever(36, 534, subtitulo, 9, corSecundaria);
+                escrever(750, 554, new Date().toLocaleDateString('pt-BR'), 8, corSecundaria);
+                comandos.push('0.89 0.91 0.94 RG 1 w 36 518 m 806 518 l S');
+
+                // 5. Inclui métricas consolidadas e o gráfico de médias por cargo na primeira página.
+                let topoPessoas = 313;
+                if (indicePagina === 0) {
+                    cartao(36, 360, 236, 140);
+                    cartao(284, 360, 522, 140);
+                    escrever(52, 480, 'Métricas Consolidadas', 11);
+                    metricas.forEach((metrica, indice) => {
+                        escrever(52, 448 - indice * 38, metrica.rotulo, 8, corSecundaria);
+                        escrever(52, 432 - indice * 38, metrica.valor, 11);
+                    });
+                    escrever(300, 480, 'Médias por Cargo', 11);
+
+                    // 6. Renderiza barras vetoriais com os mesmos agregados do gráfico da tela.
+                    const graficoX = 326;
+                    const graficoY = 384;
+                    const graficoLargura = 450;
+                    const graficoAltura = 76;
+                    const maximo = Math.max(100, ...valoresGrafico);
+                    const quantidade = Math.max(1, valoresGrafico.length);
+                    const larguraBarra = Math.min(28, graficoLargura / quantidade * 0.55);
+                    for (let indice = 0; indice < 4; indice += 1) {
+                        const y = graficoY + graficoAltura * indice / 3;
+                        comandos.push(`0.91 0.93 0.96 RG 0.6 w ${graficoX} ${y} m ${graficoX + graficoLargura} ${y} l S`);
+                    }
+                    valoresGrafico.forEach((valor, indice) => {
+                        const x = graficoX + (indice + 0.5) * graficoLargura / quantidade - larguraBarra / 2;
+                        const altura = Math.max(1, valor / maximo * graficoAltura);
+                        comandos.push(`q 0.32 0.28 0.85 rg ${x} ${graficoY} ${larguraBarra} ${altura} re f Q`);
+                        escrever(x - 8, graficoY - 12, String(cargos[indice] || '').slice(0, 9), 6, corSecundaria);
+                    });
+                    escrever(36, 337, 'Desempenho por Colaborador', 12);
+                } else {
+                    escrever(36, 490, 'Desempenho por Colaborador - continuação', 12);
+                    topoPessoas = 470;
+                }
+
+                // 7. Renderiza cards individuais com avatar textual, cargo e score, sem ações.
+                const larguraPessoa = 379;
+                const alturaPessoa = 96;
+                const passoLinha = 108;
+                pessoasPagina.forEach((pessoa, indice) => {
+                    const coluna = indice % 2;
+                    const linha = Math.floor(indice / 2);
+                    const x = 36 + coluna * 391;
+                    const topo = topoPessoas - linha * passoLinha;
+                    const y = topo - alturaPessoa;
+                    cartao(x, y, larguraPessoa, alturaPessoa);
+                    const iniciais = pessoa.nome.split(/\s+/).map(parte => parte[0]).slice(0, 2).join('').toUpperCase();
+                    cartao(x + 14, topo - 48, 34, 34, '0.91 0.94 0.98');
+                    escrever(x + 20, topo - 35, iniciais, 9, '0.15 0.32 0.60');
+                    escrever(x + 60, topo - 27, pessoa.nome.slice(0, 36), 10);
+                    escrever(x + 60, topo - 45, pessoa.cargo.slice(0, 44), 8, corSecundaria);
+                    escrever(x + 14, y + 18, `Score da avaliação: ${pessoa.score}`, 9, '0.15 0.39 0.75');
+                });
+                if (!pessoas.length && indicePagina === 0) escrever(36, topoPessoas - 30, 'Nenhum desempenho cadastrado.', 9, corSecundaria);
+                escrever(36, 20, `Talentify  |  Relatório de Desempenho  |  Página ${indicePagina + 1} de ${paginasPessoas.length}`, 7, corSecundaria);
+                conteudos.push(comandos.join('\n'));
+            });
+
+            // 8. Monta o PDF e dispara o download direto sem abrir janelas ou carregar bibliotecas.
+            const objetos = ['<< /Type /Catalog /Pages 2 0 R >>'];
+            const idsPagina = conteudos.map((_, indice) => 3 + indice * 2);
+            objetos.push(`<< /Type /Pages /Kids [${idsPagina.map(id => `${id} 0 R`).join(' ')}] /Count ${conteudos.length} >>`);
+            conteudos.forEach((conteudo, indice) => {
+                const idPagina = 3 + indice * 2;
+                objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 ${3 + conteudos.length * 2} 0 R >> >> /Contents ${idPagina + 1} 0 R >>`);
+                objetos.push(`<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+            });
+            objetos.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+            let arquivo = '%PDF-1.4\n';
+            const offsets = [0];
+            objetos.forEach((objeto, indice) => {
+                offsets.push(arquivo.length);
+                arquivo += `${indice + 1} 0 obj\n${objeto}\nendobj\n`;
+            });
+            const inicioXref = arquivo.length;
+            arquivo += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+            offsets.slice(1).forEach(offset => { arquivo += `${String(offset).padStart(10, '0')} 00000 n \n`; });
+            arquivo += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF`;
+            const urlPDF = URL.createObjectURL(new Blob([arquivo], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = urlPDF;
+            link.download = 'relatorio-desempenho.pdf';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(urlPDF), 1000);
+        };
+    </script>
+</body>
+</html>

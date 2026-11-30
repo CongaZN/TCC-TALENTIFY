@@ -1,0 +1,612 @@
+/* Carrega a tipografia usada pela navegação e pelo conteúdo do app. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Centraliza cores compartilhadas por painéis e navegação. */
+:root {
+  --ink: #172238;
+  --muted: #52627c;
+  --soft-muted: #8a9bb7;
+  --line: #e0e7f0;
+  --canvas: #f6f8fb;
+  --white: #ffffff;
+  --blue: #5146ed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Define o fundo, fonte e escala base da página. */
+body {
+  margin: 0;
+  zoom: 1.5;
+  min-width: 320px;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+}
+
+button,
+/* Mantém os controles com a tipografia do restante da interface. */
+select {
+  font: inherit;
+}
+
+/* Alinha a navegação lateral e o conteúdo em uma linha. */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Reserva uma coluna fixa para os links de navegação. */
+.sidebar {
+  width: 180px;
+  flex: 0 0 180px;
+  padding: 17px 14px 14px;
+  background: var(--white);
+  border-right: 1px solid var(--line);
+}
+
+/* Separa a marca dos itens de navegação. */
+.brand {
+  padding: 0 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+/* Destaca o nome do produto no topo da barra. */
+.brand-name {
+  display: block;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+/* Apresenta a descrição da marca com menor hierarquia. */
+.brand-subtitle {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+/* Empilha os links de navegação em uma coluna. */
+.main-nav {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+}
+/* Alinha ícone e nome de cada destino. */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 29px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: #3b4b66;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 600;
+}
+.nav-item:hover,
+/* Destaca o link atual e o link sob o ponteiro. */
+.nav-item.active {
+  color: var(--blue);
+  background: #eef0ff;
+}
+/* Mantém os símbolos alinhados dentro da coluna de navegação. */
+.nav-icon {
+  width: 11px;
+  text-align: center;
+  color: currentColor;
+  font-size: 14px;
+  font-weight: 700;
+}
+/* Separa o resumo de perfil dos links do menu. */
+.profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--line);
+}
+/* Reserva um círculo de tamanho fixo para foto ou iniciais. */
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg, #d58c65, #273c72);
+  font-size: 8px;
+  font-weight: 800;
+}
+.profile-mini strong,
+/* Mantém nome e descrição do perfil em linhas separadas. */
+.profile-mini span {
+  display: block;
+  white-space: nowrap;
+}
+/* Regra de estilo aplicada ao seletor: .profile-mini strong. */
+.profile-mini strong {
+  font-size: 9px;
+}
+/* Regra de estilo aplicada ao seletor: .profile-mini span. */
+.profile-mini span {
+  margin-top: 1px;
+  color: var(--soft-muted);
+  font-size: 7px;
+}
+
+/* Faz o conteúdo ocupar o espaço restante ao lado da navegação. */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 19px 18px 45px;
+}
+/* Alinha título e ações no cabeçalho da página. */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+h1,
+h2,
+h3,
+/* Remove margens padrão para o espaçamento ser definido pelos componentes. */
+p {
+  margin: 0;
+}
+/* Define hierarquia e leitura do título principal. */
+h1 {
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+/* Diferencia a descrição do título principal. */
+.page-header p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+/* Mantém filtro e exportação alinhados no cabeçalho. */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.period-control,
+/* Compartilha tamanho base entre filtro e exportação. */
+.export-button {
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+/* Regra de estilo aplicada ao seletor: .period-control. */
+.period-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+}
+/* Regra de estilo aplicada ao seletor: .period-control select. */
+.period-control select {
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Regra de estilo aplicada ao seletor: .calendar-icon. */
+.calendar-icon {
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Regra de estilo aplicada ao seletor: .export-button. */
+.export-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-color: var(--blue);
+  color: #fff;
+  background: var(--blue);
+  cursor: pointer;
+}
+/* Regra de estilo aplicada ao seletor: .export-button:hover. */
+.export-button:hover {
+  background: #4037d1;
+}
+/* Regra de estilo aplicada ao seletor: .export-button span. */
+.export-button span {
+  font-size: 16px;
+  line-height: 1;
+}
+/* Regra de estilo aplicada ao seletor: .add-button. */
+.add-button {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+  color: #fff;
+  background: var(--blue);
+  font-size: 10px;
+  font-weight: 800;
+}
+/* Regra de estilo aplicada ao seletor: .add-button:hover. */
+.add-button:hover {
+  background: #4037d1;
+}
+
+/* Regra de estilo aplicada ao seletor: .panel. */
+.panel {
+  padding: 13px 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+/* Regra de estilo aplicada ao seletor: .salary-panel. */
+.salary-panel {
+  flex: 1 1 auto;
+  margin-top: 18px;
+  padding-bottom: 12px;
+}
+/* Regra de estilo aplicada ao seletor: .section-heading. */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+/* Regra de estilo aplicada ao seletor: .add-link. */
+.add-link {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 800;
+}
+/* Regra de estilo aplicada ao seletor: h2. */
+h2 {
+  font-size: 12px;
+  letter-spacing: -0.2px;
+}
+/* Regra de estilo aplicada ao seletor: .career-grid. */
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+/* Regra de estilo aplicada ao seletor: .career-card. */
+.career-card {
+  min-height: 90px;
+  padding: 10px 11px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+/* Regra de estilo aplicada ao seletor: .career-card h3. */
+.career-card h3 {
+  font-size: 11px;
+}
+/* Regra de estilo aplicada ao seletor: .career-card p. */
+.career-card p {
+  max-width: 245px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+/* Regra de estilo aplicada ao seletor: .career-card strong. */
+.career-card strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 8px;
+}
+/* Regra de estilo aplicada ao seletor: .leadership. */
+.leadership {
+  border-color: #645cff;
+  background: #eff0ff;
+}
+.leadership h3,
+/* Regra de estilo aplicada ao seletor: .leadership strong. */
+.leadership strong {
+  color: #5146ed;
+}
+/* Regra de estilo aplicada ao seletor: .technical. */
+.technical {
+  border-color: #0bc687;
+  background: #edfcf6;
+}
+.technical h3,
+/* Regra de estilo aplicada ao seletor: .technical strong. */
+.technical strong {
+  color: #00ae78;
+}
+/* Regra de estilo aplicada ao seletor: .operational. */
+.operational {
+  border-color: #aab8cc;
+  background: #f0f4f8;
+}
+/* Regra de estilo aplicada ao seletor: .operational h3. */
+.operational h3 {
+  color: #53627a;
+}
+/* Regra de estilo aplicada ao seletor: .operational strong. */
+.operational strong {
+  color: #34445e;
+}
+
+/* Regra de estilo aplicada ao seletor: .table-wrap. */
+.table-wrap {
+  overflow-x: auto;
+}
+/* Regra de estilo aplicada ao seletor: table. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+/* Regra de estilo aplicada ao seletor: th. */
+th {
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft-muted);
+  text-align: left;
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+/* Regra de estilo aplicada ao seletor: td. */
+td {
+  height: 36px;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf1f6;
+  color: #35445c;
+  font-size: 10px;
+  white-space: nowrap;
+}
+/* Regra de estilo aplicada ao seletor: tbody tr:last-child td. */
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th:nth-child(1),
+/* Regra de estilo aplicada ao seletor: td:nth-child(1). */
+td:nth-child(1) {
+  width: 22%;
+}
+th:nth-child(2),
+/* Regra de estilo aplicada ao seletor: td:nth-child(2). */
+td:nth-child(2) {
+  width: 12%;
+}
+th:nth-child(3),
+/* Regra de estilo aplicada ao seletor: td:nth-child(3). */
+td:nth-child(3) {
+  width: 20%;
+}
+th:nth-child(4),
+/* Regra de estilo aplicada ao seletor: td:nth-child(4). */
+td:nth-child(4) {
+  width: 15%;
+}
+/* Regra de estilo aplicada ao seletor: .job-name. */
+.job-name {
+  color: var(--ink);
+  font-weight: 800;
+}
+/* Regra de estilo aplicada ao seletor: .positive. */
+.positive {
+  color: #00ac72;
+  font-weight: 800;
+}
+/* Regra de estilo aplicada ao seletor: .negative. */
+.negative {
+  color: #fa4b4b;
+  font-weight: 800;
+}
+/* Regra de estilo aplicada ao seletor: .status. */
+.status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 800;
+}
+.competitive,
+/* Regra de estilo aplicada ao seletor: .balanced. */
+.balanced {
+  color: #00aa71;
+  background: #e7fbf3;
+}
+/* Regra de estilo aplicada ao seletor: .adjustment. */
+.adjustment {
+  color: #f24c4c;
+  background: #ffeded;
+}
+/* Regra de estilo aplicada ao seletor: .reference-missing. */
+.reference-missing {
+  color: var(--muted);
+  background: #eef2f6;
+}
+/* Regra de estilo aplicada ao seletor: .empty-table. */
+.empty-table {
+  height: 90px;
+  color: var(--soft-muted);
+  text-align: center;
+  font-size: 10px;
+}
+/* Regra de estilo aplicada ao seletor: .form-panel. */
+.form-panel {
+  max-width: 720px;
+  margin-top: 2px;
+}
+/* Regra de estilo aplicada ao seletor: .form-panel h2. */
+.form-panel h2 {
+  margin-bottom: 16px;
+}
+/* Regra de estilo aplicada ao seletor: .cargo-form. */
+.cargo-form {
+  display: grid;
+  gap: 13px;
+}
+/* Regra de estilo aplicada ao seletor: .form-field. */
+.form-field {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+.form-field input,
+.form-field textarea,
+/* Regra de estilo aplicada ao seletor: .form-field select. */
+.form-field select {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: #fff;
+  outline: 0;
+  font-size: 10px;
+}
+/* Regra de estilo aplicada ao seletor: .form-field textarea. */
+.form-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.form-field input:focus,
+.form-field textarea:focus,
+/* Regra de estilo aplicada ao seletor: .form-field select:focus. */
+.form-field select:focus {
+  border-color: var(--blue);
+}
+/* Regra de estilo aplicada ao seletor: .form-errors. */
+.form-errors {
+  color: #c53c3c;
+  font-size: 8px;
+}
+/* Regra de estilo aplicada ao seletor: .form-actions. */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 3px;
+}
+/* Regra de estilo aplicada ao seletor: .back-button. */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Regra de estilo aplicada ao seletor: @media (max-width: 780px). */
+@media (max-width: 780px) {
+  /* Regra de estilo aplicada ao seletor: .sidebar. */
+  .sidebar {
+    width: 165px;
+    flex-basis: 165px;
+  }
+  /* Regra de estilo aplicada ao seletor: .page-header. */
+  .page-header {
+    flex-direction: column;
+  }
+  /* Regra de estilo aplicada ao seletor: .header-actions. */
+  .header-actions {
+    width: 100%;
+  }
+  .period-control,
+  /* Regra de estilo aplicada ao seletor: .export-button. */
+  .export-button {
+    flex: 1;
+    justify-content: center;
+  }
+  /* Regra de estilo aplicada ao seletor: .career-grid. */
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Regra de estilo aplicada ao seletor: @media (max-width: 560px). */
+@media (max-width: 560px) {
+  /* Regra de estilo aplicada ao seletor: body. */
+  body {
+    zoom: 1;
+  }
+  /* Regra de estilo aplicada ao seletor: .app-shell. */
+  .app-shell {
+    display: block;
+  }
+  /* Regra de estilo aplicada ao seletor: .sidebar. */
+  .sidebar {
+    width: 100%;
+    padding: 13px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  /* Regra de estilo aplicada ao seletor: .brand. */
+  .brand {
+    padding-bottom: 10px;
+  }
+  /* Regra de estilo aplicada ao seletor: .main-nav. */
+  .main-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    margin-top: 10px;
+    padding-bottom: 2px;
+  }
+  /* Regra de estilo aplicada ao seletor: .nav-item. */
+  .nav-item {
+    flex: 0 0 auto;
+    padding: 0 8px;
+  }
+  /* Regra de estilo aplicada ao seletor: .profile-mini. */
+  .profile-mini {
+    display: none;
+  }
+  /* Regra de estilo aplicada ao seletor: .main-content. */
+  .main-content {
+    padding: 18px 12px 32px;
+  }
+  /* Regra de estilo aplicada ao seletor: h1. */
+  h1 {
+    font-size: 18px;
+  }
+  /* Regra de estilo aplicada ao seletor: .header-actions. */
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .period-control,
+  /* Regra de estilo aplicada ao seletor: .export-button. */
+  .export-button {
+    flex: auto;
+  }
+}

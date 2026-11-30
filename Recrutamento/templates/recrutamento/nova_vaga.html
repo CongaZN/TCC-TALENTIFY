@@ -1,0 +1,185 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<!-- Guarda metadados, fonte e folhas de estilo antes do conteúdo da página. -->
+<head>
+    <!-- Permite exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura do formulário à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica o formulário de vaga na aba do navegador. -->
+    <title>Nova Vaga | Talentify</title>
+    <!-- Prepara uma conexão antecipada para carregar a fonte com menos espera. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Prepara conexão segura com o servidor que entrega a fonte. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Carrega a tipografia usada nas telas do app. -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Carrega os estilos próprios do recrutamento. -->
+    <link rel="stylesheet" href="{% static 'recrutamento/css/style.css' %}?v=9">
+    <!-- Reutiliza a navegação lateral compartilhada pelo dashboard. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+    <!-- Agrupa navegação e conteúdo do formulário. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada pelo sistema. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área principal de criação ou edição de vaga. -->
+        <main class="main-content form-main">
+            <!-- Explica a tarefa e oferece retorno à lista de vagas. -->
+            <header class="page-header form-header">
+                <!-- Mantém retorno, título e descrição juntos. -->
+                <div><a class="primary-button" href="{% url 'vagas:index' %}">Voltar para vagas</a><h1>{% if edicao %}Editar Vaga{% else %}Nova Vaga{% endif %}</h1><p>{% if edicao %}Atualize as informações desta oportunidade de contratação.{% else %}Cadastre uma nova oportunidade no funil estratégico de contratações.{% endif %}</p></div>
+            </header>
+            <!-- Agrupa campos e sugestões da oportunidade. -->
+            <section class="form-panel">
+                <!-- Apresenta a tarefa e o contexto do formulário. -->
+                <div class="form-panel-heading"><span class="form-icon">{% if edicao %}✎{% else %}＋{% endif %}</span><div><h2>Informações da oportunidade</h2><p>{% if edicao %}Altere os dados e salve as mudanças da vaga.{% else %}Preencha os dados abaixo para publicar a vaga.{% endif %}</p></div></div>
+                <!-- Envia dados da vaga e expõe o endpoint de sugestão para o JavaScript. -->
+                <form method="post" novalidate data-suggestion-url="{% url 'vagas:sugerir_dados_vaga' %}">
+                    <!-- Protege o envio contra requisições falsas de outros sites. -->
+                    {% csrf_token %}
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+                    <!-- Agrupa elementos relacionados da interface. -->
+                    <div class="form-fields">
+                        <div class="field-group field-wide">
+                            <label for="{{ form.cargo.id_for_label }}">Cargo de Cargos e Salários</label>
+                            {{ form.cargo }}
+                            {% if form.cargo.errors %}<small class="field-error">{{ form.cargo.errors|striptags }}</small>{% endif %}
+                            <div class="vacancy-ai-suggestion">
+                                <button class="primary-button" type="button" id="suggest-vacancy" {% if not has_cargos %}disabled{% endif %}>✦ {% if edicao %}Atualizar sugestão da vaga com IA{% else %}Gerar vaga com IA{% endif %}</button>
+                                <span class="field-hint" id="vacancy-ai-status" role="status" aria-live="polite">
+                                    {% if has_cargos %}Selecione um cargo para sugerir o salário, o título e os comentários. Os valores são estimativas da IA.{% else %}Cadastre primeiro um cargo em Cargos e Salários para criar uma vaga.{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% if edicao and not vaga.cargo %}
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group field-wide"><label for="{{ form.titulo.id_for_label }}">Título / nome da vaga</label>{{ form.titulo }}{% if form.titulo.errors %}<small class="field-error">{{ form.titulo.errors|striptags }}</small>{% endif %}</div>
+                        {% endif %}
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.departamento.id_for_label }}">Departamento</label>{{ form.departamento }}{% if form.departamento.errors %}<small class="field-error">{{ form.departamento.errors|striptags }}</small>{% endif %}{% if not has_departamentos %}<small class="field-hint">Cadastre primeiro um departamento na <a href="{% url 'departamento:pagina' %}">aba Departamentos</a>.</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.status.id_for_label }}">Status da vaga</label>{{ form.status }}{% if form.status.errors %}<small class="field-error">{{ form.status.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.data_recrutamento.id_for_label }}">Data de recrutamento</label>{{ form.data_recrutamento }}{% if form.data_recrutamento.errors %}<small class="field-error">{{ form.data_recrutamento.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.salario.id_for_label }}">Salário da vaga</label>{{ form.salario }}{% if form.salario.errors %}<small class="field-error">{{ form.salario.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.numero_candidatos.id_for_label }}">Número de candidatos</label>{{ form.numero_candidatos }}{% if form.numero_candidatos.errors %}<small class="field-error">{{ form.numero_candidatos.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group field-wide"><label for="{{ form.comentarios.id_for_label }}">Comentários / requisitos da vaga</label>{{ form.comentarios }}{% if form.comentarios.errors %}<small class="field-error">{{ form.comentarios.errors|striptags }}</small>{% endif %}</div>
+                    </div>
+                    <!-- Agrupa elementos relacionados da interface. -->
+                    <div class="form-actions"><a class="secondary-button" href="{% url 'vagas:index' %}">Cancelar</a><button class="primary-button" type="submit">{% if edicao %}Salvar Alterações{% else %}Publicar Vaga{% endif %}</button></div>
+                </form>
+            </section>
+        </main>
+    </div>
+    <!-- Consulta sugestões e preserva valores alterados manualmente. -->
+    <script>
+        // Localiza formulário, campos e status usados pela sugestão.
+        const vacancyForm = document.querySelector('form[data-suggestion-url]');
+        const cargoSelect = document.getElementById('id_cargo');
+        const salaryInput = document.getElementById('id_salario');
+        const commentsInput = document.getElementById('id_comentarios');
+        const departmentSelect = document.getElementById('id_departamento');
+        const suggestVacancyButton = document.getElementById('suggest-vacancy');
+        const vacancyAiStatus = document.getElementById('vacancy-ai-status');
+        const csrfToken = vacancyForm.querySelector('[name="csrfmiddlewaretoken"]').value;
+        // Registra se a pessoa editou manualmente o salário.
+        let salaryWasEdited = false;
+        // Registra se a pessoa editou manualmente os comentários da vaga.
+        let commentsWereEdited = false;
+        // Identifica a solicitação atual para descartar respostas antigas.
+        let requestVersion = 0;
+
+        // Preserva o salário manual e invalida pedidos em andamento.
+        salaryInput.addEventListener('input', () => {
+            salaryWasEdited = true;
+            requestVersion += 1;
+            suggestVacancyButton.disabled = false;
+        });
+        // Preserva comentários manuais e invalida pedidos em andamento.
+        commentsInput.addEventListener('input', () => {
+            commentsWereEdited = true;
+            requestVersion += 1;
+            suggestVacancyButton.disabled = false;
+        });
+
+        // Solicita dados sugeridos e só substitui valores quando permitido.
+        async function generateVacancySuggestion(force = false) {
+            // Exige um cargo cadastrado antes da chamada externa.
+            if (!cargoSelect.value) {
+                vacancyAiStatus.textContent = 'Selecione um cargo cadastrado para continuar.';
+                return;
+            }
+            // Evita substituir dois campos que já foram editados manualmente.
+            if (!force && salaryWasEdited && commentsWereEdited) {
+                vacancyAiStatus.textContent = 'Os campos editados foram mantidos. Use o botão para gerar e aplicar uma nova sugestão.';
+                return;
+            }
+
+            // Guarda qual resposta ainda será válida para a interface.
+            const currentVersion = ++requestVersion;
+            suggestVacancyButton.disabled = true;
+            vacancyAiStatus.textContent = 'A IA está analisando o cargo e preparando os dados da vaga...';
+
+            // Captura falhas de rede ou do serviço para exibi-las no formulário.
+            try {
+                // Envia o cargo selecionado e o token de segurança à view.
+                const response = await fetch(vacancyForm.dataset.suggestionUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: new URLSearchParams({
+                        csrfmiddlewaretoken: csrfToken,
+                        cargo: cargoSelect.value,
+                    }),
+                });
+                // Lê os dados sugeridos ou a mensagem de erro do servidor.
+                const result = await response.json();
+                // Descarta respostas antigas se a pessoa mudou os campos.
+                if (currentVersion !== requestVersion) return;
+                if (!response.ok) throw new Error(result.error || 'Não foi possível gerar a vaga.');
+
+                // Atualiza salário apenas se não foi editado ou se houve pedido forçado.
+                if (force || !salaryWasEdited) {
+                    salaryInput.value = result.salario;
+                    salaryWasEdited = false;
+                }
+                // Atualiza comentários apenas se não foram editados ou houve pedido forçado.
+                if (force || !commentsWereEdited) {
+                    commentsInput.value = result.comentarios;
+                    commentsWereEdited = false;
+                }
+                // Escolhe apenas departamento retornado que existe nas opções do formulário.
+                const department = result.departamentos.find((name) =>
+                    Array.from(departmentSelect.options).some((option) => option.value === name)
+                );
+                if (department) departmentSelect.value = department;
+                vacancyAiStatus.textContent = 'Título, salário e comentários sugeridos. Confira e ajuste antes de publicar.';
+            // Mostra a falha somente para a solicitação mais recente.
+            } catch (error) {
+                if (currentVersion === requestVersion) vacancyAiStatus.textContent = error.message;
+            } finally {
+                if (currentVersion === requestVersion) suggestVacancyButton.disabled = false;
+            }
+        }
+
+        // Gera nova sugestão quando o cargo selecionado muda.
+        cargoSelect.addEventListener('change', () => {
+            requestVersion += 1;
+            suggestVacancyButton.disabled = false;
+            generateVacancySuggestion();
+        });
+        // Permite substituir explicitamente os valores atuais por outra sugestão.
+        suggestVacancyButton.addEventListener('click', () => generateVacancySuggestion(true));
+    </script>
+</body>
+</html>

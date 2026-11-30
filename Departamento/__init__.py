@@ -1,0 +1,1 @@
+# Aplicativo responsável pelo gerenciamento de departamentos.

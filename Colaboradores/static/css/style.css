@@ -1,0 +1,164 @@
+/* Estilos compartilhados pela navegação, diretório e formulário de colaboradores. */
+
+/* Carrega a tipografia usada nas telas deste app. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Guarda cores reutilizadas nos componentes da interface. */
+:root { --ink:#172238; --muted:#52627c; --soft-muted:#8a9bb7; --line:#e0e7f0; --canvas:#f6f8fb; --white:#fff; --blue:#5146ed; }
+/* Inclui bordas e espaços internos no tamanho calculado dos elementos. */
+* { box-sizing: border-box; }
+/* Define o fundo, fonte e cor base de texto da página. */
+body { margin:0; zoom:1.5; min-width:320px; color:var(--ink); background:var(--canvas); font-family:"Manrope",sans-serif; font-size:13px; }
+/* Retira o sublinhado padrão para que cada componente controle o estilo do link. */
+a { text-decoration:none; }
+/* Faz os controles herdarem a tipografia da interface. */
+button, input { font:inherit; }
+/* Coloca a navegação lateral e o conteúdo principal lado a lado. */
+.app-shell { display:flex; min-height:100vh; }
+/* Reserva uma coluna fixa para os links de navegação. */
+.sidebar { width:180px; flex:0 0 180px; padding:17px 14px 14px; background:var(--white); border-right:1px solid var(--line); }
+/* Separa a marca dos links da barra lateral. */
+.brand { padding:0 2px 14px; border-bottom:1px solid var(--line); }
+/* Destaca o nome da marca no topo da navegação. */
+.brand-name { display:block; color:var(--blue); font-size:15px; font-weight:800; letter-spacing:-.5px; }
+/* Mostra a descrição da marca com menor hierarquia visual. */
+.brand-subtitle { display:block; margin-top:2px; color:var(--soft-muted); font-size:7px; font-weight:800; letter-spacing:.3px; }
+/* Empilha os links de navegação com pouco espaço entre eles. */
+.main-nav { display:grid; gap:2px; margin-top:12px; }
+/* Alinha ícone e nome de cada destino em uma linha clicável. */
+.nav-item { display:flex; align-items:center; gap:9px; min-height:29px; padding:0 9px; border-radius:7px; color:#3b4b66; font-size:10px; font-weight:600; }
+/* Destaca o destino atual ou o link sob o ponteiro. */
+.nav-item:hover, .nav-item.active { color:var(--blue); background:#eef0ff; }
+/* Mantém os símbolos alinhados e com largura estável na navegação. */
+.nav-icon { width:11px; color:currentColor; text-align:center; font-size:14px; font-weight:700; }
+/* Agrupa o resumo da conta abaixo dos links de navegação. */
+.profile-mini { display:flex; align-items:center; gap:9px; margin-top:15px; padding:10px 2px 0; border-top:1px solid var(--line); }
+/* Mantém foto ou iniciais do perfil em um círculo de tamanho fixo. */
+.profile-avatar { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:50%; color:#fff; background:linear-gradient(145deg,#d58c65,#273c72); font-size:8px; font-weight:800; }
+/* Mantém nome e descrição do perfil em linhas separadas. */
+.profile-mini strong, .profile-mini span { display:block; white-space:nowrap; }
+/* Destaca o nome dentro do resumo de perfil. */
+.profile-mini strong { font-size:9px; }
+/* Diferencia o texto secundário do nome do perfil. */
+.profile-mini span { margin-top:1px; color:var(--soft-muted); font-size:7px; }
+/* Faz a área principal usar o espaço restante e manter margens internas. */
+.main-content { display:flex; flex-direction:column; flex:1 1 auto; width:auto; max-width:none; min-width:0; min-height:100vh; padding:19px 18px 45px; }
+/* Alinha título e ações no cabeçalho da página. */
+.page-header { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin-bottom:16px; }
+/* Remove margens padrão para o espaçamento ser controlado pelos componentes. */
+h1, h2, p { margin:0; }
+/* Define hierarquia e leitura do título da página. */
+h1 { font-size:19px; line-height:1.2; letter-spacing:-.6px; }
+/* Mantém títulos de seção menores que o título principal. */
+h2 { font-size:12px; letter-spacing:-.2px; }
+/* Diferencia a descrição do cabeçalho do título. */
+.page-header p { margin-top:3px; color:var(--muted); font-size:10px; }
+/* Apresenta a ação de cadastro como botão principal. */
+.primary-button { display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:0 12px; border:1px solid var(--blue); border-radius:7px; color:#fff; background:var(--blue); font-size:10px; font-weight:800; }
+/* Mostra que o botão principal está sob o ponteiro. */
+.primary-button:hover { background:#4037d1; }
+/* Distribui os três indicadores de equipe em colunas iguais. */
+.metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+/* Compartilha borda e fundo entre cartões de métrica e painéis. */
+.metric-card, .panel { border:1px solid var(--line); border-radius:9px; background:#fff; }
+/* Reserva altura e espaço interno para cada contagem resumida. */
+.metric-card { min-height:79px; padding:13px 14px; }
+/* Dá menor hierarquia aos rótulos dos indicadores. */
+.metric-label { display:block; color:var(--muted); font-size:9px; font-weight:600; }
+/* Destaca os números que resumem a equipe. */
+.metric-card strong { display:block; margin-top:9px; color:var(--ink); font-size:21px; font-weight:800; letter-spacing:-.7px; }
+/* Marca a contagem de pessoas ativas com cor positiva. */
+.positive-text { color:#00aa71 !important; }
+/* Reduz o destaque de valores de estado inativo. */
+.muted-text { color:var(--muted) !important; }
+/* Separa a área de busca e a lista do restante da página. */
+.directory-panel { margin-top:18px; padding:13px 14px 0; }
+/* Alinha descrição do diretório e formulário de pesquisa. */
+.panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding-bottom:12px; }
+/* Mantém a explicação do painel em hierarquia secundária. */
+.panel-heading p { margin-top:3px; color:var(--muted); font-size:9px; }
+/* Alinha campo de busca e botão na mesma linha. */
+.search-form { display:flex; align-items:end; gap:6px; }
+/* Mantém um rótulo acessível sem ocupar espaço visual no cabeçalho. */
+.search-form label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+/* Define o campo que recebe nome ou cargo para a busca. */
+.search-form input { width:180px; height:30px; padding:0 9px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:#fff; font-size:9px; outline:0; }
+/* Destaca o campo enquanto a pessoa digita. */
+.search-form input:focus { border-color:var(--blue); }
+/* Formata o comando de envio da busca. */
+.search-button { height:30px; padding:0 10px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:#fff; font-size:9px; font-weight:800; cursor:pointer; }
+/* Mostra interação no comando de busca. */
+.search-button:hover { border-color:var(--blue); color:var(--blue); }
+/* Divide o cabeçalho do painel das linhas do diretório. */
+.directory-list { border-top:1px solid #edf0f5; }
+/* Organiza identidade, detalhes, estado e ações em cada linha. */
+.employee-row { display:grid; grid-template-columns:minmax(220px,1.6fr) minmax(120px,1fr) minmax(110px,1fr) 55px 90px; align-items:center; gap:12px; min-height:59px; border-bottom:1px solid #edf0f5; }
+/* Evita uma borda extra após a última pessoa. */
+.employee-row:last-child { border-bottom:0; }
+/* Mantém foto, nome e e-mail juntos sem ultrapassar a coluna. */
+.employee-identity { display:flex; align-items:center; gap:9px; min-width:0; }
+/* Reserva um círculo estável para foto ou iniciais do colaborador. */
+.employee-avatar { display:grid; place-items:center; width:31px; height:31px; flex:0 0 31px; border-radius:50%; object-fit:cover; color:var(--blue); background:#eceeff; font-size:10px; font-weight:800; }
+/* Trunca textos longos para impedir que uma linha alargue o diretório. */
+.employee-identity strong, .employee-identity span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Destaca o nome principal da pessoa. */
+.employee-identity strong { font-size:10px; }
+/* Diferencia o e-mail do nome. */
+.employee-identity span { margin-top:3px; color:var(--muted); font-size:8px; }
+/* Permite que cada detalhe encolha sem estourar a grade. */
+.employee-detail { min-width:0; }
+/* Mantém valores longos de cargo ou telefone dentro da coluna. */
+.employee-detail strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:9px; }
+/* Identifica o tipo de dado mostrado abaixo do rótulo. */
+.detail-label { display:block; margin-bottom:3px; color:var(--soft-muted); font-size:8px; }
+/* Dá forma compacta aos indicadores ativo e inativo. */
+.status { justify-self:start; padding:4px 6px; border-radius:4px; font-size:8px; font-weight:800; }
+/* Usa estado positivo para uma pessoa ativa. */
+.status-active { color:#00aa71; background:#e7fbf3; }
+/* Usa tom de atenção para indicar uma pessoa inativa. */
+.status-inactive { color:#a06a15; background:#fff4d8; }
+/* Agrupa editar e excluir no fim de cada linha. */
+.row-actions { display:flex; justify-content:flex-end; gap:8px; font-size:8px; font-weight:800; }
+/* Destaca a navegação de edição. */
+.row-actions a { color:var(--blue); }
+/* Diferencia a ação destrutiva das demais. */
+.row-actions .delete-link { color:#e54848; }
+/* Centraliza orientação quando uma busca não tem resultados. */
+.empty-state { display:grid; justify-items:center; gap:8px; padding:35px 20px; text-align:center; }
+/* Destaca o título do estado vazio. */
+.empty-state strong { font-size:12px; }
+/* Mantém a orientação do estado vazio em hierarquia secundária. */
+.empty-state span { color:var(--muted); font-size:9px; }
+/* Limita e espaça o painel do formulário de colaborador. */
+.form-panel { max-width:720px; margin-top:2px; padding:13px 14px; }
+/* Organiza os campos do cadastro em duas colunas. */
+.employee-form { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 14px; margin-top:16px; }
+/* Mantém rótulo e controle próximos em cada campo. */
+.form-field { display:grid; gap:5px; color:var(--muted); font-size:9px; font-weight:700; }
+/* Regra de estilo aplicada ao seletor: .form-field:nth-child(3), .form-field:nth-child(8). */
+.form-field:nth-child(3), .form-field:nth-child(8) { grid-column:1 / -1; }
+/* Padroniza campos de texto e seletores do formulário. */
+.form-field input, .form-field select { width:100%; min-height:30px; padding:0 9px; border:1px solid var(--line); border-radius:6px; color:var(--ink); background:#fff; outline:0; font-size:9px; }
+/* Empilha o botão de upload e opções da foto. */
+.photo-upload { display:grid; justify-items:start; gap:7px; }
+/* Apresenta o seletor de arquivo como ação visual e limita nomes longos. */
+.photo-upload-button { display:inline-flex; align-items:center; justify-content:center; min-height:30px; max-width:100%; padding:0 12px; overflow:hidden; border:1px solid var(--blue); border-radius:7px; color:#fff; background:var(--blue); font-size:9px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+/* Mostra que o seletor visual está sob o ponteiro. */
+.photo-upload-button:hover { background:#4037d1; }
+/* Esconde visualmente o campo nativo sem removê-lo do fluxo acessível. */
+.photo-file { position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; }
+/* Mostra foco no botão visual quando o campo nativo é alcançado pelo teclado. */
+.photo-upload:has(.photo-file:focus-visible) .photo-upload-button { outline:2px solid var(--blue); outline-offset:2px; }
+/* Destaca o controle que está sendo preenchido. */
+.form-field input:focus, .form-field select:focus { border-color:var(--blue); }
+/* Mostra mensagens de validação próximas aos campos. */
+.form-errors { color:#c53c3c; font-size:8px; }
+/* Alinha cancelar e salvar abaixo de todos os campos. */
+.form-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:3px; }
+/* Diferencia o botão secundário de retorno ou cancelamento. */
+.secondary-button { display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:0 12px; border:1px solid #d6dafa; border-radius:7px; color:var(--blue); background:#f7f7ff; font-size:10px; font-weight:800; }
+/* Reduz a largura da navegação e simplifica linhas em tablets e janelas menores. */
+@media (max-width:820px) { .sidebar { width:160px; flex-basis:160px; } .employee-row { grid-template-columns:minmax(180px,1.5fr) 1fr 55px 80px; } .employee-row .employee-detail:nth-child(3) { display:none; } }
+/* Empilha navegação e conteúdo e reduz detalhes para caber em celulares. */
+@media (max-width:620px) { body { zoom:1; } .app-shell { display:block; } .sidebar { width:100%; padding:14px; } .main-nav { grid-template-columns:repeat(2,1fr); } .profile-mini { display:none; } .main-content { padding:20px 14px 40px; } .page-header, .panel-heading { flex-direction:column; } .header-actions { flex-wrap:wrap; } .search-form { width:100%; } .search-form input { flex:1; } .employee-row { grid-template-columns:1fr auto; padding:12px 0; } .employee-detail, .status { display:none; } .row-actions { grid-column:2; grid-row:1; } .employee-form { grid-template-columns:1fr; } .form-field:nth-child(3), .form-field:nth-child(8), .form-actions { grid-column:auto; } }
+

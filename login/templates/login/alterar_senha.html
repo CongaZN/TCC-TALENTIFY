@@ -1,0 +1,64 @@
+<!-- Ativa a biblioteca que encontra arquivos estáticos, como a folha de estilo. -->
+{% load static %}
+<!doctype html>
+<!-- Informa ao navegador que esta página usa HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda configurações necessárias antes de mostrar o conteúdo. -->
+<head>
+	<!-- Permite que acentos e outros caracteres apareçam corretamente. -->
+	<meta charset="UTF-8">
+	<!-- Faz a página se ajustar à largura de telas pequenas. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- Define o texto que aparece na aba do navegador. -->
+	<title>Alterar senha | Talentify</title>
+	<!-- Carrega os estilos compartilhados pelas telas de conta. -->
+	<link rel="stylesheet" href="{% static 'login/css/style.css' %}">
+</head>
+<!-- Começa a parte visível da página. -->
+<body>
+	<!-- Centraliza o formulário de troca de senha. -->
+	<main class="reset-page">
+		<!-- Associa o painel ao título para facilitar a navegação assistiva. -->
+		<section class="reset-panel" aria-labelledby="reset-title">
+			<!-- Mostra a inicial da marca sem repeti-la para leitores de tela. -->
+			<div class="brand-mark" aria-hidden="true">T</div>
+			<!-- Identifica a marca acima do título. -->
+			<p class="eyebrow">Talentify</p>
+			<!-- Nomeia a tarefa principal desta tela. -->
+			<h1 id="reset-title">Alterar senha</h1>
+			<!-- Explica por que a senha atual é pedida antes da nova. -->
+			<p class="intro">Confirme sua senha atual antes de escolher uma nova senha.</p>
+
+			<!-- Só mostra a confirmação quando a view informa sucesso. -->
+			{% if mensagem %}<p class="message" role="status">{{ mensagem }}</p>{% endif %}
+			<!-- Só mostra o aviso quando a view informa um erro. -->
+			{% if erro %}<p class="error" role="alert">{{ erro }}</p>{% endif %}
+
+			<!-- Envia as senhas ao servidor pelo método POST. -->
+			<form class="reset-form" method="post">
+				<!-- Protege o envio contra requisições falsas feitas por outros sites. -->
+				{% csrf_token %}
+				<!-- Mantém o rótulo e o campo da senha atual juntos. -->
+				<div class="field">
+					<!-- Conecta a instrução ao campo de senha atual. -->
+					<label for="current-password">Senha atual</label>
+					<!-- Oculta a senha digitada e permite preencher a senha salva. -->
+					<input id="current-password" name="current_password" type="password" autocomplete="current-password" placeholder="Digite sua senha atual" required>
+				</div>
+				<!-- Mantém o rótulo e o campo da senha nova juntos. -->
+				<div class="field">
+					<!-- Conecta a instrução ao campo de senha nova. -->
+					<label for="new-password">Nova senha</label>
+					<!-- Oculta a senha digitada e pede ao navegador uma senha nova. -->
+					<input id="new-password" name="new_password" type="password" autocomplete="new-password" placeholder="Digite a nova senha" required>
+				</div>
+				<!-- Envia os valores para a view validar e atualizar a conta. -->
+				<button type="submit">Alterar senha</button>
+			</form>
+
+			<!-- Permite voltar ao login sem enviar novamente as senhas. -->
+			<a class="back-link" href="{% url 'index' %}">Voltar para o login</a>
+		</section>
+	</main>
+</body>
+</html>

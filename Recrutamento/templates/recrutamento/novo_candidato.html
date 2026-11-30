@@ -1,0 +1,172 @@
+<!-- Formulário de candidato com envio de currículo PDF e prévia de análise. -->
+0pra atualizar {% load static %}
+<!DOCTYPE html>
+<!-- Define a estrutura principal do documento. -->
+<html lang="pt-BR">
+<!-- Agrupa configurações e recursos da página. -->
+<head>
+    <!-- Elemento <meta> usado na estrutura da interface. -->
+    <meta charset="UTF-8">
+    <!-- Elemento <meta> usado na estrutura da interface. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Elemento <title> usado na estrutura da interface. -->
+    <title>Novo Candidato | Talentify</title>
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="stylesheet" href="{% static 'recrutamento/css/style.css' %}?v=10">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Contém o conteúdo visual apresentado ao usuário. -->
+<body>
+    <!-- Agrupa elementos relacionados da interface. -->
+    <div class="app-shell">
+        <!-- Inclui outro fragmento de template nesta página. -->
+        {% include 'components/sidebar.html' %}
+        <!-- Área principal do conteúdo da página. -->
+        <main class="main-content form-main">
+            <!-- Cabeçalho da página ou de uma seção. -->
+            <header class="page-header form-header">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div><a class="primary-button" href="{% url 'vagas:index' %}">Voltar para vagas</a><h1>Novo Candidato</h1><p>Cadastre uma nova pessoa no processo seletivo.</p></div>
+            </header>
+            <!-- Agrupa uma seção funcional da interface. -->
+            <section class="form-panel">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="form-panel-heading"><span class="form-icon">＋</span><div><h2>Informações pessoais</h2><p>Preencha os dados do candidato para acompanhar sua avaliação.</p></div></div>
+                <!-- Agrupa campos e ações de envio de dados. -->
+                <!-- Envia dados e arquivo PDF em uma única requisição multipart. -->
+                <form method="post" enctype="multipart/form-data" novalidate data-analysis-url="{% url 'vagas:analisar_curriculo_upload' %}">
+                    <!-- Insere a proteção CSRF necessária para formulários. -->
+                    {% csrf_token %}
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+                    <!-- Agrupa elementos relacionados da interface. -->
+                    <div class="form-fields">
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group field-wide"><label for="{{ form.vaga.id_for_label }}">Vaga</label>{{ form.vaga }}{% if form.vaga.errors %}<small class="field-error">{{ form.vaga.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group field-wide"><label for="{{ form.nome.id_for_label }}">Nome completo</label>{{ form.nome }}{% if form.nome.errors %}<small class="field-error">{{ form.nome.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.email.id_for_label }}">E-mail</label>{{ form.email }}{% if form.email.errors %}<small class="field-error">{{ form.email.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.telefone.id_for_label }}">Telefone</label>{{ form.telefone }}{% if form.telefone.errors %}<small class="field-error">{{ form.telefone.errors|striptags }}</small>{% endif %}</div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group"><label for="{{ form.pretensao_salarial.id_for_label }}">Pretensão salarial</label>{{ form.pretensao_salarial }}{% if form.pretensao_salarial.errors %}<small class="field-error">{{ form.pretensao_salarial.errors|striptags }}</small>{% endif %}</div>
+                        <div class="field-group"><label>Match AI (%)</label><output class="match-ai-pending" id="match-ai-result">Aguardando análise do currículo</output><small class="field-help">A IA compara o PDF com o cargo, os requisitos e os comentários da vaga selecionada.</small></div>
+                        <!-- Agrupa elementos relacionados da interface. -->
+                        <div class="field-group field-wide"><label for="{{ form.curriculo.id_for_label }}">Currículo em PDF</label>{{ form.curriculo }}<div class="resume-ai-action"><button class="primary-button" id="analyze-resume" type="button" disabled>✦ Analisar currículo com IA</button><span class="field-help" id="resume-ai-status" role="status" aria-live="polite">Selecione a vaga e o PDF para iniciar a análise.</span></div>{% if form.curriculo.errors %}<small class="field-error">{{ form.curriculo.errors|striptags }}</small>{% endif %}</div>
+                        <div class="field-group field-wide"><label for="resume-analysis-summary">Resumo da análise</label><textarea id="resume-analysis-summary" class="resume-analysis-summary" readonly placeholder="O resumo profissional aparecerá aqui após a análise."></textarea></div>
+                    </div>
+                    <!-- Agrupa elementos relacionados da interface. -->
+                    <div class="form-actions"><a class="secondary-button" href="{% url 'vagas:index' %}">Cancelar</a><button class="primary-button" type="submit">Cadastrar Candidato</button></div>
+                </form>
+            </section>
+        </main>
+    </div>
+    <!-- Controla a análise prévia do PDF antes de concluir o cadastro. -->
+    <script>
+        // Localiza o formulário e os campos envolvidos na análise de currículo.
+        const candidateForm = document.querySelector('form[data-analysis-url]');
+        const vacancyInput = document.getElementById('id_vaga');
+        const resumeInput = document.getElementById('id_curriculo');
+        const analyzeButton = document.getElementById('analyze-resume');
+        const analysisStatus = document.getElementById('resume-ai-status');
+        const matchResult = document.getElementById('match-ai-result');
+        const summaryResult = document.getElementById('resume-analysis-summary');
+        let analysisVersion = 0;
+        let analyzedFile = '';
+        let analyzedVacancy = '';
+
+        // Identifica o arquivo selecionado para detectar trocas após uma análise.
+        function fileIdentity(file) {
+            return `${file.name}:${file.size}:${file.lastModified}`;
+        }
+
+        // Só libera o botão quando vaga e arquivo foram selecionados.
+        function updateAnalyzeButton() {
+            analyzeButton.disabled = !vacancyInput.value || !resumeInput.files.length;
+        }
+
+        vacancyInput.addEventListener('change', () => {
+            analysisVersion += 1;
+            analyzedVacancy = '';
+            matchResult.textContent = 'Aguardando análise do currículo';
+            summaryResult.value = '';
+            analysisStatus.textContent = 'Selecione a vaga e o PDF para iniciar a análise.';
+            analyzeButton.disabled = false;
+            updateAnalyzeButton();
+        });
+        resumeInput.addEventListener('change', () => {
+            analysisVersion += 1;
+            analyzedFile = '';
+            matchResult.textContent = 'Aguardando análise do currículo';
+            summaryResult.value = '';
+            analysisStatus.textContent = 'Currículo selecionado. Clique em “Analisar currículo com IA”.';
+            analyzeButton.disabled = false;
+            updateAnalyzeButton();
+        });
+
+        // Envia o PDF para avaliação preliminar quando a pessoa solicita.
+        analyzeButton.addEventListener('click', async () => {
+            if (!vacancyInput.value || !resumeInput.files.length) {
+                analysisStatus.textContent = 'Selecione uma vaga e um currículo PDF antes de analisar.';
+                return;
+            }
+
+            // Guarda uma versão para ignorar respostas antigas fora de ordem.
+            const currentVersion = ++analysisVersion;
+            const selectedFile = resumeInput.files[0];
+            const selectedVacancy = vacancyInput.value;
+            // Usa FormData porque a requisição inclui um arquivo binário.
+            const payload = new FormData();
+            payload.append('vaga', selectedVacancy);
+            payload.append('curriculo', selectedFile);
+            payload.append('csrfmiddlewaretoken', candidateForm.querySelector('[name="csrfmiddlewaretoken"]').value);
+            analyzeButton.disabled = true;
+            analysisStatus.textContent = 'A IA está lendo o currículo e comparando com os requisitos da vaga...';
+
+            // Trata falhas do servidor ou da rede sem interromper o formulário.
+            try {
+                // Envia o arquivo e a vaga ao endpoint informado pelo template.
+                const response = await fetch(candidateForm.dataset.analysisUrl, {
+                    method: 'POST',
+                    body: payload,
+                });
+                // Converte a resposta para ler pontuação, resumo ou erro.
+                const result = await response.json();
+                // Ignora o resultado quando a vaga ou o arquivo mudou durante a chamada.
+                if (currentVersion !== analysisVersion) return;
+                if (!response.ok) throw new Error(result.error || 'Não foi possível analisar o currículo.');
+                // Atualiza a prévia com a pontuação e o resumo profissional.
+                matchResult.textContent = `${Number(result.match).toFixed(2)}%`;
+                summaryResult.value = result.resumo;
+                analysisStatus.textContent = 'Análise concluída. Ao cadastrar, o resultado será salvo com o candidato.';
+                analyzedFile = fileIdentity(selectedFile);
+                analyzedVacancy = selectedVacancy;
+            } catch (error) {
+                if (currentVersion === analysisVersion) {
+                    analysisStatus.textContent = error.message;
+                }
+            } finally {
+                if (currentVersion === analysisVersion) updateAnalyzeButton();
+            }
+        });
+
+        // Avisa quando o cadastro não corresponde ao arquivo analisado antes.
+        candidateForm.addEventListener('submit', () => {
+            const selectedFile = resumeInput.files[0];
+            if (!selectedFile || analyzedFile !== fileIdentity(selectedFile) || analyzedVacancy !== vacancyInput.value) {
+                analysisStatus.textContent = 'O currículo será analisado ao cadastrar. Preencha os campos obrigatórios e envie o formulário.';
+            }
+        });
+
+        updateAnalyzeButton();
+    </script>
+</body>
+</html>

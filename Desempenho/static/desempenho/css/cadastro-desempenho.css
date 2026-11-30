@@ -1,0 +1,173 @@
+/* Ajusta o painel do formulário para edição de avaliações individuais. */
+.performance-form-page .form-panel {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 28px 32px 32px;
+}
+
+/* Separa o título do formulário dos campos editáveis. */
+.performance-form-page .form-panel h2 {
+    margin-bottom: 24px;
+}
+
+/* Organiza os campos em duas colunas em telas largas. */
+.performance-form-page .performance-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+/* Empilha o rótulo, campo e possível erro de validação. */
+.performance-form-page .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Regra de estilo aplicada ao seletor: .performance-form-page .form-field label. */
+.performance-form-page .form-field label {
+    color: var(--text-dark);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.performance-form-page .form-field input,
+.performance-form-page .form-field select,
+/* Padroniza campos de texto e comentários da avaliação. */
+.performance-form-page .form-field textarea {
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 11px 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.performance-form-page .form-field input,
+/* Mantém altura de interação consistente para entradas simples e seletores. */
+.performance-form-page .form-field select {
+    min-height: 44px;
+}
+
+/* Reserva área para comentários e permite aumentar a altura se necessário. */
+.performance-form-page .form-field textarea {
+    min-height: 132px;
+    resize: vertical;
+}
+
+.performance-form-page .form-field input:focus,
+.performance-form-page .form-field select:focus,
+/* Destaca o controle que está sendo preenchido. */
+.performance-form-page .form-field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(81, 70, 237, 0.12);
+}
+
+.performance-form-page .form-field:has(textarea),
+.performance-form-page .form-actions,
+/* Faz comentários longos e mensagens ocuparem a largura completa do formulário. */
+.performance-form-page .form-errors {
+    grid-column: 1 / -1;
+}
+
+.performance-form-page .form-field.has-error input,
+.performance-form-page .form-field.has-error select,
+/* Regra de estilo aplicada ao seletor: .performance-form-page .form-field.has-error textarea. */
+.performance-form-page .form-field.has-error textarea {
+    border-color: #dc2626;
+}
+
+/* Mantém falhas de validação visíveis e legíveis. */
+.performance-form-page .form-errors {
+    color: #b91c1c;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Alinha as ações de cancelar e salvar no fim do formulário. */
+.performance-form-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.performance-form-page .form-actions .secondary-button,
+/* Remove decoração nativa para manter os botões consistentes com o tema. */
+.performance-form-page .form-actions .primary-button {
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+html[data-app-theme="dark"] .performance-form-page .form-panel h2,
+/* Mantém títulos e rótulos claros quando o tema escuro está ativo. */
+html[data-app-theme="dark"] .performance-form-page .form-field label {
+    color: #f8fafc !important;
+}
+
+html[data-app-theme="dark"] .performance-form-page .form-field input,
+html[data-app-theme="dark"] .performance-form-page .form-field select,
+/* Ajusta fundo, texto e borda dos controles para o tema escuro. */
+html[data-app-theme="dark"] .performance-form-page .form-field textarea {
+    color: #f8fafc !important;
+    background: #243147 !important;
+    border-color: #465a78 !important;
+    color-scheme: dark;
+}
+
+html[data-app-theme="dark"] .performance-form-page .form-field input::placeholder,
+/* Mantém os textos de exemplo visíveis no tema escuro. */
+html[data-app-theme="dark"] .performance-form-page .form-field textarea::placeholder {
+    color: #aebbd0 !important;
+    opacity: 1;
+}
+
+/* Ajusta as opções nativas do seletor para o tema escuro. */
+html[data-app-theme="dark"] .performance-form-page .form-field select option {
+    color: #f8fafc !important;
+    background: #243147 !important;
+}
+
+/* Aumenta contraste dos erros no tema escuro. */
+html[data-app-theme="dark"] .performance-form-page .form-errors {
+    color: #fda4af !important;
+}
+
+/* Empilha campos e ações quando a tela não comporta duas colunas. */
+@media (max-width: 700px) {
+    /* Reduz o espaço interno do painel em dispositivos menores. */
+    .performance-form-page .form-panel {
+        padding: 24px 20px;
+    }
+
+    /* Coloca os campos em uma coluna para manter leitura confortável. */
+    .performance-form-page .performance-form {
+        grid-template-columns: 1fr;
+    }
+
+    .performance-form-page .form-field:has(textarea),
+    .performance-form-page .form-actions,
+    /* Devolve esses elementos ao fluxo de coluna no celular. */
+    .performance-form-page .form-errors {
+        grid-column: auto;
+    }
+
+    /* Empilha as ações para ampliar sua área de toque. */
+    .performance-form-page .form-actions {
+        justify-content: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .performance-form-page .form-actions a,
+    /* Faz os botões preencherem a largura disponível no celular. */
+    .performance-form-page .form-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}

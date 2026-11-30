@@ -1,0 +1,711 @@
+<!-- Painel que reúne vagas, busca, candidatos e análise assistida do recrutamento. -->
+<!-- Ativa arquivos estáticos e filtros de localização para valores decimais. -->
+{% load static l10n %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<!-- Guarda metadados, fonte e folhas de estilo antes do conteúdo da página. -->
+<head>
+    <!-- Permite exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura da página à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a área de recrutamento na aba do navegador. -->
+    <title>Processo Seletivo e Vagas | Talentify</title>
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="stylesheet" href="{% static 'recrutamento/css/style.css' %}?v=8">
+    <!-- Elemento <link> usado na estrutura da interface. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Contém o conteúdo visual apresentado ao usuário. -->
+<body>
+    <!-- Agrupa elementos relacionados da interface. -->
+    <div class="app-shell">
+        <!-- Inclui outro fragmento de template nesta página. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Área principal do conteúdo da página. -->
+        <main class="main-content">
+            <!-- Aplica uma condição na renderização da página. -->
+            {% if messages %}<div class="django-messages">{% for message in messages %}<div class="django-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+            <!-- Cabeçalho da página ou de uma seção. -->
+            <header class="page-header">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div><h1>Processo Seletivo &amp; Vagas</h1><p>Painel geral de vagas ativas no funil estratégico de contratações.</p></div>
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="header-actions"><label class="period-control" for="period-filter"><span>▣</span><select id="period-filter" aria-label="Filtrar período"><option value="atual">Filtrar Período</option><option value="2026">Ano de 2026</option><option value="2025">Ano de 2025</option></select></label></div>
+            </header>
+
+            <!-- Reúne busca, filtros e atalhos de criação e análise. -->
+            <section class="filter-panel" aria-label="Filtros de vagas">
+                <!-- Permite procurar vagas por texto. -->
+                <label class="search-box" for="search-jobs"><span>⌕</span><input id="search-jobs" type="search" placeholder="Buscar vagas..." aria-label="Buscar vagas"></label>
+                <!-- Limita a lista às áreas reconhecidas pela organização. -->
+                <select id="department-filter" aria-label="Filtrar por departamento"><option value="">Departamento</option>{% for departamento in departamentos %}<option value="{{ departamento.nome }}">{{ departamento.nome }}</option>{% endfor %}</select>
+                <!-- Filtra a lista pelo estado atual da vaga. -->
+                <select id="status-filter" aria-label="Filtrar por status"><option value="">Status</option><option value="Aberta">Aberta</option><option value="Em Análise">Em Análise</option></select><button class="new-job-button" id="open-ai-modal" type="button">✦ Analisar com IA</button>
+                <!-- Link ou ação de navegação da interface. -->
+                <a class="new-job-button" href="{% url 'vagas:nova_vaga' %}">＋ Nova Vaga</a><a class="new-job-button" href="{% url 'vagas:novo_candidato' %}">＋ Novo Candidato</a>
+            </section>
+
+            <!-- Lista as vagas e permite abrir candidatos associados a cada uma. -->
+            <section class="jobs-list" id="jobs-list" aria-label="Lista de vagas">
+                <!-- Cria um cartão para cada vaga preparada pela view. -->
+                {% for vaga in gerais %}
+                    <!-- Elemento <article> usado na estrutura da interface. -->
+                    <article class="job-card" data-vaga-id="{{ vaga.id }}" data-date="{{ vaga.data_recrutamento|date:'d/m/Y' }}">
+                        <!-- Apresenta nome e resumo da oportunidade. -->
+                        <div class="job-copy">
+                            <!-- Nomeia a vaga. -->
+                            <h2>{{ vaga.titulo }}</h2>
+                            <!-- Resume área, data, candidatos e salário. -->
+                            <p>
+                                <!-- Elemento <i> usado na estrutura da interface. -->
+                                {{ vaga.departamento }} <i>·</i> {{ vaga.data_recrutamento|date:'d/m/Y' }} <i>·</i>
+                                <!-- Elemento <i> usado na estrutura da interface. -->
+                                {{ vaga.numero_candidatos }} candidatos ativos <i>·</i> R$ {{ vaga.salario|floatformat:2 }}
+                            </p>
+                        </div>
+                        <!-- Agrupa estado, média de compatibilidade e ações. -->
+                        <div class="job-meta">
+                            <!-- Aplica estilo conforme a vaga está aberta ou em análise. -->
+                            <span class="status {% if vaga.status == 'Aberta' %}open{% else %}analysis{% endif %}">{{ vaga.status }}</span>
+                            <!-- Mostra a média de compatibilidade dos candidatos anexados. -->
+                            <div class="match">
+                                <!-- Nomeia o percentual mostrado abaixo. -->
+                                <small>Média Match AI</small>
+                                <!-- Agrupa elementos relacionados da interface. -->
+                                <div>
+                                    <!-- Elemento <b> usado na estrutura da interface. -->
+                                    <b>{{ vaga.media_match|default:0|floatformat:0 }}%</b>
+                                    <!-- Elemento <span> usado na estrutura da interface. -->
+                                    <span><i data-width="{{ vaga.media_match|default:0 }}"></i></span>
+                                </div>
+                            </div>
+                            <!-- Ação interativa disponível na interface. -->
+                            <button class="details-button" type="button">Ver Candidatos</button>
+                            <!-- Link ou ação de navegação da interface. -->
+                            <a class="edit-job-button" href="{% url 'vagas:editar_vaga' vaga.pk %}">Editar</a>
+                            <!-- Agrupa campos e ações de envio de dados. -->
+                            <form class="delete-job-form" method="post" action="{% url 'vagas:excluir_vaga' vaga.pk %}" onsubmit="return confirm('Deseja realmente excluir esta vaga?');">
+                                <!-- Insere a proteção CSRF necessária para formulários. -->
+                                {% csrf_token %}
+                                <!-- Ação interativa disponível na interface. -->
+                                <button class="delete-job-button" type="submit">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                <!-- Executa uma instrução do mecanismo de templates do Django. -->
+                {% empty %}
+                    <!-- Agrupa elementos relacionados da interface. -->
+                    <div class="empty-vacancies">
+                        <!-- Elemento <strong> usado na estrutura da interface. -->
+                        <strong>Nenhuma vaga cadastrada</strong>
+                        <!-- Elemento <span> usado na estrutura da interface. -->
+                        <span>Cadastre uma nova oportunidade para começar o processo seletivo.</span>
+                        <!-- Link ou ação de navegação da interface. -->
+                        <a class="new-job-button" href="{% url 'vagas:nova_vaga' %}">＋ Nova Vaga</a>
+                    </div>
+                <!-- Executa uma instrução do mecanismo de templates do Django. -->
+                {% endfor %}
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="empty-state" id="empty-state" role="status" hidden style="width: 100%; min-height: 240px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4rem 1rem;">
+                    <!-- Elemento <strong> usado na estrutura da interface. -->
+                    <strong>Nenhuma vaga encontrada com esses filtros.</strong>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Agrupa elementos relacionados da interface. -->
+    <div class="modal-backdrop" id="ai-modal" hidden>
+        <!-- Agrupa uma seção funcional da interface. -->
+        <section class="candidate-modal ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+            <!-- Ação interativa disponível na interface. -->
+            <button class="modal-close" id="close-ai-modal" type="button" aria-label="Fechar">×</button>
+            <!-- Elemento <span> usado na estrutura da interface. -->
+            <span class="eyebrow">ANÁLISE AUTOMÁTICA</span>
+            <!-- Elemento <h2> usado na estrutura da interface. -->
+            <h2 id="ai-modal-title">Analisar currículos com IA</h2>
+            <!-- Elemento <p> usado na estrutura da interface. -->
+            <p>Escolha uma vaga. O Talentify usará os currículos em PDF já cadastrados nessa vaga e comparará cada um com os requisitos informados na vaga.</p>
+            <!-- Agrupa campos e ações de envio de dados. -->
+            <form method="post" id="ai-form">
+                <!-- Insere a proteção CSRF necessária para formulários. -->
+                {% csrf_token %}
+                <!-- Rótulo associado a um campo do formulário. -->
+                <label for="ai-vaga-select">Vaga</label>
+                <!-- Lista de opções para seleção do usuário. -->
+                <select id="ai-vaga-select" required>
+                    <!-- Opção disponível dentro de um campo de seleção. -->
+                    <option value="">Selecione uma vaga</option>
+                    <!-- Percorre uma coleção para gerar elementos dinamicamente. -->
+                    {% for vaga in gerais %}<option value="{{ vaga.id }}" data-curriculos="{{ vaga.curriculos_disponiveis }}">{{ vaga.titulo }} ({{ vaga.curriculos_disponiveis }} {% if vaga.curriculos_disponiveis == 1 %}currículo{% else %}currículos{% endif %} PDF)</option>{% endfor %}
+                </select>
+                <p id="ai-resume-count" role="status" aria-live="polite">Selecione uma vaga para verificar os currículos PDF disponíveis.</p>
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="ai-warning">A análise é um apoio ao recrutador e não decide a contratação automaticamente.</div>
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="modal-actions"><button type="button" class="secondary-button" id="cancel-ai">Cancelar</button><button type="submit" class="primary-button">Analisar currículo com IA</button></div>
+            </form>
+        </section>
+    </div>
+
+    <!-- Agrupa elementos relacionados da interface. -->
+    <div class="modal-backdrop" id="details-modal" hidden>
+        <section class="candidate-modal" role="dialog" aria-modal="true" aria-labelledby="candidate-name">
+            <button class="modal-close" id="close-modal" type="button" aria-label="Fechar detalhes">×</button>
+            <div class="candidate-picker">
+                <span class="eyebrow">CANDIDATOS CADASTRADOS</span>
+                <div class="candidate-choice-list">
+                    {% for candidato in candidatos %}
+                        <button class="candidate-choice" type="button" data-id="{{ candidato.id }}" data-vaga-id="{{ candidato.vaga_id }}" data-name="{{ candidato.nome|escapejs }}" data-email="{{ candidato.email|escapejs }}" data-phone="{{ candidato.telefone|escapejs }}" data-role="{{ candidato.cargo.nome|escapejs }}" data-salary="R$ {{ candidato.salario.valor|floatformat:2 }}" data-date="{{ candidato.data_admissao|date:'d/m/Y' }}" data-summary="{{ candidato.resumo|default:"Candidato cadastrado para avaliação no processo seletivo."|escapejs }}" data-match="{{ candidato.match_ai|unlocalize }}" data-status="{{ candidato.status_analise|escapejs }}" data-analysis="{{ candidato.analise_ia|default:"{}"|escapejs }}"><span class="choice-avatar">{{ candidato.nome|slice:':2'|upper }}</span>{{ candidato.nome }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="candidate-layout">
+                <section class="candidate-profile" hidden>
+                    <div class="large-avatar" id="candidate-initials"></div>
+                    <h2 id="candidate-name"></h2>
+                    <p id="candidate-role"></p>
+                    <hr>
+                    <dl>
+                        <dt>E-MAIL</dt><dd id="candidate-email"></dd>
+                        <dt>TELEFONE</dt><dd id="candidate-phone"></dd>
+                        <dt>PRETENSÃO SALARIAL</dt><dd id="candidate-salary"></dd>
+                    </dl>
+                    <hr>
+                    <h3>Sumário</h3>
+                    <p id="candidate-summary"></p>
+                </section>
+                <section class="candidate-evaluation">
+                    <div class="match-summary">
+                        <span class="match-ring" id="candidate-match-score">0%</span>
+                        <div>
+                            <strong id="candidate-match-label" aria-live="polite">Nenhum candidato foi adicionado a esta vaga.</strong>
+                            <small id="candidate-match-description">Cadastre um candidato para exibir a pontuação.</small>
+                        </div>
+                    </div>
+                    <div class="candidate-columns" hidden>
+                        <div>
+                            <h3>Histórico Profissional</h3>
+                            <article>
+                                <b id="candidate-history-role">Experiência profissional</b>
+                                <small id="candidate-history-date"></small>
+                                <p>Atuação alinhada ao cargo e às necessidades estratégicas da equipe.</p>
+                            </article>
+                        </div>
+                        <div>
+                            <h3>Formação Acadêmica</h3>
+                            <article>
+                                <b>Perfil profissional</b>
+                                <small id="candidate-profile-date">Candidato ativo no processo</small>
+                                <p>Competências e trajetória disponíveis para avaliação do gestor.</p>
+                            </article>
+                        </div>
+                    </div>
+                    <div class="modal-actions" hidden>
+                        <button type="button" class="secondary-button reject-button">Rejeitar Candidato</button>
+                        <button type="button" class="secondary-button" id="modal-cancel">Fechar</button>
+                        <a class="primary-button" href="{% url 'vagas:nova_vaga' %}">Avançar Etapa</a>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    {{ analises_candidatos|json_script:"candidate-analyses-data" }}
+    <div class="modal-backdrop" id="candidate-analysis-modal" hidden>
+        <section class="candidate-modal ai-modal" role="dialog" aria-modal="true" aria-labelledby="candidate-analysis-title">
+            <button class="modal-close" id="close-candidate-analysis" type="button" aria-label="Fechar análise">×</button>
+            <span class="eyebrow">ANÁLISE DO CURRÍCULO</span>
+            <h2 id="candidate-analysis-title">Análise do candidato</h2>
+            <div id="candidate-analysis-content"></div>
+            <div class="modal-actions"><button class="secondary-button" id="close-candidate-analysis-action" type="button">Fechar</button></div>
+        </section>
+    </div>
+
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script>
+        const aiModal = document.querySelector('#ai-modal');
+        const openAi = document.querySelector('#open-ai-modal');
+        const closeAi = document.querySelector('#close-ai-modal');
+        const cancelAi = document.querySelector('#cancel-ai');
+        const aiForm = document.querySelector('#ai-form');
+        const aiSelect = document.querySelector('#ai-vaga-select');
+        const aiResumeCount = document.querySelector('#ai-resume-count');
+        if (aiSelect && aiResumeCount) aiSelect.addEventListener('change', () => {
+            const selectedOption = aiSelect.options[aiSelect.selectedIndex];
+            if (!selectedOption.value) {
+                aiResumeCount.textContent = 'Selecione uma vaga para verificar os currículos PDF disponíveis.';
+                return;
+            }
+            const count = Number(selectedOption.dataset.curriculos || 0);
+            aiResumeCount.textContent = count === 0
+                ? 'Esta vaga não possui currículo PDF anexado para análise.'
+                : `${count} ${count === 1 ? 'currículo' : 'currículos'} PDF ${count === 1 ? 'disponível' : 'disponíveis'} para análise.`;
+        });
+        function closeAiModal() { if (aiModal) aiModal.hidden = true; document.body.classList.remove('modal-open'); }
+        if (openAi) openAi.addEventListener('click', () => { aiModal.hidden = false; document.body.classList.add('modal-open'); });
+        if (closeAi) closeAi.addEventListener('click', closeAiModal);
+        if (cancelAi) cancelAi.addEventListener('click', closeAiModal);
+        if (aiForm) aiForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const vagaId = aiSelect.value;
+            if (!vagaId) return;
+            aiForm.action = `{% url 'vagas:analisar_ia' 0 %}`.replace('/0/', `/${vagaId}/`);
+            const submit = aiForm.querySelector('button[type="submit"]');
+            submit.disabled = true; submit.textContent = 'Analisando...';
+            aiForm.submit();
+        });
+    </script>
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script>
+        document.querySelectorAll('i[data-width]').forEach(el => {
+            const width = Number((el.dataset.width || '0').replace(',', '.'));
+            el.style.width = Math.min(Math.max(width, 0), 100) + '%';
+        });
+
+        const jobs = [...document.querySelectorAll('.job-card')];
+        const search = document.querySelector('#search-jobs');
+        const department = document.querySelector('#department-filter');
+        const status = document.querySelector('#status-filter');
+        const emptyState = document.querySelector('#empty-state');
+        const modal = document.querySelector('#details-modal');
+        const analysisDataElement = document.querySelector('#candidate-analyses-data');
+        const candidateAnalyses = analysisDataElement ? JSON.parse(analysisDataElement.textContent) : {};
+        const candidateAnalysisModal = document.querySelector('#candidate-analysis-modal');
+        const candidateAnalysisContent = document.querySelector('#candidate-analysis-content');
+        const candidateAnalysisTitle = document.querySelector('#candidate-analysis-title');
+        const analysisButton = document.createElement('button');
+        analysisButton.type = 'button';
+        analysisButton.className = 'secondary-button';
+        analysisButton.textContent = 'Ver análise do currículo';
+        analysisButton.hidden = true;
+        modal?.querySelector('#candidate-summary')?.insertAdjacentElement('afterend', analysisButton);
+        const candidateChoices = [...document.querySelectorAll('.candidate-choice')];
+        const addCandidateLink = document.querySelector('.candidate-add');
+        const closeButton = document.querySelector('#close-modal');
+        const rejectCandidateButton = document.querySelector('.reject-button');
+        const advanceCandidateButton = modal?.querySelector('.modal-actions .primary-button');
+        const rejectCandidateUrl = "{% url 'vagas:rejeitar_candidato' 0 %}";
+        const convertCandidateUrl = "{% url 'vagas:cadastrar_colaborador' 0 %}";
+        const csrfToken = "{{ csrf_token }}";
+
+        if (advanceCandidateButton) advanceCandidateButton.textContent = 'Cadastrar';
+
+        function closeModal() {
+            closeCandidateAnalysis();
+            if (modal) {
+                modal.hidden = true;
+                modal.setAttribute('aria-hidden', 'true');
+            }
+            document.body.classList.remove('modal-open');
+        }
+
+        function openModal() {
+            if (modal) {
+                modal.hidden = false;
+                modal.removeAttribute('aria-hidden');
+            }
+            document.body.classList.add('modal-open');
+        }
+
+        function showCandidate(candidate) {
+            candidateChoices.forEach(choice => choice.classList.toggle('selected', choice === candidate));
+            const profileEl = modal?.querySelector('.candidate-profile');
+            const columnsEl = modal?.querySelector('.candidate-columns');
+            const actionsEl = modal?.querySelector('.modal-actions');
+            const nameEl = document.querySelector('#candidate-name');
+            const initialsEl = document.querySelector('#candidate-initials');
+            const roleEl = document.querySelector('#candidate-role');
+            const emailEl = document.querySelector('#candidate-email');
+            const phoneEl = document.querySelector('#candidate-phone');
+            const salaryEl = document.querySelector('#candidate-salary');
+            const summaryEl = document.querySelector('#candidate-summary');
+            const matchScoreEl = document.querySelector('#candidate-match-score');
+            const matchLabelEl = document.querySelector('#candidate-match-label');
+            const matchDescriptionEl = document.querySelector('#candidate-match-description');
+            const analysis = parseCandidateAnalysis(candidate);
+            const hasMatch = candidate.dataset.match !== '';
+            const match = hasMatch ? Number(candidate.dataset.match) : 0;
+            const formattedMatch = Number.isFinite(match)
+                ? `${match.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
+                : '0%';
+
+            if (nameEl) nameEl.textContent = candidate.dataset.name;
+            if (initialsEl) initialsEl.textContent = (candidate.dataset.name || '').split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase();
+            if (roleEl) roleEl.textContent = 'Candidato a ' + (candidate.dataset.role || '');
+            if (emailEl) emailEl.textContent = candidate.dataset.email || '';
+            if (phoneEl) phoneEl.textContent = candidate.dataset.phone || '';
+            if (salaryEl) salaryEl.textContent = 'R$ ' + (candidate.dataset.salary || '0');
+            if (summaryEl) summaryEl.textContent = candidate.dataset.summary || '';
+            if (matchScoreEl) matchScoreEl.textContent = formattedMatch;
+            if (matchLabelEl) matchLabelEl.textContent = `${formattedMatch} Match`;
+            if (matchDescriptionEl) {
+                matchDescriptionEl.textContent = hasMatch
+                    ? 'Pontuação gerada pela IA no cadastro'
+                    : 'Este candidato ainda não foi analisado pela IA';
+            }
+            if (profileEl) profileEl.hidden = false;
+            if (columnsEl) columnsEl.hidden = false;
+            if (actionsEl) actionsEl.hidden = false;
+            analysisButton.hidden = candidate.dataset.status !== 'Analisado' || !Object.keys(analysis).length;
+        }
+
+        function parseCandidateAnalysis(candidate) {
+            return candidateAnalyses[candidate.dataset.id] || {};
+        }
+
+        function appendAnalysisSection(title, value) {
+            if (!value || (Array.isArray(value) && !value.length)) return;
+            const section = document.createElement('section');
+            const heading = document.createElement('h3');
+            heading.textContent = title;
+            section.appendChild(heading);
+
+            if (Array.isArray(value)) {
+                const list = document.createElement('ul');
+                value.forEach(item => {
+                    const entry = document.createElement('li');
+                    entry.textContent = typeof item === 'string'
+                        ? item
+                        : [item.requisito, item.status, item.evidencia].filter(Boolean).join(' · ');
+                    list.appendChild(entry);
+                });
+                section.appendChild(list);
+            } else {
+                const text = document.createElement('p');
+                text.textContent = String(value);
+                section.appendChild(text);
+            }
+            candidateAnalysisContent.appendChild(section);
+        }
+
+        function openCandidateAnalysis(candidate) {
+            const analysis = parseCandidateAnalysis(candidate);
+            if (!Object.keys(analysis).length) return;
+            candidateAnalysisTitle.textContent = `Análise de ${candidate.dataset.name || 'candidato'}`;
+            candidateAnalysisContent.replaceChildren();
+            appendAnalysisSection('Compatibilidade', `${analysis.match}%`);
+            appendAnalysisSection('Resumo', analysis.resumo);
+            appendAnalysisSection('Experiências relevantes', analysis.experiencias_relevantes);
+            appendAnalysisSection('Competências técnicas', analysis.competencias_tecnicas);
+            appendAnalysisSection('Formação e certificações', analysis.formacao_certificacoes);
+            appendAnalysisSection('Pontos compatíveis', analysis.pontos_compativeis);
+            appendAnalysisSection('Requisitos da vaga', analysis.requisitos);
+            appendAnalysisSection('Pontos para verificar', analysis.pontos_para_verificar);
+            candidateAnalysisModal.hidden = false;
+        }
+
+        function closeCandidateAnalysis() {
+            if (candidateAnalysisModal) candidateAnalysisModal.hidden = true;
+        }
+
+        analysisButton.addEventListener('click', () => {
+            const selectedCandidate = modal?.querySelector('.candidate-choice.selected');
+            if (selectedCandidate) openCandidateAnalysis(selectedCandidate);
+        });
+        document.querySelector('#close-candidate-analysis')?.addEventListener('click', closeCandidateAnalysis);
+        document.querySelector('#close-candidate-analysis-action')?.addEventListener('click', closeCandidateAnalysis);
+        candidateAnalysisModal?.addEventListener('click', event => {
+            if (event.target === candidateAnalysisModal) closeCandidateAnalysis();
+        });
+
+        function clearCandidateDetails() {
+            analysisButton.hidden = true;
+            const profileEl = modal?.querySelector('.candidate-profile');
+            const columnsEl = modal?.querySelector('.candidate-columns');
+            const actionsEl = modal?.querySelector('.modal-actions');
+            if (profileEl) profileEl.hidden = true;
+            if (columnsEl) columnsEl.hidden = true;
+            if (actionsEl) actionsEl.hidden = true;
+            const matchScoreEl = document.querySelector('#candidate-match-score');
+            const matchLabelEl = document.querySelector('#candidate-match-label');
+            const matchDescriptionEl = document.querySelector('#candidate-match-description');
+            if (matchScoreEl) matchScoreEl.textContent = '0%';
+            if (matchLabelEl) matchLabelEl.textContent = 'Nenhum candidato foi adicionado a esta vaga.';
+            if (matchDescriptionEl) matchDescriptionEl.textContent = 'Cadastre um candidato para exibir a pontuação.';
+            ['candidate-initials', 'candidate-name', 'candidate-role', 'candidate-email', 'candidate-phone', 'candidate-salary', 'candidate-summary'].forEach(id => {
+                const element = document.querySelector('#' + id);
+                if (element) element.textContent = '';
+            });
+        }
+
+        function filterJobs() {
+            const normalize = value => (value || '').trim().toLocaleLowerCase('pt-BR');
+            const term = normalize(search?.value);
+            const selectedYear = document.querySelector('#period-filter')?.value?.trim();
+            const yearFilter = (selectedYear || '').replace(/\D/g, '');
+            const selectedDepartment = normalize(department?.value);
+            const selectedStatus = normalize(status?.value);
+            const filteredJobs = jobs.filter(job => {
+                const title = normalize(job.querySelector('.job-copy h2')?.textContent);
+                const jobDepartment = normalize(job.querySelector('.job-copy p')?.textContent.split('·')[0]);
+                const jobStatus = normalize(job.querySelector('.job-meta .status')?.textContent);
+                const jobYear = (job.dataset.date || '').split('/')[2];
+                const matchesYear = !yearFilter || jobYear === yearFilter;
+                return matchesYear
+                    && (!term || title.includes(term))
+                    && (!selectedDepartment || jobDepartment === selectedDepartment)
+                    && (!selectedStatus || jobStatus === selectedStatus);
+            });
+
+            jobs.forEach(job => {
+                const matches = filteredJobs.includes(job);
+                job.hidden = !matches;
+                job.style.display = matches ? '' : 'none';
+            });
+
+            if (emptyState) {
+                emptyState.hidden = filteredJobs.length > 0;
+                emptyState.style.display = filteredJobs.length > 0 ? 'none' : 'flex';
+            }
+        }
+
+        document.querySelectorAll('.details-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const jobCard = button.closest('.job-card');
+                const vacancyId = jobCard ? jobCard.dataset.vagaId : '';
+                if (addCandidateLink) {
+                    addCandidateLink.href = "{% url 'vagas:novo_candidato' %}?vaga_id=" + vacancyId;
+                }
+
+                const matchingCandidates = candidateChoices.filter(candidate => !candidate.classList.contains('candidate-add') && candidate.dataset.vagaId === String(vacancyId));
+                candidateChoices.forEach(candidate => {
+                    if (candidate.classList.contains('candidate-add')) {
+                        candidate.hidden = false;
+                        return;
+                    }
+                    candidate.hidden = !matchingCandidates.includes(candidate);
+                });
+
+                if (matchingCandidates.length) showCandidate(matchingCandidates[0]);
+                else clearCandidateDetails();
+                openModal();
+                if (closeButton) closeButton.focus();
+            });
+        });
+
+        if (search) search.addEventListener('input', filterJobs);
+        if (department) department.addEventListener('change', filterJobs);
+        if (status) status.addEventListener('change', filterJobs);
+        const periodFilter = document.querySelector('#period-filter');
+        if (periodFilter) periodFilter.addEventListener('change', filterJobs);
+        filterJobs();
+
+        candidateChoices.forEach(candidate => {
+            if (!candidate.classList.contains('candidate-add')) {
+                candidate.addEventListener('click', () => showCandidate(candidate));
+            }
+        });
+
+        if (modal) {
+            modal.addEventListener('click', event => {
+                const clickedButton = event.target.closest('button');
+                const buttonText = clickedButton?.textContent.trim().toLowerCase() || '';
+
+                if (event.target === modal || clickedButton?.classList.contains('modal-close') || buttonText === 'fechar') {
+                    closeModal();
+                    return;
+                }
+
+                if (clickedButton?.classList.contains('reject-button') || buttonText.includes('rejeitar')) {
+                    const selectedCandidate = modal.querySelector('.candidate-choice.selected');
+                    if (selectedCandidate) {
+                        const rejectForm = document.createElement('form');
+                        rejectForm.method = 'post';
+                        rejectForm.action = rejectCandidateUrl.replace('/0/', `/${selectedCandidate.dataset.id}/`);
+
+                        const csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = 'csrfmiddlewaretoken';
+                        csrfInput.value = csrfToken;
+                        rejectForm.appendChild(csrfInput);
+
+                        document.body.appendChild(rejectForm);
+                        rejectForm.submit();
+                    }
+                    closeModal();
+                    return;
+                }
+
+                if (clickedButton?.classList.contains('primary-button') || buttonText.includes('avançar')) {
+                    closeModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            if (candidateAnalysisModal && !candidateAnalysisModal.hidden) {
+                closeCandidateAnalysis();
+                return;
+            }
+            if (modal && !modal.hidden) closeModal();
+        });
+
+        if (advanceCandidateButton) {
+            advanceCandidateButton.addEventListener('click', event => {
+                event.preventDefault();
+                const selectedCandidate = modal.querySelector('.candidate-choice.selected');
+                if (selectedCandidate) {
+                    const convertForm = document.createElement('form');
+                    convertForm.method = 'post';
+                    convertForm.action = convertCandidateUrl.replace('/0/', `/${selectedCandidate.dataset.id}/`);
+
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = 'csrfmiddlewaretoken';
+                    csrfInput.value = csrfToken;
+                    convertForm.appendChild(csrfInput);
+
+                    document.body.appendChild(convertForm);
+                    convertForm.submit();
+                    return;
+                }
+                closeModal();
+            });
+        }
+    </script>
+<script>
+    // Exporta somente as vagas visíveis, sem incluir filtros, navegação ou ações da tela.
+    window.exportarPDFVagas = () => {
+        // 1. Lê os dados de cada card que não foi ocultado pelos filtros atuais.
+        const vagas = [...document.querySelectorAll('.job-card')]
+            .filter((card) => !card.hidden && getComputedStyle(card).display !== 'none')
+            .map((card) => {
+                const partes = (card.querySelector('.job-copy p')?.innerText || '')
+                    .split('·')
+                    .map((parte) => parte.trim());
+                return {
+                    titulo: card.querySelector('.job-copy h2')?.innerText || 'Vaga sem título',
+                    departamento: partes[0] || 'Departamento não informado',
+                    data: card.dataset.date || partes[1] || '',
+                    candidatos: partes[2] || '0 candidatos',
+                    salario: partes[3] || 'Salário não informado',
+                    status: card.querySelector('.job-meta .status')?.innerText.trim() || 'Não informado',
+                    match: card.querySelector('.match b')?.innerText.trim() || '0%'
+                };
+            });
+
+        // 2. Prepara uma fonte PDF compatível com os textos em português.
+        const caracteres = {
+            'á': 225, 'à': 224, 'â': 226, 'ã': 227, 'ä': 228, 'é': 233, 'ê': 234,
+            'í': 237, 'ó': 243, 'ô': 244, 'õ': 245, 'ú': 250, 'ü': 252, 'ç': 231,
+            'Á': 193, 'À': 192, 'Â': 194, 'Ã': 195, 'É': 201, 'Ê': 202, 'Í': 205,
+            'Ó': 211, 'Ô': 212, 'Õ': 213, 'Ú': 218, 'Ü': 220, 'Ç': 199, '–': 150, '—': 151
+        };
+        const textoHex = (texto) => [...String(texto)].map((caractere) => {
+            const codigo = caracteres[caractere] ?? caractere.charCodeAt(0);
+            return (codigo <= 255 ? codigo : 63).toString(16).padStart(2, '0');
+        }).join('').toUpperCase();
+        const quebrarTexto = (texto, limite) => {
+            const linhas = [];
+            let linha = '';
+            String(texto).split(/\s+/).forEach((palavra) => {
+                if (linha && `${linha} ${palavra}`.length > limite) {
+                    linhas.push(linha);
+                    linha = palavra;
+                } else {
+                    linha = linha ? `${linha} ${palavra}` : palavra;
+                }
+            });
+            if (linha) linhas.push(linha);
+            return linhas;
+        };
+
+        // 3. Cria comandos vetoriais para o fundo, textos e cards claros com bordas arredondadas.
+        const paginas = [];
+        const vagasPorPagina = 5;
+        const totalPaginas = Math.max(1, Math.ceil(vagas.length / vagasPorPagina));
+        for (let pagina = 0; pagina < totalPaginas; pagina += 1) {
+            const comandos = [];
+            const escrever = (x, y, texto, tamanho = 10, cor = '0.10 0.15 0.25') => {
+                comandos.push(`BT /F1 ${tamanho} Tf ${cor} rg 1 0 0 1 ${x} ${y} Tm <${textoHex(texto)}> Tj ET`);
+            };
+            const retangulo = (x, y, largura, altura, raio, preenchimento, contorno = preenchimento) => {
+                const curva = 0.55228475 * raio;
+                comandos.push(`q ${preenchimento} rg ${contorno} RG 1 w ${x + raio} ${y} m ${x + largura - raio} ${y} l ${x + largura - raio + curva} ${y} ${x + largura} ${y + raio - curva} ${x + largura} ${y + raio} c ${x + largura} ${y + altura - raio} l ${x + largura} ${y + altura - raio + curva} ${x + largura - raio + curva} ${y + altura} ${x + largura - raio} ${y + altura} c ${x + raio} ${y + altura} l ${x + raio - curva} ${y + altura} ${x} ${y + altura - raio + curva} ${x} ${y + altura - raio} c ${x} ${y + raio} l ${x} ${y + raio - curva} ${x + raio - curva} ${y} ${x + raio} ${y} c h B Q`);
+            };
+
+            // 4. Desenha o cabeçalho do relatório e define a grade de cards por página.
+            comandos.push('q 0.97 0.98 0.99 rg 0 0 595 842 re f Q');
+            escrever(42, 798, 'RELATÓRIO DE VAGAS E PROCESSO SELETIVO', 16, '0.10 0.18 0.32');
+            escrever(42, 776, `Talentify  |  Emitido em ${new Date().toLocaleDateString('pt-BR')}`, 10, '0.39 0.45 0.55');
+            comandos.push('0.89 0.91 0.94 RG 1 w 42 758 m 553 758 l S');
+
+            // 5. Renderiza título, departamento, data, candidatos, salário, status e Match AI.
+            const vagasPagina = vagas.slice(pagina * vagasPorPagina, (pagina + 1) * vagasPorPagina);
+            if (!vagasPagina.length) {
+                escrever(58, 710, 'Nenhuma vaga encontrada para exportação.', 11, '0.39 0.45 0.55');
+            }
+            vagasPagina.forEach((vaga, indice) => {
+                const x = 42;
+                const largura = 511;
+                const altura = 128;
+                const topo = 738 - indice * 140;
+                const base = topo - altura;
+                retangulo(x, base, largura, altura, 12, '1 1 1', '0.89 0.91 0.94');
+
+                const linhasTitulo = quebrarTexto(vaga.titulo, 49).slice(0, 2);
+                linhasTitulo.forEach((linhaTitulo, linhaIndice) => escrever(x + 16, topo - 25 - linhaIndice * 15, linhaTitulo, 12, '0.10 0.18 0.32'));
+
+                const statusAberto = vaga.status.toLocaleLowerCase('pt-BR').includes('aberta');
+                const corStatus = statusAberto ? '0.88 0.96 0.91' : '1.00 0.95 0.82';
+                const textoStatus = statusAberto ? '0.10 0.45 0.29' : '0.56 0.37 0.05';
+                retangulo(x + largura - 100, topo - 37, 84, 22, 8, corStatus, corStatus);
+                escrever(x + largura - 91, topo - 30, vaga.status, 8, textoStatus);
+
+                escrever(x + 16, topo - 61, `Departamento: ${vaga.departamento}`, 9, '0.30 0.36 0.45');
+                escrever(x + 16, topo - 79, `Data: ${vaga.data}  |  Candidatos: ${vaga.candidatos}`, 9, '0.30 0.36 0.45');
+                escrever(x + 16, topo - 97, `Salário: ${vaga.salario}`, 9, '0.30 0.36 0.45');
+                escrever(x + 16, base + 15, `Média Match AI: ${vaga.match}`, 9, '0.15 0.39 0.75');
+                const percentual = Math.min(100, Math.max(0, Number.parseFloat(vaga.match.replace(',', '.')) || 0));
+                comandos.push(`q 0.90 0.93 0.97 rg ${x + 155} ${base + 16} 130 5 re f 0.15 0.39 0.75 rg ${x + 155} ${base + 16} ${130 * percentual / 100} 5 re f Q`);
+            });
+            escrever(42, 24, `Talentify  |  Relatório de Vagas  |  Página ${pagina + 1} de ${totalPaginas}`, 8, '0.45 0.50 0.58');
+            paginas.push(comandos.join('\n'));
+        }
+
+        // 6. Empacota as páginas em um PDF válido e aciona o download sem popup ou rede.
+        const objetos = ['<< /Type /Catalog /Pages 2 0 R >>'];
+        const idsPagina = paginas.map((_, indice) => 3 + indice * 2);
+        objetos.push(`<< /Type /Pages /Kids [${idsPagina.map((id) => `${id} 0 R`).join(' ')}] /Count ${paginas.length} >>`);
+        paginas.forEach((conteudo, indice) => {
+            const idPagina = 3 + indice * 2;
+            const idConteudo = idPagina + 1;
+            objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${3 + paginas.length * 2} 0 R >> >> /Contents ${idConteudo} 0 R >>`);
+            objetos.push(`<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+        });
+        objetos.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+
+        let arquivo = '%PDF-1.4\n';
+        const offsets = [0];
+        objetos.forEach((objeto, indice) => {
+            offsets.push(arquivo.length);
+            arquivo += `${indice + 1} 0 obj\n${objeto}\nendobj\n`;
+        });
+        const inicioXref = arquivo.length;
+        arquivo += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+        offsets.slice(1).forEach((offset) => { arquivo += `${String(offset).padStart(10, '0')} 00000 n \n`; });
+        arquivo += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF`;
+
+        const urlPDF = URL.createObjectURL(new Blob([arquivo], { type: 'application/pdf' }));
+        const link = document.createElement('a');
+        link.href = urlPDF;
+        link.download = 'relatorio-vagas-talentify.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(urlPDF), 1000);
+    };
+</script>
+</body>
+</html>

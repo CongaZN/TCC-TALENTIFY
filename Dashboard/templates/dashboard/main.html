@@ -1,0 +1,480 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda metadados, fontes e recursos antes do conteúdo da página. -->
+<head>
+    <!-- Permite que acentos sejam exibidos corretamente. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura do painel à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica o painel na aba do navegador. -->
+    <title>Dashboard Corporativo | Talentify</title>
+    
+    <!-- Fontes -->
+    <!-- Abre conexão antecipada para carregar a fonte com menos espera. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Prepara conexão segura com o servidor que entrega os arquivos da fonte. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Carrega a tipografia usada nas seções do painel. -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Scripts & Estilos -->
+    <!-- Carrega Chart.js para desenhar o gráfico de admissões. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Carrega os estilos próprios do dashboard. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}?v=2">
+    <!-- Reutiliza a navegação lateral compartilhada. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+    <!-- Agrupa navegação e área principal do aplicativo. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada por outras telas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área que contém os indicadores e atividades. -->
+        <main class="main-content">
+            <!-- Apresenta a função do dashboard e seus controles de período. -->
+            <header class="page-header">
+                <!-- Mantém título e explicação do painel juntos. -->
+                <div>
+                    <!-- Nomeia a página de indicadores. -->
+                    <h1>Dashboard Corporativo</h1>
+                    <!-- Resume o tipo de informação reunida neste painel. -->
+                    <p>Indicadores chaves de gestão e desenvolvimento organizacional.</p>
+                </div>
+                <!-- Agrupa filtro temporal e exportação. -->
+                <div class="header-actions">
+                    <!-- Associa um ícone e instrução ao seletor de ano. -->
+                    <label class="period-control" for="period-filter"><span>▣</span>
+                        <!-- Escolhe o ano usado para montar o gráfico mensal. -->
+                        <select id="period-filter" aria-label="Filtrar período">
+                            <!-- Usa o ano informado como seleção atual. -->
+                            <option value="atual">Filtrar Período</option>
+                            <!-- Seleciona 2026 quando a view recebeu esse ano. -->
+                            <option value="2026"{% if selected_year == 2026 %} selected{% endif %}>Ano de 2026</option>
+                            <!-- Seleciona 2025 quando a view recebeu esse ano. -->
+                            <option value="2025"{% if selected_year == 2025 %} selected{% endif %}>Ano de 2025</option>
+                        </select>
+                    </label>
+                    <!-- Gera um PDF com indicadores e gráfico atuais. -->
+                    <!-- // Chama a função que gera e baixa o relatório em PDF. -->
+                    <button class="export-button" type="button" onclick="exportarPDF()"><span>⇩</span> Exportar Relatório</button>
+                </div>
+            </header>
+
+            <!-- Resume os quatro indicadores principais do painel. -->
+            <section class="metric-grid" aria-label="Indicadores principais">
+                <!-- Mostra a quantidade total de colaboradores. -->
+                <article class="metric-card">
+                    <!-- Nomeia o número exibido no cartão. -->
+                    <span class="metric-label">Total Colaboradores</span>
+                    <!-- Combina total atual e contexto temporal. -->
+                    <div class="metric-value">{{ total_colaboradores }} <span class="trend neutral">Dados atuais</span></div>
+                </article>
+                <!-- Mostra vagas abertas e vagas em análise. -->
+                <article class="metric-card">
+                    <!-- Identifica o indicador de recrutamento. -->
+                    <span class="metric-label">Vagas Abertas</span>
+                    <!-- Mostra vagas abertas e o total em análise como contexto. -->
+                    <div class="metric-value">{{ vagas_abertas }} <span class="trend neutral">{{ vagas_em_analise }} em análise</span></div>
+                </article>
+                <!-- Mostra desligamentos recentes em relação ao quadro atual. -->
+                <article class="metric-card">
+                    <!-- Nomeia o indicador de rotatividade. -->
+                    <span class="metric-label">Taxa de Rotatividade</span>
+                    <!-- Mostra a taxa calculada e a janela de referência. -->
+                    <div class="metric-value">{{ rotatividade }} <span class="trend neutral">Últimos 12 meses</span></div>
+                </article>
+                <!-- Mostra o salário médio atual entre pessoas ativas. -->
+                <article class="metric-card">
+                    <!-- Nomeia o indicador de custo salarial médio. -->
+                    <span class="metric-label">Custo Médio / Contratação</span>
+                    <!-- Mostra o valor e a base usada para calculá-lo. -->
+                    <div class="metric-value">{{ custo_medio }} <span class="trend neutral">Salários atuais</span></div>
+                </article>
+            </section>
+
+            <!-- Coloca o gráfico de admissões e a distribuição de equipe lado a lado. -->
+            <section class="dashboard-grid">
+                <!-- Reserva uma área dimensionada para o gráfico criado por JavaScript. -->
+                <article class="panel chart-panel" style="position: relative; height: 320px;">
+                    <!-- Canvas onde Chart.js desenha admissões mensais. -->
+                    <canvas id="graficoLinha"></canvas>
+                </article>
+
+                <!-- Resume quantas pessoas pertencem a cada departamento. -->
+                <article class="panel department-panel">
+                    <!-- Nomeia a distribuição apresentada abaixo. -->
+                    <h2>Distribuição por Departamento</h2>
+                    <!-- Agrupa uma linha para cada área com dados. -->
+                    <div class="department-list">
+                        <!-- Cria uma representação para cada departamento calculado pela view. -->
+                        {% for departamento in departamentos_distribuicao %}
+                        <!-- Mostra nome, total de pessoas e barra proporcional. -->
+                        <div class="department-row"><div><strong>{{ departamento.departamento_nome }}</strong><span>{{ departamento.total }} Colab.</span></div><div class="progress"><i style="width: {{ departamento.percentual }}%"></i></div></div>
+                        <!-- Mostra uma orientação quando não existem departamentos com colaboradores. -->
+                        {% empty %}
+                        <!-- Explica a ausência de dados em vez de deixar o painel vazio. -->
+                        <div class="empty-activities">Nenhum dado de departamento cadastrado ainda.</div>
+                        <!-- Fecha a repetição da distribuição. -->
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+
+            <!-- Apresenta eventos recentes registrados pelo sistema. -->
+            <section class="panel activity-panel">
+                <!-- Mantém título do histórico e ação de limpeza juntos. -->
+                <div class="activity-heading">
+                    <!-- Nomeia a lista de eventos recentes. -->
+                    <h2>Atividades e Alertas Recentes</h2>
+                    <!-- Envia POST para limpar atividades após confirmação do navegador. -->
+                    <form method="post" action="{% url 'limpar_atividades' %}" onsubmit="return confirm('Deseja limpar todas as atividades?');">
+                        <!-- Protege a ação de limpeza contra requisições falsas. -->
+                        {% csrf_token %}
+                        <!-- Solicita a remoção de todo o histórico exibido. -->
+                        <button class="clear-activities" type="submit">Limpar atividades</button>
+                    </form>
+                </div>
+                <!-- Mantém atividades e mensagens vazias no mesmo espaço. -->
+                <div class="activity-list">
+                    <!-- Gera um item para cada evento recente enviado pela view. -->
+                    {% for atividade in atividades %}
+                    <!-- Mostra mensagem, idade do evento e categoria. -->
+                    <article class="activity"><span class="activity-icon">▥</span><div><p>{{ atividade.mensagem }}</p><small>Há {{ atividade.criado_em|timesince }} · Categoria: {{ atividade.categoria }}</small></div></article>
+                    <!-- Mostra uma orientação quando o histórico está vazio. -->
+                    {% empty %}
+                    <!-- Evita deixar a seção sem explicação quando não houve eventos. -->
+                    <div class="empty-activities">Nenhuma atividade registrada ainda.</div>
+                    <!-- Fecha a repetição das atividades. -->
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Mostra administradores ativos e sinais recentes de presença. -->
+            <section class="panel administrators-panel" aria-labelledby="administrators-title">
+                <!-- Agrupa identificação da seção e contagem online. -->
+                <div class="administrators-heading">
+                    <!-- Mantém ícone, título e descrição juntos. -->
+                    <div class="administrators-title-wrap">
+                        <!-- Marca visualmente a seção de administradores. -->
+                        <span class="administrators-icon">♙</span>
+                        <!-- Explica quem aparece nesta lista. -->
+                        <div>
+                            <!-- Nomeia o conjunto de contas ativas. -->
+                            <h2 id="administrators-title">Administradores ativos</h2>
+                            <!-- Esclarece que a lista depende do acesso habilitado. -->
+                            <p class="section-caption">Usuários com acesso ativo ao Talentify.</p>
+                        </div>
+                    </div>
+                    <!-- Mostra a quantidade de administradores com sinal recente. -->
+                    <span class="admin-count"><i></i><span data-online-count>{{ administradores_online }}</span> online</span>
+                </div>
+                <!-- Agrupa cartões com informações de cada administrador. -->
+                <div class="administrators-list">
+                    <!-- Cria um cartão para cada conta ativa preparada pela view. -->
+                    {% for administrador in administradores_ativos %}
+                    <!-- Guarda o nome da conta para atualizações do stream de presença. -->
+                    <article class="administrator-card" data-admin-username="{{ administrador.usuario.username|escape }}">
+                        <!-- Mantém avatar, nome, cargo e estado de presença juntos. -->
+                        <div class="administrator-identity">
+                            <!-- Mostra a foto disponível ou as iniciais como alternativa. -->
+                            {% if administrador.foto_url %}<img class="administrator-avatar" src="{{ administrador.foto_url }}" alt="Foto de {{ administrador.nome }}">{% else %}<div class="administrator-avatar">{{ administrador.iniciais }}</div>{% endif %}
+                            <!-- Apresenta nome, função e estado online inicial. -->
+                            <div><strong>{{ administrador.nome }}</strong><span>{{ administrador.perfil.cargo.nome|default:'Administrador do sistema' }}</span><em class="administrator-live-status{% if not administrador.online %} administrator-live-status-offline{% endif %}" data-admin-live>● {% if administrador.online %}Online{% else %}Offline{% endif %}</em></div>
+                        </div>
+                        <!-- Permite abrir informações adicionais sem sair da página. -->
+                        <details class="administrator-details">
+                            <!-- Fornece o controle nativo para expandir ou recolher o perfil. -->
+                            <summary><span>Ver perfil completo</span><b>+</b></summary>
+                            <!-- Mostra dados de contato, presença e perfil quando expandido. -->
+                            <div class="administrator-profile">
+                                <!-- Exibe o endereço de contato da conta. -->
+                                <p><b>E-mail</b><span>{{ administrador.usuario.email }}</span></p>
+                                <!-- Exibe o estado online ou offline mais recente. -->
+                                <p><b>Status</b><span class="profile-status{% if not administrador.online %} profile-status-offline{% endif %}" data-admin-status>● {% if administrador.online %}Online agora{% else %}Offline{% endif %}</span></p>
+                                <!-- Só mostra departamento quando existe informação associada. -->
+                                {% if administrador.perfil.departamento %}<p><b>Departamento</b><span>{{ administrador.perfil.departamento.nome }}</span></p>{% endif %}
+                                <!-- Mostra a biografia ou informa que ela não foi preenchida. -->
+                                <p><b>Bio:</b> {{ administrador.perfil.bio|default:'Nenhuma bio informada.' }}</p>
+                            </div>
+                        </details>
+                    </article>
+                    <!-- Mostra estado vazio quando nenhuma conta ativa foi encontrada. -->
+                    {% empty %}
+                    <!-- Explica a ausência de administradores na lista. -->
+                    <div class="empty-activities">Nenhum administrador ativo encontrado.</div>
+                    <!-- Fecha a repetição de administradores. -->
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    {{ labels|json_script:"chart-labels" }}
+    {{ dados|json_script:"chart-data" }}
+
+    <!-- Bloco de JavaScript executado pela página. -->
+    <script>
+    // Gera e baixa um PDF simples usando apenas recursos nativos do navegador.
+    window.exportarPDF = () => {
+        // 1. Seleciona somente cabeçalho, cards, gráfico e departamentos para excluir seções secundárias.
+        const cabecalho = document.querySelector('.page-header');
+        const cards = [...document.querySelectorAll('.metric-card')];
+        const departamentos = [...document.querySelectorAll('.department-row')];
+        if (!cabecalho || !cards.length) return;
+
+        // 2. Lê os dados do gráfico e prepara a página A4 em paisagem.
+        const rotulos = JSON.parse(document.getElementById('chart-labels')?.textContent || '[]');
+        const dados = JSON.parse(document.getElementById('chart-data')?.textContent || '[]');
+        const comandos = [];
+        const cores = {
+            escuro: '0.09 0.13 0.23',
+            cinza: '0.39 0.45 0.55',
+            borda: '0.89 0.91 0.94',
+            fundo: '0.97 0.98 0.99',
+            azul: '0.15 0.39 0.92',
+            grade: '0.91 0.93 0.96',
+            branco: '1 1 1'
+        };
+
+        // 3. Converte caracteres do português para a codificação aceita pela fonte PDF padrão.
+        const caracteresWinAnsi = {
+            'á': 0xE1, 'à': 0xE0, 'â': 0xE2, 'ã': 0xE3, 'ä': 0xE4,
+            'é': 0xE9, 'è': 0xE8, 'ê': 0xEA, 'ë': 0xEB, 'í': 0xED,
+            'ì': 0xEC, 'î': 0xEE, 'ï': 0xEF, 'ó': 0xF3, 'ò': 0xF2,
+            'ô': 0xF4, 'õ': 0xF5, 'ö': 0xF6, 'ú': 0xFA, 'ù': 0xF9,
+            'û': 0xFB, 'ü': 0xFC, 'ç': 0xE7, 'Á': 0xC1, 'À': 0xC0,
+            'Â': 0xC2, 'Ã': 0xC3, 'Ä': 0xC4, 'É': 0xC9, 'Ê': 0xCA,
+            'Í': 0xCD, 'Ó': 0xD3, 'Ô': 0xD4, 'Õ': 0xD5, 'Ú': 0xDA,
+            'Ü': 0xDC, 'Ç': 0xC7, '–': 0x96, '—': 0x97, '·': 0xB7
+        };
+        const textoHexPDF = (texto) => [...String(texto)].map((caractere) => {
+            const codigo = caracteresWinAnsi[caractere] ?? caractere.charCodeAt(0);
+            return (codigo <= 255 ? codigo : 63).toString(16).padStart(2, '0');
+        }).join('').toUpperCase();
+
+        // 4. Desenha textos, cartões arredondados e linhas com as cores do relatório.
+        const escreverTexto = (x, y, texto, tamanho = 10, cor = cores.escuro) => {
+            comandos.push(`BT /F1 ${tamanho} Tf ${cor} rg 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm <${textoHexPDF(texto)}> Tj ET`);
+        };
+        const linha = (x1, y1, x2, y2, cor = cores.borda, largura = 1) => {
+            comandos.push(`${cor} RG ${largura} w ${x1} ${y1} m ${x2} ${y2} l S`);
+        };
+        const cartao = (x, y, largura, altura, raio = 12) => {
+            const k = 0.55228475 * raio;
+            comandos.push(`q ${cores.branco} rg ${cores.borda} RG 1 w ${x + raio} ${y} m ${x + largura - raio} ${y} l ${x + largura - raio + k} ${y} ${x + largura} ${y + raio - k} ${x + largura} ${y + raio} c ${x + largura} ${y + altura - raio} l ${x + largura} ${y + altura - raio + k} ${x + largura - raio + k} ${y + altura} ${x + largura - raio} ${y + altura} c ${x + raio} ${y + altura} l ${x + raio - k} ${y + altura} ${x} ${y + altura - raio + k} ${x} ${y + altura - raio} c ${x} ${y + raio} l ${x} ${y + raio - k} ${x + raio - k} ${y} ${x + raio} ${y} c h B Q`);
+        };
+
+        // 5. Desenha o cabeçalho e os quatro cards em uma grade alinhada.
+        comandos.push(`${cores.fundo} rg 0 0 842 595 re f`);
+        escreverTexto(36, 554, cabecalho.querySelector('h1')?.innerText || 'Dashboard Corporativo', 20);
+        escreverTexto(36, 534, cabecalho.querySelector('p')?.innerText || 'Indicadores chaves de gestão e desenvolvimento organizacional.', 10, cores.cinza);
+        escreverTexto(710, 554, new Date().toLocaleDateString('pt-BR'), 9, cores.cinza);
+        linha(36, 518, 806, 518, cores.borda, 1);
+
+        const margem = 36;
+        const espacamento = 12;
+        const larguraCard = (842 - margem * 2 - espacamento * 3) / 4;
+        cards.slice(0, 4).forEach((card, indice) => {
+            const x = margem + indice * (larguraCard + espacamento);
+            cartao(x, 420, larguraCard, 82, 12);
+            escreverTexto(x + 14, 478, card.querySelector('.metric-label')?.innerText || '', 9, cores.cinza);
+            const valor = card.querySelector('.metric-value');
+            const valorPrincipal = [...(valor?.childNodes || [])]
+                .filter((no) => no.nodeType === Node.TEXT_NODE)
+                .map((no) => no.textContent.trim())
+                .join(' ')
+                .trim() || valor?.innerText.split('\n')[0] || '--';
+            escreverTexto(x + 14, 449, valorPrincipal, 17);
+            escreverTexto(x + 14, 432, valor?.querySelector('.trend')?.innerText || '', 8, cores.cinza);
+        });
+
+        // 6. Monta os painéis inferiores lado a lado e desenha o gráfico de headcount.
+        const yPainel = 48;
+        const alturaPainel = 354;
+        const xGrafico = 36;
+        const larguraGrafico = 520;
+        const xDepartamentos = 570;
+        const larguraDepartamentos = 236;
+        cartao(xGrafico, yPainel, larguraGrafico, alturaPainel, 14);
+        cartao(xDepartamentos, yPainel, larguraDepartamentos, alturaPainel, 14);
+        escreverTexto(xGrafico + 18, 374, 'Evolução de Headcount', 12);
+        escreverTexto(xDepartamentos + 16, 374, 'Distribuição por Departamento', 11);
+
+        // 7. Usa eixos, grade e linha vetorial para o gráfico não depender do canvas da página.
+        const plotX = xGrafico + 48;
+        const plotY = 106;
+        const plotLargura = larguraGrafico - 76;
+        const plotAltura = 228;
+        const valores = dados.map((valor) => Number(valor) || 0);
+        const maximo = Math.max(1, ...valores);
+        for (let indice = 0; indice <= 4; indice += 1) {
+            const y = plotY + (plotAltura * indice) / 4;
+            const valorEixo = Math.round((maximo * indice) / 4);
+            linha(plotX, y, plotX + plotLargura, y, cores.grade, 0.7);
+            escreverTexto(xGrafico + 14, y - 3, String(valorEixo), 7, cores.cinza);
+        }
+        if (valores.length) {
+            const pontos = valores.map((valor, indice) => ({
+                x: plotX + (valores.length === 1 ? plotLargura / 2 : (plotLargura * indice) / (valores.length - 1)),
+                y: plotY + (valor / maximo) * plotAltura
+            }));
+            comandos.push(`${cores.azul} RG 2.5 w ${pontos[0].x.toFixed(2)} ${pontos[0].y.toFixed(2)} m ${pontos.slice(1).map((ponto) => `${ponto.x.toFixed(2)} ${ponto.y.toFixed(2)} l`).join(' ')} S`);
+            pontos.forEach((ponto, indice) => {
+                comandos.push(`${cores.azul} rg ${ponto.x - 2.5} ${ponto.y - 2.5} 5 5 re f`);
+                escreverTexto(ponto.x - 8, plotY - 18, rotulos[indice] || '', 7, cores.cinza);
+            });
+        }
+
+        // 8. Desenha somente a lista de departamentos e barras que fazem parte do relatório.
+        if (!departamentos.length) {
+            escreverTexto(xDepartamentos + 16, 338, 'Nenhum departamento cadastrado.', 8, cores.cinza);
+        }
+        departamentos.slice(0, 4).forEach((departamento, indice) => {
+            const y = 328 - indice * 68;
+            const nome = departamento.querySelector('strong')?.innerText || 'Departamento';
+            const valor = departamento.querySelector('span')?.innerText || '';
+            const taxa = Number.parseFloat(valor.replace(',', '.')) || 0;
+            escreverTexto(xDepartamentos + 16, y, nome.slice(0, 30), 9);
+            escreverTexto(xDepartamentos + 16, y - 15, valor, 8, cores.cinza);
+            comandos.push(`${cores.grade} rg ${xDepartamentos + 16} ${y - 31} ${larguraDepartamentos - 32} 6 re f`);
+            comandos.push(`${cores.azul} rg ${xDepartamentos + 16} ${y - 31} ${(larguraDepartamentos - 32) * Math.min(100, Math.max(0, taxa)) / 100} 6 re f`);
+        });
+        escreverTexto(36, 27, 'Talentify HR Suite  |  Relatório do Dashboard', 8, cores.cinza);
+
+        // 9. Empacota o desenho em um PDF válido e baixa pelo navegador sem abrir janelas.
+        const fluxo = comandos.join('\n');
+        const objetosPDF = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+            `<< /Length ${fluxo.length} >>\nstream\n${fluxo}\nendstream`,
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
+        ];
+        let arquivoPDF = '%PDF-1.4\n';
+        const deslocamentos = [0];
+        objetosPDF.forEach((objeto, indice) => {
+            const id = indice + 1;
+            deslocamentos[id] = arquivoPDF.length;
+            arquivoPDF += `${id} 0 obj\n${objeto}\nendobj\n`;
+        });
+        const inicioTabela = arquivoPDF.length;
+        arquivoPDF += `xref\n0 ${objetosPDF.length}\n0000000000 65535 f \n`;
+        deslocamentos.slice(1).forEach((deslocamento) => {
+            arquivoPDF += `${String(deslocamento).padStart(10, '0')} 00000 n \n`;
+        });
+        arquivoPDF += `trailer\n<< /Size ${objetosPDF.length} /Root 1 0 R >>\nstartxref\n${inicioTabela}\n%%EOF`;
+        const urlPDF = URL.createObjectURL(new Blob([arquivoPDF], { type: 'application/pdf' }));
+        const linkDownload = document.createElement('a');
+        linkDownload.href = urlPDF;
+        linkDownload.download = 'relatorio-dashboard.pdf';
+        document.body.appendChild(linkDownload);
+        linkDownload.click();
+        linkDownload.remove();
+        setTimeout(() => URL.revokeObjectURL(urlPDF), 1000);
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const presenceStream = new EventSource('{% url "presence_stream" %}');
+        const onlineCount = document.querySelector('[data-online-count]');
+        const adminCards = [...document.querySelectorAll('[data-admin-username]')];
+
+        presenceStream.onmessage = (event) => {
+            const presence = JSON.parse(event.data);
+            const onlineUsers = new Set(presence.online);
+            if (onlineCount) onlineCount.textContent = presence.total;
+            adminCards.forEach((card) => {
+                const isOnline = onlineUsers.has(card.dataset.adminUsername);
+                const status = card.querySelector('[data-admin-status]');
+                const liveStatus = card.querySelector('[data-admin-live]');
+                if (status) {
+                    status.textContent = isOnline ? '● Online agora' : '● Offline';
+                    status.classList.toggle('profile-status-offline', !isOnline);
+                }
+                if (liveStatus) {
+                    liveStatus.textContent = isOnline ? '● Online' : '● Offline';
+                    liveStatus.classList.toggle('administrator-live-status-offline', !isOnline);
+                }
+            });
+        };
+        window.addEventListener('pagehide', () => presenceStream.close());
+
+        if (typeof Chart === 'undefined') {
+            console.error("Erro: O arquivo Chart.js não foi carregado corretamente.");
+            return;
+        }
+
+        const canvas = document.getElementById('graficoLinha');
+        const labels = JSON.parse(document.getElementById('chart-labels').textContent);
+        const headcountData = JSON.parse(document.getElementById('chart-data').textContent);
+
+        if (!canvas || labels.length !== headcountData.length) {
+            console.error('Dados inválidos para o gráfico de headcount.');
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        const chartTextColor = getComputedStyle(document.documentElement).getPropertyValue('--global-text').trim() || '#17213a';
+        const chartMutedColor = getComputedStyle(document.documentElement).getPropertyValue('--global-muted').trim() || '#8b9bb5';
+        new Chart(ctx, {
+            type: 'line', 
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Evolução de Headcount',
+                    data: headcountData,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: chartTextColor,
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: chartMutedColor,
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: chartMutedColor,
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            },
+                            precision: 0,
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+    });
+    </script>
+</body>
+</html>

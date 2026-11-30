@@ -1,0 +1,290 @@
+<!-- Ativa a busca de arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br" data-theme="{% if form.instance.modo_escuro %}dark{% else %}light{% endif %}" data-contrast="{% if form.instance.modo_contraste %}high{% else %}normal{% endif %}" data-fontsize="{{ form.instance.tamanho_fonte|default:'M' }}">
+<!-- Guarda metadados, fonte e folhas de estilo antes do conteúdo da página. -->
+<head>
+    <!-- Permite que acentos sejam exibidos corretamente. -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura da página à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a página de preferências na aba do navegador. -->
+    <title>Configurações | Talentify</title>
+    <!-- Prepara a conexão para carregar a fonte com menos espera. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Prepara conexão segura com o servidor de arquivos da fonte. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Carrega a tipografia usada nas páginas do aplicativo. -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Reutiliza a navegação lateral compartilhada pelo dashboard. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}">
+    <!-- Carrega os estilos próprios da tela de configurações. -->
+    <link rel="stylesheet" href="{% static 'configuracoes/css/style.css' %}">
+
+    <!-- Ajusta seletores nativos para contraste legível no tema escuro. -->
+    <style>
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] option {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+        }
+    </style>
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+    <!-- Agrupa navegação e área principal de configurações. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada entre as telas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca a área onde as preferências serão exibidas. -->
+        <main class="main-content">
+            <!-- Identifica a página e o escopo das preferências. -->
+            <header class="page-header">
+                <!-- Mantém rótulo, título e explicação juntos. -->
+                <div>
+                    <!-- Indica que esta área pertence à administração. -->
+                    <span class="eyebrow">ADMINISTRAÇÃO</span>
+                    <!-- Nomeia a tela de preferências. -->
+                    <h1>Configurações</h1>
+                    <!-- Resume o que pode ser personalizado nesta página. -->
+                    <p>Personalize sua experiência e controle a privacidade dos seus dados.</p>
+                </div>
+                <!-- Indica que as opções pertencem à conta atual. -->
+                <div class="header-status"><span class="status-dot"></span> Preferências da conta</div>
+            </header>
+
+            <!-- Mostra uma orientação geral quando algum campo falhou na validação. -->
+            {% if form.errors %}
+            <!-- Anuncia que há campos que precisam ser corrigidos. -->
+            <div class="form-error" role="alert">Revise os campos destacados antes de salvar.</div>
+            <!-- Executa uma instrução do mecanismo de templates do Django. -->
+            {% endif %}
+
+            <!-- Envia todas as preferências pessoais no mesmo formulário. -->
+            <form method="post" class="settings-form" id="settings-form" novalidate>
+                <!-- Protege o envio contra requisições falsas de outros sites. -->
+                {% csrf_token %}
+                <!-- Agrupa opções de aparência e acessibilidade. -->
+                <section class="panel settings-panel" aria-labelledby="appearance-title">
+                    <!-- Mantém título e contexto da seção juntos. -->
+                    <div class="panel-heading">
+                        <!-- Explica a categoria das preferências a seguir. -->
+                        <div>
+                            <!-- Destaca o grupo de opções de aparência. -->
+                            <span class="section-kicker">APARÊNCIA</span>
+                            <!-- Nomeia as opções que mudam a apresentação da interface. -->
+                            <h2 id="appearance-title">Como o sistema aparece</h2>
+                            <!-- Informa que as escolhas são guardadas para a conta. -->
+                            <p>As alterações ficam vinculadas à sua conta.</p>
+                        </div>
+                        <!-- Decora a seção sem adicionar texto redundante. -->
+                        <span class="panel-icon" aria-hidden="true">⚙</span>
+                    </div>
+
+                    <!-- Mantém cada escolha de aparência em uma linha própria. -->
+                    <div class="preference-list">
+                        <!-- Agrupa descrição e controle do modo escuro. -->
+                        <div class="preference-row">
+                            <!-- Explica o efeito antes do controle. -->
+                            <div class="preference-copy">
+                                <!-- Liga o nome da opção ao checkbox abaixo. -->
+                                <label for="id_modo_escuro">Modo escuro</label>
+                                <!-- Resume o benefício do modo escuro. -->
+                                <span>Reduz o brilho da interface em ambientes escuros.</span>
+                            </div>
+                            <!-- Faz o controle visual atuar sobre o campo Django. -->
+                            <label class="toggle-control" title="Alternar modo escuro">
+                                <!-- Checkbox real que armazena a opção enviada ao servidor. -->
+                                {{ form.modo_escuro }}
+                                <!-- Desenha o interruptor sem substituir o controle acessível. -->
+                                <span class="toggle" role="switch" aria-label="Alternar modo escuro"><span></span></span>
+                            </label>
+                        </div>
+                        <!-- Agrupa descrição e controle de alto contraste. -->
+                        <div class="preference-row">
+                            <!-- Explica o efeito antes do controle. -->
+                            <div class="preference-copy">
+                                <!-- Liga o nome da opção ao checkbox abaixo. -->
+                                <label for="id_modo_contraste">Alto contraste</label>
+                                <!-- Resume como a opção melhora a leitura. -->
+                                <span>Reforça cores e bordas para melhorar a leitura.</span>
+                            </div>
+                            <!-- Faz o controle visual atuar sobre o checkbox Django. -->
+                            <label class="toggle-control">
+                                <!-- Campo real que armazena a preferência de contraste. -->
+                                {{ form.modo_contraste }}
+                                <!-- Desenha o interruptor visual. -->
+                                <span class="toggle" aria-hidden="true"><span></span></span>
+                            </label>
+                        </div>
+                        <!-- Agrupa opções de fonte que pertencem à mesma escolha. -->
+                        <fieldset class="preference-row font-choice">
+                            <!-- Dá nome ao grupo para leitores de tela. -->
+                            <legend>Tamanho da fonte</legend>
+                            <!-- Explica o efeito das opções de tamanho. -->
+                            <span>Escolha o tamanho mais confortável para sua leitura.</span>
+                            <!-- Mantém as opções de fonte agrupadas. -->
+                            <div class="font-options">
+                                <!-- Renderiza cada opção definida pelo formulário Django. -->
+                                {% for radio in form.tamanho_fonte %}
+                                <!-- Faz o texto da opção selecionar seu botão de rádio. -->
+                                <label class="font-option{% if radio.data.selected %} selected{% endif %}">
+                                    {{ radio.tag }}
+                                    <!-- Mostra o nome legível da opção. -->
+                                    <span>{{ radio.choice_label }}</span>
+                                </label>
+                                <!-- Fecha a repetição de tamanhos disponíveis. -->
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                    </div>
+                </section>
+
+                <!-- Agrupa preferências de privacidade e comunicação. -->
+                <section class="panel settings-panel" aria-labelledby="privacy-title">
+                    <!-- Mantém título e contexto da seção juntos. -->
+                    <div class="panel-heading">
+                        <!-- Explica a categoria das opções seguintes. -->
+                        <div>
+                            <!-- Destaca o grupo de comunicação e privacidade. -->
+                            <span class="section-kicker">PRIVACIDADE E COMUNICAÇÃO</span>
+                            <!-- Nomeia os controles de dados pessoais. -->
+                            <h2 id="privacy-title">Controle dos seus dados</h2>
+                            <!-- Reforça que a escolha pode ser atualizada depois. -->
+                            <p>Você pode alterar estas escolhas a qualquer momento.</p>
+                        </div>
+                        <!-- Elemento <span> usado na estrutura da interface. -->
+                        <span class="panel-icon" aria-hidden="true">✓</span>
+                    </div>
+                    <!-- Mantém cada escolha de privacidade em uma linha própria. -->
+                    <div class="preference-list">
+                        <!-- Agrupa descrição e controle de notificações. -->
+                        <div class="preference-row">
+                            <!-- Explica o que a opção de notificação controla. -->
+                            <div class="preference-copy">
+                                <!-- Liga o texto da opção ao checkbox correspondente. -->
+                                <label for="id_receber_notificacoes">Receber notificações</label>
+                                <!-- Resume os tipos de aviso controlados. -->
+                                <span>Permite o envio de avisos importantes da plataforma.</span>
+                            </div>
+                            <!-- Faz o controle visual atuar sobre o checkbox Django. -->
+                            <label class="toggle-control">
+                                <!-- Campo real enviado para salvar a escolha de notificações. -->
+                                {{ form.receber_notificacoes }}
+                                <!-- Desenha o interruptor visual. -->
+                                <span class="toggle" aria-hidden="true"><span></span></span>
+                            </label>
+                        </div>
+                        <!-- Agrupa descrição e controle de exibição pública. -->
+                        <div class="preference-row">
+                            <!-- Explica o que a escolha de visibilidade controla. -->
+                            <div class="preference-copy">
+                                <!-- Liga o texto da opção ao checkbox correspondente. -->
+                                <label for="id_exibir_dados">Exibir dados publicamente</label>
+                                <!-- Explica quem pode ver dados do perfil quando ativado. -->
+                                <span>Permite que seus dados de perfil sejam vistos por outros usuários autorizados.</span>
+                            </div>
+                            <!-- Faz o controle visual atuar sobre o checkbox Django. -->
+                            <label class="toggle-control">
+                                <!-- Campo real enviado para salvar a escolha de privacidade. -->
+                                {{ form.exibir_dados }}
+                                <!-- Desenha o interruptor visual. -->
+                                <span class="toggle" aria-hidden="true"><span></span></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Agrupa estado de salvamento e ação final do formulário. -->
+                <div class="form-actions">
+                    <!-- Informa se as preferências foram carregadas ou estão sendo salvas. -->
+                    <span class="save-status" id="save-status" aria-live="polite">Suas preferências atuais estão carregadas.</span>
+                    <!-- Envia as escolhas pessoais ao servidor Django. -->
+                    <button class="primary-button" type="submit">Salvar preferências</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Mantém o tema visual sincronizado com o formulário e o armazenamento local. -->
+    <script>
+        (() => {
+            // Usa o elemento html para informar ao CSS quais preferências estão ativas.
+            const root = document.documentElement;
+            // Localiza o formulário para acompanhar alterações e envio.
+            const form = document.getElementById('settings-form');
+            // Localiza a mensagem de estado anunciada ao usuário.
+            const status = document.getElementById('save-status');
+            // Localiza o controle de modo escuro.
+            const darkMode = document.getElementById('id_modo_escuro');
+            // Localiza o controle de contraste reforçado.
+            const contrastMode = document.getElementById('id_modo_contraste');
+            // Localiza as opções de tamanho de fonte.
+            const fontInputs = document.querySelectorAll('input[name="tamanho_fonte"]');
+
+            // Recupera preferências locais sem impedir o uso se o navegador bloquear localStorage.
+            const loadSavedPreferences = () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('talentify-preferencias') || 'null');
+                    if (!saved) {
+                        return;
+                    }
+                    if (typeof saved.modo_escuro === 'boolean') {
+                        darkMode.checked = saved.modo_escuro;
+                    }
+                    if (typeof saved.modo_contraste === 'boolean') {
+                        contrastMode.checked = saved.modo_contraste;
+                    }
+                    if (saved.tamanho_fonte) {
+                        const savedFont = document.querySelector(`input[name="tamanho_fonte"][value="${saved.tamanho_fonte}"]`);
+                        if (savedFont) {
+                            savedFont.checked = true;
+                        }
+                    }
+                } catch (error) {
+                    // Se o navegador não permitir localStorage, o valor do banco continua válido.
+                }
+            };
+
+            // Aplica ao documento e salva localmente as opções selecionadas.
+            const applyPreferences = () => {
+                const preferences = {
+                    modo_escuro: darkMode.checked,
+                    modo_contraste: contrastMode.checked,
+                    tamanho_fonte: document.querySelector('input[name="tamanho_fonte"]:checked')?.value || 'M'
+                };
+                root.dataset.theme = preferences.modo_escuro ? 'dark' : 'light';
+                root.dataset.contrast = preferences.modo_contraste ? 'high' : 'normal';
+                root.dataset.fontsize = preferences.tamanho_fonte;
+                root.dataset.appTheme = root.dataset.theme;
+                root.dataset.appContrast = root.dataset.contrast;
+                root.dataset.appFontsize = root.dataset.fontsize;
+                try {
+                    localStorage.setItem('talentify-preferencias', JSON.stringify(preferences));
+                } catch (error) {
+                    // A persistência principal continua sendo feita pelo formulário Django.
+                }
+            };
+
+            // Atualiza a prévia visual quando qualquer opção muda.
+            [darkMode, contrastMode, ...fontInputs].forEach((input) => {
+                input.addEventListener('change', () => {
+                    applyPreferences();
+                    status.textContent = 'Alteração pronta para ser salva.';
+                });
+            });
+
+            // Informa visualmente que o envio começou.
+            form.addEventListener('submit', () => {
+                status.textContent = 'Salvando preferências...';
+            });
+            // Carrega a cópia local antes de aplicar o estado inicial da página.
+            loadSavedPreferences();
+            // Aplica tema e acessibilidade após configurar os controles.
+            applyPreferences();
+        })();
+    </script>
+</body>
+</html>

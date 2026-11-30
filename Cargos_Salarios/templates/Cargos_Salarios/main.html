@@ -1,0 +1,332 @@
+<!-- Ativa a busca de arquivos estáticos pelo sistema de arquivos do Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo da página. -->
+<head>
+	<!-- Permite exibir corretamente caracteres acentuados. -->
+	<meta charset="UTF-8">
+	<!-- Faz a página ajustar sua largura à tela do dispositivo. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- Identifica o conteúdo desta página na aba do navegador. -->
+	<title>Cargos e Salários | Talentify</title>
+	<!-- Abre conexão antecipada para carregar a fonte com menos espera. -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<!-- Prepara a conexão segura com o servidor que entrega os arquivos da fonte. -->
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<!-- Carrega a família tipográfica usada no restante da interface. -->
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<!-- Carrega os estilos próprios da tela de cargos e salários. -->
+	<link rel="stylesheet" href="{% static 'cargos_salarios/css/style.css' %}?v=6">
+	<!-- Reutiliza a navegação lateral compartilhada pelo dashboard. -->
+	<link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body>
+	<!-- Agrupa a navegação e o conteúdo principal do aplicativo. -->
+	<div class="app-shell">
+		<!-- Reutiliza a barra lateral compartilhada entre as páginas do sistema. -->
+		{% include 'components/sidebar.html' %}
+
+		<!-- Identifica a região principal para navegação e estilos. -->
+		<main class="main-content">
+			<!-- Exibe mensagens de sucesso ou erro enviadas pelas views. -->
+			{% if messages %}{% for message in messages %}<p class="delete-message">{{ message }}</p>{% endfor %}{% endif %}
+			<!-- Apresenta a finalidade da página e as ações de filtro/exportação. -->
+			<header class="page-header">
+				<!-- Mantém título e explicação juntos. -->
+				<div>
+					<!-- Dá um título principal ao painel de cargos e salários. -->
+					<h1>Arquitetura de Cargos e Faixas Salariais</h1>
+					<!-- Resume os dados organizacionais que a página apresenta. -->
+					<p>Estrutura de carreira, remuneração estratégica comparativa e níveis de progressão.</p>
+				</div>
+				<!-- Agrupa o filtro de período e a ação de exportar. -->
+				<div class="header-actions">
+					<!-- Liga uma instrução visual ao seletor de período. -->
+					<label class="period-control" for="period-filter">
+						<!-- Mostra um símbolo para reconhecer visualmente o filtro de data. -->
+						<span class="calendar-icon">▣</span>
+						<!-- Permite escolher qual período de salários será exibido. -->
+						<select id="period-filter" aria-label="Filtrar período">
+							<!-- Mostra todos os anos quando o filtro está no estado inicial. -->
+							<option value="atual">Filtrar Período</option>
+							<!-- Restringe a tabela aos registros de 2026. -->
+							<option value="2026">Ano de 2026</option>
+							<!-- Restringe a tabela aos registros de 2025. -->
+							<option value="2025">Ano de 2025</option>
+						</select>
+					</label>
+					<!-- Gera localmente um PDF com os dados visíveis no relatório. -->
+					<!-- // Ativa a geração local do relatório em PDF. -->
+					<button class="export-button" id="export-report" data-export-report type="button" onclick="exportarPDFCargos()"><span>⇩</span> Exportar Relatório</button>
+				</div>
+			</header>
+
+			<!-- Apresenta os diferentes caminhos de progressão de carreira. -->
+			<section class="panel career-panel" aria-labelledby="career-title">
+				<!-- Liga o título do conteúdo ao painel de carreira. -->
+				<div class="section-heading">
+					<!-- Identifica a seção do modelo de carreira em Y. -->
+					<h2 id="career-title">Organograma dos Eixos de Carreira (Y-Model)</h2>
+				</div>
+				<!-- Mantém os três eixos de progressão organizados em conjunto. -->
+				<div class="career-grid">
+					<!-- Resume o caminho de gestão e liderança. -->
+					<article class="career-card leadership">
+						<!-- Nomeia este eixo de progressão. -->
+						<h3>Eixo Liderança</h3>
+						<!-- Explica o foco de responsabilidade deste caminho. -->
+						<p>Foco em coordenação, direção, gestão de times e resultados estratégicos.</p>
+						<!-- Mostra exemplos de níveis que pertencem ao eixo. -->
+						<strong>Níveis: Gerente · Diretor · C-Level</strong>
+					</article>
+					<!-- Resume o caminho de especialização técnica individual. -->
+					<article class="career-card technical">
+						<!-- Nomeia este eixo de progressão. -->
+						<h3>Eixo Técnico / Individual</h3>
+						<!-- Explica o foco de responsabilidade deste caminho. -->
+						<p>Foco em especialização técnica profunda, inovação e arquitetura de sistemas.</p>
+						<!-- Mostra exemplos de níveis que pertencem ao eixo. -->
+						<strong>Níveis: Especialista · Principal · Fellow</strong>
+					</article>
+					<!-- Resume o caminho de execução e suporte operacional. -->
+					<article class="career-card operational">
+						<!-- Nomeia este eixo de progressão. -->
+						<h3>Eixo Operacional / Suporte</h3>
+						<!-- Explica o foco de responsabilidade deste caminho. -->
+						<p>Foco em execução tática, suporte operacional diário e rotinas de sustentação.</p>
+						<!-- Mostra exemplos de níveis que pertencem ao eixo. -->
+						<strong>Níveis: Assistente · Analista Jr / Pleno</strong>
+					</article>
+				</div>
+			</section>
+
+			<!-- Compara os valores internos com as referências de mercado. -->
+			<section class="panel salary-panel" aria-labelledby="salary-title">
+				<!-- Mantém o título da tabela e a ação de cadastro juntos. -->
+				<div class="section-heading">
+					<!-- Identifica a comparação de faixas salariais. -->
+					<h2 id="salary-title">Faixas Salariais Estratégicas vs Mercado</h2>
+					<!-- Abre o formulário para incluir outro cargo na estrutura. -->
+					<a class="add-button" href="{% url 'cargo_salario:cargo_create' %}">＋ Adicionar cargo</a>
+				</div>
+				<!-- Permite rolagem da tabela em telas estreitas. -->
+				<div class="table-wrap">
+					<!-- Organiza cargos em colunas para comparação direta. -->
+					<table id="salary-table">
+						<!-- Elemento <thead> usado na estrutura da interface. -->
+						<thead>
+							<!-- Elemento <tr> usado na estrutura da interface. -->
+							<tr>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Cargo</th>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Nível</th>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Faixa Salarial (Clarity)</th>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Fator vs Mercado</th>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Status Estratégico</th>
+								<!-- Elemento <th> usado na estrutura da interface. -->
+								<th>Ações</th>
+							</tr>
+						</thead>
+						<!-- Elemento <tbody> usado na estrutura da interface. -->
+						<tbody>
+							<!-- Gera uma linha para cada cargo carregado pela view. -->
+							{% for cargo in Cargos %}
+							<!-- Guarda os anos para o filtro JavaScript usar nesta linha. -->
+							<tr data-years="{{ cargo.anos_vigencia }}">
+								<!-- Identifica o registro pelo nome do cargo. -->
+								<td class="job-name">{{ cargo.nome }}</td>
+								<!-- Mostra o nível usado para comparar cargos equivalentes. -->
+								<td>{{ cargo.nivel }}</td>
+								<!-- Exibe a faixa interna e, se existir, a referência de mercado. -->
+								<td>R$ {{ cargo.salario_base|floatformat:2 }} - {% if cargo.salario_mercado %}R$ {{ cargo.salario_mercado|floatformat:2 }}{% else %}Sem referência{% endif %}</td>
+								<!-- Mostra a diferença percentual ou informa quando não há referência. -->
+								{% if cargo.fator_mercado is not None %}<td class="{% if cargo.fator_mercado >= 0 %}positive{% else %}negative{% endif %}">{% if cargo.fator_mercado >= 0 %}+{% endif %}{{ cargo.fator_mercado|floatformat:1 }}%</td>{% else %}<td>Sem referência</td>{% endif %}
+								<!-- Aplica uma classe visual conforme a classificação estratégica. -->
+								<td><span class="status {% if cargo.status_estrategico == 'Competitivo' %}competitive{% elif cargo.status_estrategico == 'Ajuste Necessário' %}adjustment{% elif cargo.status_estrategico == 'Equilibrado' %}balanced{% else %}reference-missing{% endif %}">{{ cargo.status_estrategico }}</span></td>
+								<!-- Agrupa atalhos para editar ou excluir o cargo atual. -->
+								<td><div class="cargo-actions"><a class="edit-cargo" href="{% url 'cargo_salario:cargo_update' cargo.pk %}">Editar</a><form method="post" action="{% url 'cargo_salario:cargo_delete' cargo.pk %}" onsubmit="return confirm('Deseja excluir este cargo?');">{% csrf_token %}<button class="delete-cargo" type="submit">Excluir</button></form></div></td>
+							</tr>
+							<!-- Exibe estado vazio quando não há cargos cadastrados. -->
+							{% empty %}
+							<!-- Ocupa todas as colunas com uma orientação para começar. -->
+							<tr><td class="empty-table" colspan="6">Nenhum cargo cadastrado. Use “Adicionar cargo” para começar.</td></tr>
+							<!-- Fecha a repetição de cargos iniciada acima. -->
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</main>
+	</div>
+	<!-- Bloco de JavaScript executado pela página. -->
+	<script>
+		// Localiza o seletor de período do cabeçalho.
+		const periodFilter = document.querySelector('#period-filter');
+		// Guarda as linhas que possuem anos associados para aplicar o filtro.
+		const salaryRows = [...document.querySelectorAll('#salary-table tbody tr[data-years]')];
+
+		// Mostra somente linhas que incluem o ano escolhido.
+		function filterSalaryRows() {
+			// Lê a opção e remove espaços externos antes da comparação.
+			const selectedPeriod = (periodFilter?.value || '').trim();
+			// Mantém todos os anos na opção atual e extrai dígitos das opções anuais.
+			const selectedYear = selectedPeriod === 'atual' ? '' : selectedPeriod.replace(/\D/g, '');
+
+			// Atualiza visibilidade de cada cargo sem consultar novamente o servidor.
+			salaryRows.forEach(row => {
+				// Lê anos de vigência guardados na linha pela view.
+				const years = (row.dataset.years || '').split(',');
+				// Não filtra quando não há ano escolhido, ou confere se a linha contém o ano.
+				const matches = !selectedYear || years.includes(selectedYear);
+				row.hidden = !matches;
+				row.style.display = matches ? '' : 'none';
+			});
+		}
+
+		// Reaplica o filtro quando a pessoa escolhe outro ano.
+		if (periodFilter) periodFilter.addEventListener('change', filterSalaryRows);
+		// Aplica o estado inicial ao abrir a página.
+		filterSalaryRows();
+	</script>
+	<script>
+		// Gera um PDF local contendo o Y-Model e a tabela salarial, sem ações da tela.
+		window.exportarPDFCargos = () => {
+			// 1. Captura somente os cards de carreira e as linhas salariais visíveis no filtro.
+			const cardsCarreira = [...document.querySelectorAll('.career-card')];
+			const linhasTabela = [...document.querySelectorAll('#salary-table tbody tr[data-years]')]
+				.filter(linha => !linha.hidden && getComputedStyle(linha).display !== 'none')
+				.map(linha => [...linha.cells].slice(0, 5).map(celula => celula.innerText.trim()));
+			const titulo = document.querySelector('.page-header h1')?.innerText || 'Arquitetura de Cargos e Faixas Salariais';
+			const subtitulo = document.querySelector('.page-header p')?.innerText || 'Estrutura de carreira, remuneração estratégica comparativa e níveis de progressão.';
+
+			// 2. Codifica textos em português para a fonte padrão do PDF.
+			const caracteres = {
+				'á': 225, 'à': 224, 'â': 226, 'ã': 227, 'ä': 228, 'é': 233, 'ê': 234,
+				'í': 237, 'ó': 243, 'ô': 244, 'õ': 245, 'ú': 250, 'ü': 252, 'ç': 231,
+				'Á': 193, 'À': 192, 'Â': 194, 'Ã': 195, 'É': 201, 'Ê': 202, 'Í': 205,
+				'Ó': 211, 'Ô': 212, 'Õ': 213, 'Ú': 218, 'Ü': 220, 'Ç': 199, '–': 150, '—': 151
+			};
+			const textoHex = texto => [...String(texto)].map(caractere => {
+				const codigo = caracteres[caractere] ?? caractere.charCodeAt(0);
+				return (codigo <= 255 ? codigo : 63).toString(16).padStart(2, '0');
+			}).join('').toUpperCase();
+
+			// 3. Define o desenho de textos, bordas suaves e cartões arredondados do PDF.
+			const paginas = [];
+			const primeiraPagina = linhasTabela.slice(0, 10);
+			paginas.push(primeiraPagina);
+			for (let inicio = 10; inicio < linhasTabela.length; inicio += 14) {
+				paginas.push(linhasTabela.slice(inicio, inicio + 14));
+			}
+			const objetosConteudo = [];
+			const corTexto = '0.10 0.16 0.27';
+			const corSecundaria = '0.39 0.45 0.55';			
+			// 4. Monta cada página em A4 paisagem e repete o cabeçalho da tabela.
+			paginas.forEach((linhasPagina, indicePagina) => {
+				const comandos = [];
+				const escrever = (x, y, texto, tamanho = 9, cor = corTexto) => {
+					comandos.push(`BT /F1 ${tamanho} Tf ${cor} rg 1 0 0 1 ${x} ${y} Tm <${textoHex(texto)}> Tj ET`);
+				};
+				const cartao = (x, y, largura, altura) => {
+					const raio = 12;
+					const curva = 0.55228475 * raio;
+					comandos.push(`q 1 1 1 rg 0.89 0.91 0.94 RG 1 w ${x + raio} ${y} m ${x + largura - raio} ${y} l ${x + largura - raio + curva} ${y} ${x + largura} ${y + raio - curva} ${x + largura} ${y + raio} c ${x + largura} ${y + altura - raio} l ${x + largura} ${y + altura - raio + curva} ${x + largura - raio + curva} ${y + altura} ${x + largura - raio} ${y + altura} c ${x + raio} ${y + altura} l ${x + raio - curva} ${y + altura} ${x} ${y + altura - raio + curva} ${x} ${y + altura - raio} c ${x} ${y + raio} l ${x} ${y + raio - curva} ${x + raio - curva} ${y} ${x + raio} ${y} c h B Q`);
+				};
+				comandos.push('q 0.98 0.985 0.99 rg 0 0 842 595 re f Q');
+				escrever(36, 554, titulo, 17);
+				escrever(36, 534, subtitulo, 9, corSecundaria);
+				escrever(710, 554, new Date().toLocaleDateString('pt-BR'), 8, corSecundaria);
+				comandos.push('0.89 0.91 0.94 RG 1 w 36 518 m 806 518 l S');
+
+				// 5. Inclui os três eixos de carreira somente na primeira página.
+				let topoTabela = 480;
+				if (indicePagina === 0) {
+					escrever(36, 496, 'Organograma dos Eixos de Carreira (Y-Model)', 11);
+					const larguraCard = 246;
+					cardsCarreira.slice(0, 3).forEach((card, indice) => {
+						const x = 36 + indice * 262;
+						cartao(x, 397, larguraCard, 82);
+						escrever(x + 13, 459, card.querySelector('h3')?.innerText || '', 9, '0.12 0.25 0.48');
+						const descricao = card.querySelector('p')?.innerText || '';
+						const palavras = descricao.split(/\s+/);
+						let linha = '';
+						let linhaY = 440;
+						palavras.forEach(palavra => {
+							if (`${linha} ${palavra}`.trim().length > 39) {
+								escrever(x + 13, linhaY, linha, 7, corSecundaria);
+								linhaY -= 11;
+								linha = palavra;
+							} else linha = `${linha} ${palavra}`.trim();
+						});
+						if (linha) escrever(x + 13, linhaY, linha, 7, corSecundaria);
+						escrever(x + 13, 407, card.querySelector('strong')?.innerText || '', 7, '0.15 0.39 0.75');
+					});
+					escrever(36, 378, 'Faixas Salariais Estratégicas vs Mercado', 11);
+					topoTabela = 357;
+				} else {
+					escrever(36, 490, 'Faixas Salariais Estratégicas vs Mercado - continuação', 11);
+					topoTabela = 466;
+				}
+
+				// 6. Desenha somente as cinco colunas do relatório e omite a coluna de ações.
+				const colunas = [36, 210, 310, 515, 625, 806];
+				const alturaCabecalho = 25;
+				comandos.push(`q 0.91 0.94 0.98 rg 36 ${topoTabela - alturaCabecalho} 770 ${alturaCabecalho} re f Q`);
+				['Cargo', 'Nível', 'Faixa Salarial', 'Fator vs Mercado', 'Status Estratégico'].forEach((rotulo, indice) => {
+					escrever(colunas[indice] + 8, topoTabela - 17, rotulo, 8, '0.12 0.22 0.39');
+				});
+				linhasPagina.forEach((linha, indiceLinha) => {
+					const yTopo = topoTabela - alturaCabecalho - indiceLinha * 27;
+					const yBase = yTopo - 27;
+					if (indiceLinha % 2 === 1) comandos.push(`q 0.985 0.99 1 rg 36 ${yBase} 770 27 re f Q`);
+					comandos.push(`0.89 0.91 0.94 RG 0.6 w 36 ${yBase} m 806 ${yBase} l S`);
+					linha.slice(0, 5).forEach((valor, indiceColuna) => {
+						const texto = valor.length > 31 ? `${valor.slice(0, 28)}...` : valor;
+						escrever(colunas[indiceColuna] + 8, yBase + 10, texto, 7);
+					});
+				});
+				if (!linhasTabela.length) escrever(44, topoTabela - 43, 'Nenhum cargo cadastrado.', 9, corSecundaria);
+				escrever(36, 22, `Talentify  |  Relatório de Cargos e Salários  |  Página ${indicePagina + 1} de ${paginas.length}`, 7, corSecundaria);
+				objetosConteudo.push(comandos.join('\n'));
+			});
+
+			// 7. Empacota as páginas em um PDF e inicia o download sem abrir janelas ou usar rede.
+			const objetos = ['<< /Type /Catalog /Pages 2 0 R >>'];
+			const idsPagina = objetosConteudo.map((_, indice) => 3 + indice * 2);
+			objetos.push(`<< /Type /Pages /Kids [${idsPagina.map(id => `${id} 0 R`).join(' ')}] /Count ${objetosConteudo.length} >>`);
+			objetosConteudo.forEach((conteudo, indice) => {
+				const idPagina = 3 + indice * 2;
+				objetos.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 ${3 + objetosConteudo.length * 2} 0 R >> >> /Contents ${idPagina + 1} 0 R >>`);
+				objetos.push(`<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`);
+			});
+			objetos.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+			let arquivo = '%PDF-1.4\n';
+			const offsets = [0];
+			objetos.forEach((objeto, indice) => {
+				offsets.push(arquivo.length);
+				arquivo += `${indice + 1} 0 obj\n${objeto}\nendobj\n`;
+			});
+			const inicioXref = arquivo.length;
+			arquivo += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+			offsets.slice(1).forEach(offset => { arquivo += `${String(offset).padStart(10, '0')} 00000 n \n`; });
+			arquivo += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF`;
+			const urlPDF = URL.createObjectURL(new Blob([arquivo], { type: 'application/pdf' }));
+			const link = document.createElement('a');
+			link.href = urlPDF;
+			link.download = 'relatorio-cargos-e-salarios.pdf';
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(urlPDF), 1000);
+		};
+	</script>
+
+</body>
+</html>

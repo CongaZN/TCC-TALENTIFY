@@ -1,0 +1,304 @@
+<!-- Barra compartilhada com navegação principal, perfil e controles da conta. -->
+{% load static %}
+<!-- Carrega o estilo comum da navegação lateral. -->
+<link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=11">
+<!-- Carrega as cores globais escolhidas pelo usuário. -->
+<link rel="stylesheet" href="{% static 'configuracoes/css/global-theme.css' %}?v=3">
+<!-- Aplica o tema salvo assim que este componente é carregado. -->
+<script src="{% static 'configuracoes/js/global-theme.js' %}"></script>
+<!-- Separa a navegação principal do conteúdo de cada página. -->
+<aside class="site-sidebar" aria-label="Navegação principal">
+    <!-- Apresenta a marca e o nome da suíte. -->
+    <div class="site-brand">
+        <!-- Identifica o produto. -->
+        <span class="site-brand-name">Talentify</span>
+        <!-- Informa a categoria da plataforma. -->
+        <span class="site-brand-subtitle">HR STRATEGIC SUITE</span>
+    </div>
+    <!-- Agrupa links para os módulos principais. -->
+    <nav class="site-nav">
+        <!-- Abre o dashboard e marca sua rota como atual. -->
+        <a class="site-nav-item{% if request.resolver_match.url_name == 'main' and not request.resolver_match.namespace %} active{% endif %}" href="{% url 'main' %}"><span class="site-nav-icon">▦</span><span>Dashboard</span></a>
+        <!-- Abre o módulo de vagas e recrutamento. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'vagas' %} active{% endif %}" href="{% url 'vagas:index' %}"><span class="site-nav-icon">♟</span><span>Recrutamento</span></a>
+        <!-- Abre avaliações de desempenho. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'desempenho' %} active{% endif %}" href="{% url 'desempenho:index' %}"><span class="site-nav-icon">◩</span><span>Desempenho</span></a>
+        <!-- Abre a estrutura de cargos e salários. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'cargo_salario' %} active{% endif %}" href="{% url 'cargo_salario:index' %}"><span class="site-nav-icon">▤</span><span>Cargos e Salários</span></a>
+        <!-- Abre o cadastro de departamentos. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'departamento' %} active{% endif %}" href="{% url 'departamento:pagina' %}"><span class="site-nav-icon">▦</span><span>Departamento</span></a>
+        <!-- Abre o diretório da equipe. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'colaboradores' %} active{% endif %}" href="{% url 'colaboradores:index' %}"><span class="site-nav-icon">♙</span><span>Colaboradores</span></a>
+        <!-- Abre as preferências de conta e aparência. -->
+        <a class="site-nav-item{% if request.resolver_match.namespace == 'configuracoes' %} active{% endif %}" href="{% url 'configuracoes:index' %}"><span class="site-nav-icon">⚙</span><span>Configurações</span></a>
+    </nav>
+    <!-- Abre o editor de perfil e resume a conta atual. -->
+    <div class="site-profile" role="button" tabindex="0" aria-label="Editar perfil" data-profile-open>
+        <!-- Mostra a foto ou iniciais do perfil atual. -->
+        {% if sidebar_photo_url %}<img class="site-profile-avatar site-profile-photo" src="{{ sidebar_photo_url }}" alt="Foto de {{ sidebar_name }}">{% else %}<div class="site-profile-avatar">{{ sidebar_initials }}</div>{% endif %}
+        <!-- Apresenta nome e estado da conta conectada. -->
+        <div class="site-profile-copy"><strong data-profile-name>{{ sidebar_name }}</strong><span>Usuário conectado</span></div>
+        <!-- Oferece um botão explícito para abrir as preferências de perfil. -->
+        <button class="site-profile-edit" type="button" aria-label="Editar perfil" title="Editar perfil" data-profile-open>⚙</button>
+    </div>
+</aside>
+<!-- Fundo que cobre a página quando o editor de perfil está aberto. -->
+<div class="profile-editor-backdrop" data-profile-editor hidden>
+    <!-- Diálogo para alterar nome, foto e biografia. -->
+    <section class="profile-editor" role="dialog" aria-modal="true" aria-labelledby="profile-editor-title">
+        <!-- Mantém título do diálogo e botão de fechar juntos. -->
+        <div class="profile-editor-header">
+            <!-- Agrupa elementos relacionados da interface. -->
+            <div><span class="profile-editor-eyebrow">Minha conta</span><h2 id="profile-editor-title">Editar Perfil</h2></div>
+            <!-- Ação interativa disponível na interface. -->
+            <button class="profile-editor-close" type="button" aria-label="Fechar" data-profile-close>×</button>
+        </div>
+        <!-- Envia dados de perfil e arquivo de imagem pelo mesmo formulário. -->
+        <form action="{% url 'perfil:editar' %}" method="post" enctype="multipart/form-data" data-profile-form>
+            <!-- Protege a alteração de perfil contra requisições falsas. -->
+            {% csrf_token %}
+            <!-- Exibe uma prévia da foto ou as iniciais da conta. -->
+            <div class="profile-editor-preview">
+                <!-- Agrupa elementos relacionados da interface. -->
+                <div class="profile-editor-avatar" data-profile-avatar>
+                    <!-- Aplica uma condição na renderização da página. -->
+                    {% if sidebar_photo_url %}<img data-profile-preview src="{{ sidebar_photo_url }}" alt="Pré-visualização da foto de {{ sidebar_name }}">{% else %}<span data-profile-initials>{{ sidebar_initials }}</span>{% endif %}
+                </div>
+            </div>
+            <!-- Agrupa o nome e seu campo de edição. -->
+            <label class="profile-editor-field">Nome
+                <!-- Campo usado para entrada de dados do usuário. -->
+                <input type="text" name="nome" value="{{ sidebar_name }}" required data-profile-name-input>
+            </label>
+            <!-- Agrupa upload de arquivo e alternativa por URL. -->
+            <label class="profile-editor-field">Foto de perfil
+                <!-- Campo usado para entrada de dados do usuário. -->
+                <input type="file" name="foto" accept="image/*" data-profile-file>
+                <!-- Campo usado para entrada de dados do usuário. -->
+                <input type="url" name="foto_url" value="{{ sidebar_profile.foto_url|default:'' }}" placeholder="Ou cole uma URL de imagem" data-profile-url>
+            </label>
+            <!-- Agrupa a biografia editável. -->
+            <label class="profile-editor-field">Bio
+                <!-- Campo para entrada de texto maior. -->
+                <textarea name="bio" rows="3" maxlength="500" placeholder="Conte um pouco sobre você...">{{ sidebar_profile.bio|default:'' }}</textarea>
+            </label>
+            <!-- Reserva espaço para mensagens de falha do salvamento assíncrono. -->
+            <p class="profile-editor-error" data-profile-error hidden></p>
+            <!-- Agrupa ações de cancelar, sair ou salvar. -->
+            <div class="profile-editor-actions">
+                <!-- Ação interativa disponível na interface. -->
+                <button class="profile-editor-cancel" type="button" data-profile-close>Cancelar</button>
+                <!-- Ação interativa disponível na interface. -->
+                <button class="profile-editor-logout" type="submit" form="logout-form">Sair</button>
+                <!-- Ação interativa disponível na interface. -->
+                <button class="profile-editor-save" type="submit">Salvar Alterações</button>
+            </div>
+        </form>
+        <!-- Agrupa campos e ações de envio de dados. -->
+        <form id="logout-form" action="{% url 'logout' %}" method="post">{% csrf_token %}</form>
+    </section>
+</div>
+<!-- Bloco de JavaScript executado pela página. -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Endpoints que registram atividade e encerramento de uma aba.
+    const heartbeatUrl = '{% url "presence_heartbeat" %}';
+    const disconnectUrl = '{% url "presence_disconnect" %}';
+    // Reutiliza o token CSRF do formulário de saída quando disponível.
+    const csrfToken = document.querySelector('#logout-form input[name="csrfmiddlewaretoken"]')?.value;
+
+    // Identifica esta aba separadamente das demais janelas da mesma conta.
+    let presenceTabId;
+    // Tenta manter o identificador entre recargas dentro da mesma aba.
+    try {
+        presenceTabId = sessionStorage.getItem('talentify-presence-tab');
+        if (!presenceTabId) {
+            presenceTabId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            sessionStorage.setItem('talentify-presence-tab', presenceTabId);
+        }
+    } catch {
+        presenceTabId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    // Envia um sinal de presença ou desconexão para o servidor.
+    function sendPresence(url, keepalive) {
+        // Faz POST com cookie de sessão e permite concluir o envio ao fechar a página.
+        fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: Boolean(keepalive),
+            body: new URLSearchParams({tab_id: presenceTabId}),
+            headers: csrfToken ? {'X-CSRFToken': csrfToken} : {}
+        }).catch(() => {});
+    }
+
+    // Registra presença logo após carregar o componente.
+    sendPresence(heartbeatUrl, false);
+    // Atualiza o sinal periodicamente para que ele não expire no servidor.
+    const heartbeatTimer = window.setInterval(() => sendPresence(heartbeatUrl, false), 5000);
+    // Encerra o timer e remove o sinal quando a aba deixa a página.
+    window.addEventListener('pagehide', () => {
+        window.clearInterval(heartbeatTimer);
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(disconnectUrl, new URLSearchParams({tab_id: presenceTabId}));
+        } else {
+            sendPresence(disconnectUrl, true);
+        }
+    });
+
+    // Localiza filtro de período e ações de exportação disponíveis na tela.
+    const periodFilter = document.getElementById('period-filter');
+    const exportButtons = document.querySelectorAll('[data-export-report]');
+
+    // Só converte filtro em ano se houver seletor e a opção tiver formato anual.
+    if (periodFilter) {
+        periodFilter.addEventListener('change', function () {
+            const selectedYear = this.value.match(/^\d{4}$/);
+            if (selectedYear) {
+                if (document.querySelector('.job-card')) {
+                    return;
+                }
+                const url = new URL(window.location.href);
+                url.searchParams.set('ano', selectedYear[0]);
+                window.location.href = url.toString();
+            }
+        });
+    }
+
+    // Ativa a exportação local para botões compatíveis em cada página.
+    exportButtons.forEach(function (exportButton) {
+        exportButton.addEventListener('click', function () {
+            // Pergunta se a pessoa prefere exportação de texto tabular ou impressão PDF.
+            const choice = window.prompt('Escolha uma opção:\n1 - Baixar dados (CSV/TXT)\n2 - Exportar como PDF');
+            if (choice === '2') {
+                window.print();
+                return;
+            }
+            if (choice !== '1') {
+                return;
+            }
+
+            const employeeRows = [...document.querySelectorAll('.employee-row')];
+            const employeeDirectory = document.querySelector('.colaboradores-page');
+            const table = document.querySelector('main table');
+            const isCsv = Boolean(employeeDirectory || table);
+            let content;
+
+            if (employeeDirectory) {
+                const lines = [['Nome', 'E-mail', 'Cargo', 'Telefone', 'Status']];
+                employeeRows.filter(row => !row.hidden).forEach(row => {
+                    const values = row.querySelectorAll('.employee-identity strong, .employee-identity span, .employee-detail strong, .status');
+                    lines.push([...values].map(value => value.textContent.trim()));
+                });
+                content = lines.map(line => line.map(value => `"${value.replace(/"/g, '""')}"`).join(';')).join('\n');
+            } else if (table) {
+                content = [...table.rows].map(row => [...row.cells].map(cell => `"${cell.textContent.trim().replace(/"/g, '""')}"`).join(';')).join('\n');
+            } else {
+                content = document.querySelector('main').innerText.trim();
+            }
+
+            // Escolhe extensão e tipo MIME de acordo com o conteúdo montado.
+            const extension = isCsv ? 'csv' : 'txt';
+            const mimeType = isCsv ? 'text/csv;charset=utf-8;' : 'text/plain;charset=utf-8;';
+            const blob = new Blob(['\ufeff', content], { type: mimeType });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `relatorio-talentify.${extension}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        });
+    });
+
+    // Localiza o diálogo e os campos de edição do perfil.
+    const editor = document.querySelector('[data-profile-editor]');
+    const form = document.querySelector('[data-profile-form]');
+    const avatarContainer = document.querySelector('[data-profile-avatar]');
+    const nameInput = document.querySelector('[data-profile-name-input]');
+    const fileInput = document.querySelector('[data-profile-file]');
+    const urlInput = document.querySelector('[data-profile-url]');
+    const error = document.querySelector('[data-profile-error]');
+
+    // Mostra o diálogo para permitir alterações de perfil.
+    function openProfileEditor() {
+        if (editor) editor.hidden = false;
+    }
+
+    // Esconde o diálogo e limpa mensagens anteriores.
+    function closeProfileEditor() {
+        if (editor) editor.hidden = true;
+        if (error) error.hidden = true;
+    }
+
+    // Permite abrir o editor por clique ou teclado em qualquer gatilho do perfil.
+    document.querySelectorAll('[data-profile-open]').forEach(function (element) {
+        element.addEventListener('click', openProfileEditor);
+        element.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') openProfileEditor();
+        });
+    });
+    // Liga os botões de cancelar e fechar ao mesmo comportamento.
+    document.querySelectorAll('[data-profile-close]').forEach(function (element) {
+        element.addEventListener('click', closeProfileEditor);
+    });
+
+    // Atualiza a prévia visual da imagem sem enviar o formulário.
+    function showPreview(source) {
+        if (!source || !avatarContainer) return;
+        avatarContainer.innerHTML = '';
+        const image = document.createElement('img');
+        image.dataset.profilePreview = '';
+        image.src = source;
+        image.alt = 'Pré-visualização da foto';
+        avatarContainer.appendChild(image);
+    }
+
+    // Mostra uma prévia local quando um arquivo novo é selecionado.
+    if (fileInput) fileInput.addEventListener('change', function () {
+        const file = fileInput.files[0];
+        if (file) showPreview(URL.createObjectURL(file));
+    });
+    // Atualiza a prévia pela URL apenas quando nenhum arquivo foi escolhido.
+    if (urlInput) urlInput.addEventListener('input', function () {
+        if (!fileInput.files.length) showPreview(urlInput.value.trim());
+    });
+
+    // Salva alterações sem recarregar e atualiza o resumo da conta na barra lateral.
+    if (form) form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        // Envia campos e arquivo no formato multipart e identifica o pedido como AJAX.
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: {'X-Requested-With': 'XMLHttpRequest'} });
+        // Lê os dados atualizados ou a mensagem de falha devolvida pela view.
+        const data = await response.json();
+        if (!response.ok) {
+            error.textContent = data.error || 'Não foi possível salvar as alterações.';
+            error.hidden = false;
+            return;
+        }
+        document.querySelectorAll('[data-profile-name]').forEach(function (element) { element.textContent = data.nome; });
+        const avatar = document.querySelector('.site-profile-avatar');
+        if (data.foto_url) {
+            if (avatar.tagName === 'IMG') avatar.src = data.foto_url;
+            else {
+                const newAvatar = document.createElement('img');
+                newAvatar.className = 'site-profile-avatar site-profile-photo';
+                newAvatar.src = data.foto_url;
+                newAvatar.alt = 'Foto de ' + data.nome;
+                avatar.replaceWith(newAvatar);
+            }
+        } else if (avatar.tagName === 'IMG') {
+            const newAvatar = document.createElement('div');
+            newAvatar.className = 'site-profile-avatar';
+            newAvatar.textContent = data.iniciais;
+            avatar.replaceWith(newAvatar);
+        } else avatar.textContent = data.iniciais;
+        closeProfileEditor();
+    });
+});
+</script>
+        closeProfileEditor();
+    });
+});
+</script>

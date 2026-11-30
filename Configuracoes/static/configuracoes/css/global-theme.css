@@ -1,0 +1,302 @@
+/* Define cores globais usadas por componentes quando o tema escuro está ativo. */
+html[data-app-theme="dark"] {
+    --global-bg: #0f172a;
+    --global-card: #1e293b;
+    --global-text: #f8fafc;
+    --global-muted: #b8c4d6;
+    --global-border: #3b4b63;
+}
+
+/* Aplica o fundo e a cor de texto escuros ao documento inteiro. */
+html[data-app-theme="dark"] body {
+    background: var(--global-bg) !important;
+    color: var(--global-text) !important;
+}
+
+html[data-app-theme="dark"] .app-shell,
+html[data-app-theme="dark"] .main-content,
+html[data-app-theme="dark"] main,
+html[data-app-theme="dark"] section,
+html[data-app-theme="dark"] article,
+html[data-app-theme="dark"] .panel,
+html[data-app-theme="dark"] .metric-card,
+html[data-app-theme="dark"] .activity-panel,
+html[data-app-theme="dark"] .department-panel,
+html[data-app-theme="dark"] .chart-panel,
+html[data-app-theme="dark"] .table-container,
+html[data-app-theme="dark"] .content-card,
+/* Mantém painéis e áreas de conteúdo em superfícies escuras consistentes. */
+html[data-app-theme="dark"] .form-card {
+    background-color: var(--global-card) !important;
+    color: var(--global-text) !important;
+    border-color: var(--global-border) !important;
+}
+
+/* Ajusta a barra lateral para combinar com as superfícies do tema escuro. */
+html[data-app-theme="dark"] .site-sidebar {
+    background: var(--global-card) !important;
+    border-color: var(--global-border) !important;
+}
+
+html[data-app-theme="dark"] h1,
+html[data-app-theme="dark"] h2,
+html[data-app-theme="dark"] h3,
+html[data-app-theme="dark"] h4,
+html[data-app-theme="dark"] strong,
+html[data-app-theme="dark"] label,
+html[data-app-theme="dark"] td,
+html[data-app-theme="dark"] th,
+/* Mantém texto principal e rótulos legíveis no tema escuro. */
+html[data-app-theme="dark"] p {
+    color: var(--global-text);
+}
+
+html[data-app-theme="dark"] span,
+html[data-app-theme="dark"] small,
+html[data-app-theme="dark"] .metric-label,
+/* Usa uma cor mais suave para textos secundários no tema escuro. */
+html[data-app-theme="dark"] .page-header p {
+    color: var(--global-muted);
+}
+
+html[data-app-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-app-theme="dark"] select,
+/* Ajusta fundo, texto e borda dos campos de entrada no tema escuro. */
+html[data-app-theme="dark"] textarea {
+    color: var(--global-text) !important;
+    background: #243147 !important;
+    border-color: var(--global-border) !important;
+}
+
+html[data-app-theme="dark"] button,
+html[data-app-theme="dark"] button span,
+html[data-app-theme="dark"] select,
+/* Garante contraste nos controles nativos e suas opções. */
+html[data-app-theme="dark"] select option {
+    color: var(--global-text) !important;
+}
+
+html[data-app-theme="dark"] button,
+/* Evita seleção de texto acidental em controles do tema escuro. */
+html[data-app-theme="dark"] select {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Pede ao navegador paleta nativa escura para menus de seleção. */
+html[data-app-theme="dark"] select {
+    color-scheme: dark;
+}
+
+/* Remove contorno de mouse quando não há foco de teclado visível. */
+html[data-app-theme="dark"] button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+html[data-app-theme="dark"] .period-control,
+html[data-app-theme="dark"] .period-button,
+html[data-app-theme="dark"] .filter-panel .search-box,
+html[data-app-theme="dark"] .filter-panel select,
+html[data-app-theme="dark"] .details-button,
+html[data-app-theme="dark"] .secondary-button,
+/* Harmoniza filtros e botões secundários com o tema escuro. */
+html[data-app-theme="dark"] .colaboradores-page .search-button {
+    background: #2a3952 !important;
+    border-color: #465a78 !important;
+}
+
+html[data-app-theme="dark"] .period-control select,
+/* Mantém seletor de filtros transparente sobre a superfície do tema. */
+html[data-app-theme="dark"] .filter-panel select {
+    background: transparent !important;
+}
+
+html[data-app-theme="dark"] .period-control select option,
+html[data-app-theme="dark"] .filter-panel select option,
+/* Torna as opções do menu legíveis no tema escuro. */
+html[data-app-theme="dark"] select option {
+    color: #f8fafc !important;
+    background: #243147 !important;
+}
+
+html[data-app-theme="dark"] .period-button,
+html[data-app-theme="dark"] .colaboradores-page .search-button,
+/* Mantém rótulos de ações secundárias visíveis no fundo escuro. */
+html[data-app-theme="dark"] .secondary-button {
+    color: var(--global-text) !important;
+}
+
+html[data-app-theme="dark"] .export-button,
+html[data-app-theme="dark"] .add-button,
+html[data-app-theme="dark"] .new-job-button,
+/* Preserva contraste alto em ações principais do tema escuro. */
+html[data-app-theme="dark"] .primary-button {
+    background: #5146ed !important;
+    border-color: #655cf0 !important;
+    color: #ffffff !important;
+}
+
+html[data-app-theme="dark"] .panel,
+html[data-app-theme="dark"] .empty-state,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .activity-panel. */
+html[data-app-theme="dark"] .activity-panel {
+    background: #202d43 !important;
+    border-color: #465a78 !important;
+    box-shadow: 0 10px 28px rgba(4, 10, 22, 0.28) !important;
+}
+
+html[data-app-theme="dark"] .metric-value,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .colaboradores-page .metric-card strong. */
+html[data-app-theme="dark"] .colaboradores-page .metric-card strong {
+    color: #f8fafc !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .colaboradores-page .metric-card strong.positive-text. */
+html[data-app-theme="dark"] .colaboradores-page .metric-card strong.positive-text {
+    color: #34d399 !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .candidate-modal .secondary-button. */
+html[data-app-theme="dark"] .candidate-modal .secondary-button {
+    color: #17213a !important;
+    background: #ffffff !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .candidate-modal .primary-button. */
+html[data-app-theme="dark"] .candidate-modal .primary-button {
+    color: #ffffff !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .candidate-modal .reject-button. */
+html[data-app-theme="dark"] .candidate-modal .reject-button {
+    color: #b42318 !important;
+}
+
+html[data-app-theme="dark"] .performance-actions form button,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .delete-job-button. */
+html[data-app-theme="dark"] .delete-job-button {
+    color: #ffe4e6 !important;
+    background: #351923 !important;
+    border: 1px solid #713044 !important;
+    border-radius: 8px !important;
+}
+
+html[data-app-theme="dark"] .performance-actions form button:hover,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .delete-job-button:hover. */
+html[data-app-theme="dark"] .delete-job-button:hover {
+    color: #ffffff !important;
+    background: #542536 !important;
+    border-color: #fb7185 !important;
+}
+
+html[data-app-theme="dark"] table,
+html[data-app-theme="dark"] tr,
+html[data-app-theme="dark"] td,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] th. */
+html[data-app-theme="dark"] th {
+    border-color: var(--global-border) !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .site-nav-item:hover. */
+html[data-app-theme="dark"] .site-nav-item:hover {
+    color: var(--global-text) !important;
+    background: #29384e !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .site-nav-item.active. */
+html[data-app-theme="dark"] .site-nav-item.active {
+    color: var(--global-text) !important;
+    background: #29384e !important;
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .site-profile. */
+html[data-app-theme="dark"] .site-profile {
+    border-color: var(--global-border) !important;
+    text-decoration: none !important;   
+}
+
+html[data-app-theme="dark"] .site-profile-copy strong,
+/* Regra de estilo aplicada ao seletor: html[data-app-theme="dark"] .site-profile-copy span. */
+html[data-app-theme="dark"] .site-profile-copy span {
+    color: var(--global-text);
+    text-decoration: none !important;
+}
+
+/* Define uma paleta de contraste máximo para facilitar a leitura. */
+html[data-app-contrast="high"] {
+    --global-bg: #000000;
+    --global-card: #000000;
+    --global-text: #ffffff;
+    --global-muted: #ffea00;
+    --global-border: #ffffff;
+}
+
+/* Aplica fundo preto e texto claro ao documento no modo de alto contraste. */
+html[data-app-contrast="high"] body {
+    background: var(--global-bg) !important;
+    color: var(--global-text) !important;
+}
+
+html[data-app-contrast="high"] .app-shell,
+html[data-app-contrast="high"] .main-content,
+html[data-app-contrast="high"] main,
+html[data-app-contrast="high"] section,
+html[data-app-contrast="high"] article,
+html[data-app-contrast="high"] .panel,
+html[data-app-contrast="high"] .metric-card,
+html[data-app-contrast="high"] .activity-panel,
+html[data-app-contrast="high"] .department-panel,
+html[data-app-contrast="high"] .chart-panel,
+html[data-app-contrast="high"] .table-container,
+html[data-app-contrast="high"] .content-card,
+html[data-app-contrast="high"] .form-card,
+/* Mantém painéis e navegação com superfícies e bordas bem definidas. */
+html[data-app-contrast="high"] .site-sidebar {
+    background-color: var(--global-card) !important;
+    color: var(--global-text) !important;
+    border-color: var(--global-border) !important;
+}
+
+html[data-app-contrast="high"] h1,
+html[data-app-contrast="high"] h2,
+html[data-app-contrast="high"] h3,
+html[data-app-contrast="high"] h4,
+html[data-app-contrast="high"] strong,
+html[data-app-contrast="high"] label,
+html[data-app-contrast="high"] td,
+html[data-app-contrast="high"] th,
+/* Reforça contraste de títulos e conteúdo textual. */
+html[data-app-contrast="high"] p {
+    color: var(--global-text) !important;
+}
+
+html[data-app-contrast="high"] span,
+html[data-app-contrast="high"] small,
+html[data-app-contrast="high"] .metric-label,
+/* Usa cor de destaque para textos auxiliares no modo de alto contraste. */
+html[data-app-contrast="high"] .page-header p {
+    color: var(--global-muted) !important;
+}
+
+html[data-app-contrast="high"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-app-contrast="high"] select,
+/* Aumenta contraste dos campos editáveis e de suas bordas. */
+html[data-app-contrast="high"] textarea {
+    color: var(--global-text) !important;
+    background: #000000 !important;
+    border: 2px solid var(--global-border) !important;
+}
+
+html[data-app-contrast="high"] .panel,
+html[data-app-contrast="high"] section,
+/* Reforça contornos de cartões e áreas para separá-los visualmente. */
+html[data-app-contrast="high"] article {
+    border-width: 2px !important;
+}
+
+/* Define escala compacta de fonte em todas as telas compatíveis. */
+html[data-app-fontsize="P"] { font-size: 14px; }
+/* Define escala média padrão de fonte. */
+html[data-app-fontsize="M"] { font-size: 16px; }
+/* Define escala ampliada para leitura com texto maior. */
+html[data-app-fontsize="G"] { font-size: 18px; }

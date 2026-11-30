@@ -1,0 +1,824 @@
+/* Centraliza cores, raios e sombra usados pelos controles desta tela. */
+:root {
+  --primary: #5146ed;
+  --primary-light: #f0eeff;
+  --primary-hover: #4135d4;
+  --bg-main: #f4f6fa;
+  --bg-card: #ffffff;
+  --text-dark: #17213a;
+  --text-muted: #8b9bb5;
+  --border-color: #e2e8f0;
+  --success-bg: #e6f4ea;
+  --success-text: #1e7e34;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+/* Substitui os tokens visuais quando a preferência escura está ativa. */
+body.dark-mode {
+  --bg-main: #0f172a;
+  --bg-card: #1e293b;
+  --text-dark: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --primary-light: rgba(81, 70, 237, 0.2);
+  --success-bg: rgba(30, 126, 52, 0.2);
+  --success-text: #4ade80;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Escurece o trilho dos switches desativados no tema escuro. */
+body.dark-mode .toggle {
+  background: #334155;
+}
+
+/* Ajusta o avatar da conta para a superfície escura. */
+body.dark-mode .account-avatar {
+  background: #334155;
+  color: var(--text-dark);
+}
+
+/* Mantém o resumo de notificações legível no tema escuro. */
+body.dark-mode .notification-summary {
+  background: rgba(30, 126, 52, 0.1);
+  border-color: rgba(30, 126, 52, 0.3);
+}
+
+/* Ajusta a borda do estado de conta para o tema escuro. */
+body.dark-mode .header-status {
+  border-color: rgba(30, 126, 52, 0.3);
+}
+
+/* Substitui tokens por pares de alto contraste para leitura reforçada. */
+body.high-contrast {
+  --bg-main: #000000;
+  --bg-card: #000000;
+  --text-dark: #ffffff;
+  --text-muted: #facc15;
+  --border-color: #ffffff;
+  --primary: #facc15;
+  --primary-light: #1a1a1a;
+  --success-bg: #000000;
+  --success-text: #ffffff;
+}
+
+body.high-contrast .panel,
+body.high-contrast .saved-config,
+body.high-contrast .header-status,
+/* Reforça bordas dos painéis no modo de alto contraste. */
+body.high-contrast .notification-summary {
+  border-width: 2px;
+  border-color: #ffffff !important;
+}
+
+/* Aplica a escala compacta de texto escolhida pela pessoa. */
+body.font-pequeno {
+  font-size: 13px;
+}
+
+/* Aplica a escala padrão de texto. */
+body.font-medio {
+  font-size: 16px;
+}
+
+/* Aplica a escala ampliada para leitura. */
+body.font-grande {
+  font-size: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Define o fundo, a fonte e o ritmo de leitura da página. */
+body {
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text-dark);
+  font-family: "Manrope", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Coloca navegação lateral e conteúdo em uma estrutura completa. */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Compensa a navegação fixa e define margens da área principal. */
+.main-content {
+  flex: 1;
+  max-width: calc(100% - 260px);
+  margin-left: 260px;
+  padding: 36px 40px 48px;
+}
+
+/* Alinha título e estado da conta no topo da tela. */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.eyebrow,
+/* Regra de estilo aplicada ao seletor: .section-kicker. */
+.section-kicker {
+  display: block;
+  color: var(--primary);
+  font-size: 0.68em;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+/* Define a hierarquia do título da página. */
+.page-header h1 {
+  margin: 5px 0 3px;
+  font-size: 1.75em;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Mantém a orientação abaixo do título em cor secundária. */
+.page-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+/* Mostra a qual conta as preferências serão associadas. */
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #d7eee0;
+  border-radius: var(--radius-sm);
+  color: var(--success-text);
+  background: var(--success-bg);
+  font-size: 0.78em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Marca visualmente o estado da conta no cabeçalho. */
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #36a269;
+}
+
+/* Organiza possíveis seções de configurações em abas. */
+.settings-tabs {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Formata uma opção de navegação entre seções. */
+.settings-tab {
+  position: relative;
+  padding: 0 2px 13px;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Destaca a seção atualmente selecionada. */
+.settings-tab.active {
+  color: var(--primary);
+}
+
+/* Desenha uma linha sob a aba ativa para indicar seleção. */
+.settings-tab.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--primary);
+  content: "";
+}
+
+/* Distribui painéis de configuração em colunas adaptáveis. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Empilha painéis e mantém espaçamento entre eles. */
+.settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Define superfície, borda e sombra dos painéis de preferências. */
+.panel {
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Alinha título e ícone de cada grupo de configurações. */
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+/* Mantém títulos de painéis em hierarquia intermediária. */
+.panel-heading h2 {
+  margin: 5px 0 4px;
+  font-size: 1em;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Diferencia orientações do título do painel. */
+.panel-heading p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+/* Centraliza o ícone decorativo da seção. */
+.panel-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--primary-light);
+  font-size: 1.1em;
+}
+
+/* Empilha as linhas de preferências dentro do painel. */
+.preference-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Alinha descrição e controle de cada preferência. */
+.preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 17px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Regra de estilo aplicada ao seletor: .preference-copy. */
+.preference-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Destaca o nome de cada preferência. */
+.preference-copy strong {
+  font-size: 0.87em;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* Mantém a descrição da preferência em tom secundário. */
+.preference-copy span {
+  color: var(--text-muted);
+  font-size: 0.76em;
+}
+
+.preference-copy label,
+/* Dá hierarquia aos nomes de campos e grupos de fonte. */
+.font-choice legend {
+  color: var(--text-dark);
+  font-size: 0.87em;
+  font-weight: 700;
+}
+
+/* Empilha painéis e ações que pertencem ao mesmo salvamento. */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Alinha as opções de fonte ao lado da instrução do grupo. */
+.font-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 24px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 17px 0;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Coloca o título do grupo na primeira linha da grade. */
+.font-choice legend {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+}
+
+/* Coloca a orientação abaixo do título do grupo. */
+.font-choice > span {
+  grid-column: 1;
+  grid-row: 2;
+  color: var(--text-muted);
+  font-size: 0.76em;
+}
+
+/* Organiza os controles de tamanho de fonte em opções compactas. */
+.font-options {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Regra de estilo aplicada ao seletor: .font-option. */
+.font-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
+/* Regra de estilo aplicada ao seletor: .font-option input. */
+.font-option input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle-form. */
+.toggle-form {
+  margin: 0;
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle. */
+.toggle {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border: none;
+  border-radius: 20px;
+  background: #dbe2ec;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle span. */
+.toggle span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(23, 33, 58, 0.2);
+  transition: transform 0.2s ease;
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle.is-on. */
+.toggle.is-on {
+  justify-content: flex-end;
+  background: var(--primary);
+}
+
+/* Regra de estilo aplicada ao seletor: .notification-summary. */
+.notification-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #d7eee0;
+  border-radius: var(--radius-sm);
+  background: #f7fcf8;
+}
+
+/* Regra de estilo aplicada ao seletor: .summary-icon. */
+.summary-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--success-text);
+  background: var(--success-bg);
+  font-weight: 800;
+}
+
+/* Regra de estilo aplicada ao seletor: .notification-summary div:last-child. */
+.notification-summary div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Regra de estilo aplicada ao seletor: .notification-summary strong. */
+.notification-summary strong {
+  font-size: 0.8em;
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .notification-summary span. */
+.notification-summary span {
+  color: var(--text-muted);
+  font-size: 0.74em;
+}
+
+/* Regra de estilo aplicada ao seletor: .account-card. */
+.account-card {
+  padding: 24px;
+}
+
+/* Regra de estilo aplicada ao seletor: .account-avatar. */
+.account-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-dark);
+  background: #cbd5e1;
+  font-size: 1em;
+  font-weight: 800;
+}
+
+/* Regra de estilo aplicada ao seletor: .account-card h2. */
+.account-card h2 {
+  margin: 5px 0 0;
+  font-size: 1.05em;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .account-card > p. */
+.account-card > p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+/* Regra de estilo aplicada ao seletor: .account-divider. */
+.account-divider {
+  margin: 20px 0 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Regra de estilo aplicada ao seletor: .account-detail. */
+.account-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  font-size: 0.76em;
+}
+
+/* Regra de estilo aplicada ao seletor: .account-detail span. */
+.account-detail span {
+  color: var(--text-muted);
+}
+
+/* Regra de estilo aplicada ao seletor: .account-detail strong. */
+.account-detail strong {
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .active-label. */
+.active-label {
+  color: var(--success-text);
+}
+
+/* Regra de estilo aplicada ao seletor: .compact-heading. */
+.compact-heading {
+  margin-bottom: 18px;
+}
+
+/* Regra de estilo aplicada ao seletor: .saved-configs. */
+.saved-configs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Regra de estilo aplicada ao seletor: .saved-config. */
+.saved-config {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+/* Regra de estilo aplicada ao seletor: .config-key. */
+.config-key {
+  color: var(--text-muted);
+  font-size: 0.7em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Regra de estilo aplicada ao seletor: .saved-config strong. */
+.saved-config strong {
+  overflow-wrap: anywhere;
+  font-size: 0.8em;
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-state. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 20px 8px;
+  text-align: center;
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-icon. */
+.empty-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 5px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--primary-light);
+  font-size: 1.2em;
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-state strong. */
+.empty-state strong {
+  font-size: 0.8em;
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: .empty-state > span:last-child. */
+.empty-state > span:last-child {
+  color: var(--text-muted);
+  font-size: 0.72em;
+}
+
+/* Regra de estilo aplicada ao seletor: @media (max-width: 850px). */
+@media (max-width: 850px) {
+  /* Regra de estilo aplicada ao seletor: .settings-layout. */
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  /* Regra de estilo aplicada ao seletor: .side-column. */
+  .side-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Regra de estilo aplicada ao seletor: @media (max-width: 560px). */
+@media (max-width: 560px) {
+  /* Regra de estilo aplicada ao seletor: .main-content. */
+  .main-content {
+    max-width: none;
+    margin-left: 0;
+    padding: 24px 14px 36px;
+  }
+  /* Regra de estilo aplicada ao seletor: .page-header. */
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  /* Regra de estilo aplicada ao seletor: .header-status. */
+  .header-status {
+    align-self: stretch;
+    justify-content: center;
+  }
+  /* Regra de estilo aplicada ao seletor: .settings-tabs. */
+  .settings-tabs {
+    gap: 20px;
+    overflow-x: auto;
+  }
+  /* Regra de estilo aplicada ao seletor: .settings-tab. */
+  .settings-tab {
+    flex: 0 0 auto;
+  }
+  /* Regra de estilo aplicada ao seletor: .panel. */
+  .panel {
+    padding: 20px 16px;
+  }
+  /* Regra de estilo aplicada ao seletor: .side-column. */
+  .side-column {
+    display: flex;
+  }
+  /* Regra de estilo aplicada ao seletor: .font-choice. */
+  .font-choice {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .font-choice legend,
+  .font-choice > span,
+  /* Regra de estilo aplicada ao seletor: .font-options. */
+  .font-options {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  /* Regra de estilo aplicada ao seletor: .font-options. */
+  .font-options {
+    justify-content: flex-start;
+    margin-top: 9px;
+  }
+}	
+
+/* Regra de estilo aplicada ao seletor: .switch. */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* Esconde o quadradinho padrão do HTML */
+/* Regra de estilo aplicada ao seletor: .switch input. */
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Trilho da chave toggle */
+/* Regra de estilo aplicada ao seletor: .slider. */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #cbd5e1;
+  transition: 0.3s;
+}
+
+/* Regra de estilo aplicada ao seletor: .slider.round. */
+.slider.round {
+  border-radius: 24px;
+}
+
+/* Bolinha da chave toggle */
+/* Regra de estilo aplicada ao seletor: .slider:before. */
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: 0.3s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Estado Ativo (Checked) */
+/* Regra de estilo aplicada ao seletor: input:checked + .slider. */
+input:checked + .slider {
+  background-color: var(--primary);
+}
+
+/* Regra de estilo aplicada ao seletor: input:checked + .slider:before. */
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+/* Suporte ao Modo Escuro nos Switches */
+/* Regra de estilo aplicada ao seletor: body.dark-mode .slider. */
+body.dark-mode .slider {
+  background-color: #334155;
+}
+
+/* --- FORMATAÇÃO DO TAMANHO DA FONTE --- */
+/* Regra de estilo aplicada ao seletor: .radio-group. */
+.radio-group {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Regra de estilo aplicada ao seletor: .radio-group label. */
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.85em;
+  color: var(--text-dark);
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Regra de estilo aplicada ao seletor: .radio-group input[type="radio"]. */
+.radio-group input[type="radio"] {
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+/* Os atributos aplicados pelo template controlam o tema da página. */
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"]. */
+html[data-theme="dark"] {
+  --bg-main: #0f172a;
+  --bg-card: #1e293b;
+  --text-dark: #a5a5a5;
+  --text-muted: #a3acb8;
+  --border-color: #475569;
+  --primary-light: rgba(81, 70, 237, 0.25);
+  --success-bg: rgba(30, 126, 52, 0.2);
+  --success-text: #86efac;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] body,
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .site-sidebar. */
+html[data-theme="dark"] .site-sidebar {
+  background: var(--bg-main);
+  color: var(--text-dark);
+}
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .config-editor,
+html[data-theme="dark"] .saved-config,
+html[data-theme="dark"] .form-field input,
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .font-option. */
+html[data-theme="dark"] .font-option {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-dark);
+}
+
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .site-sidebar. */
+html[data-theme="dark"] .site-sidebar { border-color: var(--border-color); }
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .site-nav-item:hover. */
+html[data-theme="dark"] .site-nav-item:hover { color: var(--text-dark); background: #26344a; }
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .site-profile. */
+html[data-theme="dark"] .site-profile { border-color: var(--border-color); text-decoration: none;}
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .account-avatar. */
+html[data-theme="dark"] .account-avatar { background: #334155; color: var(--text-dark); }
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .notification-summary. */
+html[data-theme="dark"] .notification-summary { background: rgba(30, 126, 52, 0.12); border-color: #386b4b; }
+/* Regra de estilo aplicada ao seletor: html[data-theme="dark"] .header-status. */
+html[data-theme="dark"] .header-status { border-color: #386b4b; }
+
+/* Regra de estilo aplicada ao seletor: .toggle-control input[type="checkbox"]. */
+.toggle-control input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle-control input[type="checkbox"]:focus-visible + .toggle. */
+.toggle-control input[type="checkbox"]:focus-visible + .toggle {
+  outline: 3px solid var(--primary-light);
+  outline-offset: 3px;
+}
+
+/* Regra de estilo aplicada ao seletor: .toggle-control input[type="checkbox"]:checked + .toggle. */
+.toggle-control input[type="checkbox"]:checked + .toggle {
+  justify-content: flex-end;
+  background: var(--primary);
+}
+

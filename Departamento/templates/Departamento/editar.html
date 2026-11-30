@@ -1,0 +1,89 @@
+<!-- Ativa a busca de arquivos CSS e JavaScript pela pasta static do projeto. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-BR">
+<head>
+    <!-- Define a codificação para exibir corretamente caracteres acentuados. -->
+    <meta charset="UTF-8">
+    <!-- Faz a página ajustar sua largura à tela do dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Identifica a edição na aba do navegador. -->
+    <title>Editar Departamento | Talentify</title>
+    <!-- Reutiliza a navegação lateral compartilhada pelo sistema. -->
+    <link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}">
+    <!-- Reutiliza cores e configurações visuais globais. -->
+    <link rel="stylesheet" href="{% static 'configuracoes/css/global-theme.css' %}">
+    <!-- Carrega regras do formulário e versão da folha estática. -->
+    <link rel="stylesheet" href="{% static 'departamento/css/departamentos.css' %}?v=4">
+    <!-- Aplica o tema depois de o documento ser analisado. -->
+    <script src="{% static 'configuracoes/js/global-theme.js' %}" defer></script>
+    <!-- Carrega interações comuns ao app de departamentos. -->
+    <script src="{% static 'departamento/js/departamentos.js' %}?v=2" defer></script>
+</head>
+<body>
+    <!-- Agrupa navegação e conteúdo da página. -->
+    <div class="app-shell">
+        <!-- Insere a barra lateral compartilhada entre páginas. -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- Marca o conteúdo principal como página de edição. -->
+        <main class="main-content department-page department-create-page">
+            <!-- Explica a tarefa antes de mostrar os campos. -->
+            <header class="create-page-header">
+                <!-- Nomeia a ação que será realizada. -->
+                <h1>Editar departamento</h1>
+                <!-- Informa que os campos alteram dados da área existente. -->
+                <p>Atualize as informações da área na estrutura organizacional.</p>
+            </header>
+
+            <!-- Associa o painel ao seu título para navegação assistiva. -->
+            <section class="department-form-panel" aria-labelledby="department-form-title">
+                <!-- Agrupa o ícone e a explicação do formulário. -->
+                <div class="department-form-heading">
+                    <!-- Decora o título sem duplicar informação para leitores de tela. -->
+                    <span class="form-icon" aria-hidden="true">✎</span>
+                    <div>
+                        <!-- Nomeia o conjunto de dados do departamento. -->
+                        <h2 id="department-form-title">Informações do departamento</h2>
+                        <!-- Orienta sobre o objetivo de alterar os campos. -->
+                        <p>Edite os dados básicos desta área.</p>
+                    </div>
+                </div>
+
+                <!-- Envia os campos à view de edição do registro atual. -->
+                <form action="{% url 'departamento:editar' departamento.pk %}" method="post">
+                    <!-- Protege o envio contra requisições falsas. -->
+                    {% csrf_token %}
+                    <!-- Mostra uma mensagem de validação quando a view envia erro. -->
+                    {% if erro %}<p class="form-error" role="alert">{{ erro }}</p>{% endif %}
+                    <!-- Agrupa os campos que podem ser atualizados. -->
+                    <div class="department-form-fields">
+                        <!-- Mantém rótulo e entrada do nome juntos. -->
+                        <div class="department-field-group">
+                            <!-- Liga o rótulo ao campo pelo identificador. -->
+                            <label class="form-field" for="edit-department-name">Nome do departamento</label>
+                            <!-- Preenche o nome atual e exige um novo valor. -->
+                            <input id="edit-department-name" name="nome" type="text" maxlength="100" value="{{ nome }}" required>
+                        </div>
+                        <!-- Mantém rótulo e entrada da descrição juntos. -->
+                        <div class="department-field-group">
+                            <!-- Liga o rótulo à área de descrição. -->
+                            <label class="form-field" for="edit-department-description">Descrição do departamento</label>
+                            <!-- Preenche a descrição atual e permite editar várias linhas. -->
+                            <textarea id="edit-department-description" name="descricao" rows="6" placeholder="Descreva as principais responsabilidades da área">{{ descricao }}</textarea>
+                        </div>
+                    </div>
+                    <!-- Agrupa as ações de cancelar ou salvar as mudanças. -->
+                    <div class="department-form-actions">
+                        <!-- Volta à listagem sem aplicar alterações adicionais. -->
+                        <a class="secondary-button" href="{% url 'departamento:pagina' %}">Cancelar</a>
+                        <!-- Envia os novos valores para a view persistir. -->
+                        <button class="primary-button" type="submit">Salvar alterações</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

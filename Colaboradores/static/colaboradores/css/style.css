@@ -1,0 +1,303 @@
+/* Carrega a tipografia usada pelos painéis e formulários de equipe. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+/* Mantém o fundo da área de colaboradores alinhado à paleta do projeto. */
+body.colaboradores-layout { background: #f4f6fa; }
+
+/* Define cores e dimensões compartilhadas pela listagem e formulário. */
+.colaboradores-page {
+    --ink: #172238;
+    --muted: #52627c;
+    --soft-muted: #8a9bb7;
+    --line: #e0e7f0;
+    --blue: #5146ed;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: calc(100% - 260px);
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: 260px;
+    padding: 32px 40px;
+    color: var(--ink);
+    font-family: "Manrope", sans-serif;
+    font-size: 14px;
+}
+
+/* Remove sublinhado padrão para que cada ação use seu próprio estilo. */
+.colaboradores-page a { text-decoration: none; }
+.colaboradores-page button,
+.colaboradores-page input,
+/* Faz seletores e campos herdarem a fonte da página. */
+.colaboradores-page select { font: inherit; }
+.colaboradores-page h1,
+.colaboradores-page h2,
+/* Remove margens padrão para manter espaçamento controlado pelos componentes. */
+.colaboradores-page p { margin: 0; }
+
+/* Alinha o título e as ações do diretório. */
+.colaboradores-page .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+/* Agrupa filtros, exportação e cadastro na mesma faixa. */
+.colaboradores-page .header-actions { display: flex; align-items: center; gap: 10px; }
+/* Une ícone e filtro de ano em um controle compacto. */
+.colaboradores-page .period-control { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; font-size: 13px; font-weight: 700; }
+/* Mantém o seletor integrado ao controle de período. */
+.colaboradores-page .period-control select { border: 0; outline: 0; color: inherit; background: transparent; font-size: inherit; cursor: pointer; }
+/* Destaca a exportação do diretório como ação principal. */
+.colaboradores-page .export-button { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px; border: 1px solid var(--blue); border-radius: 8px; color: #fff; background: var(--blue); font-size: 13px; font-weight: 800; cursor: pointer; }
+/* Mostra interação ao passar o ponteiro pelo botão. */
+.colaboradores-page .export-button:hover { background: #4037d1; }
+
+/* Define destaque e altura do título do diretório. */
+.colaboradores-page h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.7px; }
+/* Diferencia o texto de orientação do título. */
+.colaboradores-page .page-header p { margin-top: 6px; color: var(--muted); font-size: 14px; }
+
+.colaboradores-page .primary-button,
+/* Compartilha tamanho e alinhamento entre ações principais e secundárias. */
+.colaboradores-page .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* Destaca ações de cadastro e salvamento. */
+.colaboradores-page .primary-button { border: 1px solid var(--blue); color: #fff; background: var(--blue); }
+/* Escurece a ação principal durante interação. */
+.colaboradores-page .primary-button:hover { background: #4037d1; }
+/* Mantém cancelar e voltar em hierarquia visual secundária. */
+.colaboradores-page .secondary-button { border: 1px solid #d6dafa; color: var(--blue); background: #f7f7ff; }
+
+/* Distribui os três totais da equipe em colunas comparáveis. */
+.colaboradores-page .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.colaboradores-page .metric-card,
+/* Compartilha superfícies entre indicadores e painel de diretório. */
+.colaboradores-page .panel { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+/* Reserva espaço para cada contagem resumida. */
+.colaboradores-page .metric-card { min-height: 116px; padding: 20px; }
+/* Mantém os nomes dos indicadores em hierarquia secundária. */
+.colaboradores-page .metric-label { display: block; color: var(--muted); font-size: 13px; font-weight: 700; }
+/* Destaca os totais numéricos da equipe. */
+.colaboradores-page .metric-card strong { display: block; margin-top: 14px; color: var(--ink); font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -0.8px; }
+/* Colore a contagem de pessoas ativas com tom positivo. */
+.colaboradores-page .positive-text { color: #00aa71 !important; }
+/* Mantém a contagem de inativos em cor secundária. */
+.colaboradores-page .muted-text { color: var(--muted) !important; }
+
+/* Separa a pesquisa e a lista do restante da página. */
+.colaboradores-page .directory-panel { margin-top: 28px; padding: 24px 24px 0; }
+/* Alinha descrição do diretório e formulário de pesquisa. */
+.colaboradores-page .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-bottom: 20px; }
+/* Define hierarquia dos títulos de painel. */
+.colaboradores-page h2 { font-size: 18px; line-height: 1.3; letter-spacing: -0.2px; }
+/* Diferencia a orientação do título do painel. */
+.colaboradores-page .panel-heading p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+/* Alinha campo de pesquisa e comando de busca. */
+.colaboradores-page .search-form { display: flex; align-items: end; gap: 10px; }
+/* Mantém rótulo acessível sem ocupar espaço visual no cabeçalho. */
+.colaboradores-page .search-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+/* Define o campo que recebe nome ou cargo para a busca. */
+.colaboradores-page .search-form input { width: 260px; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; font-size: 13px; outline: 0; }
+/* Destaca o campo enquanto a pessoa digita. */
+.colaboradores-page .search-form input:focus { border-color: var(--blue); }
+/* Formata o comando de envio da busca. */
+.colaboradores-page .search-button { height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+/* Mostra interação no comando de busca. */
+.colaboradores-page .search-button:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Divide o cabeçalho da primeira linha do diretório. */
+.colaboradores-page .directory-list { border-top: 1px solid #edf0f5; }
+/* Distribui identidade, detalhes, estado e ações em cada pessoa. */
+.colaboradores-page .employee-row { display: grid; grid-template-columns: minmax(260px, 1.6fr) minmax(150px, 1fr) minmax(135px, 1fr) 70px 110px; align-items: center; gap: 18px; min-height: 78px; border-bottom: 1px solid #edf0f5; }
+/* Remove a divisória após a última linha. */
+.colaboradores-page .employee-row:last-child { border-bottom: 0; }
+/* Mantém avatar e dados pessoais juntos na primeira coluna. */
+.colaboradores-page .employee-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* Reserva um círculo para foto ou iniciais do colaborador. */
+.colaboradores-page .employee-avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; object-fit: cover; color: var(--blue); background: #eceeff; font-size: 13px; font-weight: 800; }
+.colaboradores-page .employee-identity strong,
+/* Trunca textos longos para impedir que alterem a largura da linha. */
+.colaboradores-page .employee-identity span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Destaca o nome principal da pessoa. */
+.colaboradores-page .employee-identity strong { font-size: 14px; }
+/* Diferencia o e-mail do nome. */
+.colaboradores-page .employee-identity span { margin-top: 4px; color: var(--muted); font-size: 12px; }
+/* Permite que detalhes encolham dentro das colunas da grade. */
+.colaboradores-page .employee-detail { min-width: 0; }
+/* Regra de estilo aplicada ao seletor: .colaboradores-page .employee-detail strong. */
+.colaboradores-page .employee-detail strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+/* Identifica cargo e telefone antes de seus valores. */
+.colaboradores-page .detail-label { display: block; margin-bottom: 5px; color: var(--soft-muted); font-size: 11px; }
+/* Dá forma compacta aos indicadores ativo e inativo. */
+.colaboradores-page .status { justify-self: start; padding: 6px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+/* Usa estado positivo para uma pessoa ativa. */
+.colaboradores-page .status-active { color: #00aa71; background: #e7fbf3; }
+/* Usa tom de atenção para indicar uma pessoa inativa. */
+.colaboradores-page .status-inactive { color: #a06a15; background: #fff4d8; }
+/* Agrupa editar e excluir no fim de cada linha. */
+.colaboradores-page .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; }
+/* Destaca a navegação de edição do registro. */
+.colaboradores-page .row-actions a { color: var(--blue); }
+/* Remove margens do formulário de exclusão embutido na linha. */
+.colaboradores-page .row-actions form { margin: 0; }
+/* Formata a ação destrutiva para distingui-la da edição. */
+.colaboradores-page .row-actions form button.delete-link { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 7px 12px; border: 1px solid #fecdd3; border-radius: 8px; color: #be123c; background: #fff1f2; cursor: pointer; font: inherit; line-height: 1; appearance: none; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+/* Intensifica a aparência de alerta durante a interação. */
+.colaboradores-page .row-actions form button.delete-link:hover { border-color: #fda4af; color: #9f1239; background: #ffe4e6; }
+
+/* Ajusta a ação destrutiva para continuar legível no tema escuro. */
+html[data-app-theme="dark"] .colaboradores-page .row-actions form button.delete-link {
+    color: #ffffff !important;
+    background: #160d12 !important;
+    border-color: #6b263d !important;
+}
+
+/* Reforça o estado de interação da exclusão no tema escuro. */
+html[data-app-theme="dark"] .colaboradores-page .row-actions form button.delete-link:hover {
+    color: #ffffff !important;
+    background: #2b111b !important;
+    border-color: #fb7185 !important;
+}
+
+/* Centraliza orientação quando a busca não encontra registros. */
+.colaboradores-page .empty-state { display: grid; justify-items: center; gap: 10px; padding: 48px 20px; text-align: center; }
+/* Destaca o título do estado vazio. */
+.colaboradores-page .empty-state strong { font-size: 16px; }
+/* Mantém a orientação em hierarquia secundária. */
+.colaboradores-page .empty-state span { color: var(--muted); font-size: 13px; }
+/* Limita e centraliza o formulário de colaborador. */
+.colaboradores-page .form-panel { width: min(100%, 860px); margin: 2px auto 0; align-self: center; padding: 24px; }
+/* Distribui os campos do cadastro em duas colunas. */
+.colaboradores-page .employee-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin-top: 22px; }
+/* Mantém rótulo, campo e validação em um grupo compacto. */
+.colaboradores-page .form-field { display: grid; align-content: start; gap: 7px; min-width: 0; color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1.25; }
+/* Reserva altura igual para rótulos e mantém campos alinhados. */
+.colaboradores-page .field-label { display: block; min-height: 16px; }
+.colaboradores-page .form-field-nome,
+.colaboradores-page .form-field-cpf,
+.colaboradores-page .form-field-status,
+.colaboradores-page .form-field-salario_cargo,
+/* Faz os campos principais e ações ocuparem a largura completa. */
+.colaboradores-page .form-actions { grid-column: 1 / -1; }
+.colaboradores-page .form-field input,
+/* Padroniza altura, borda e tipografia dos controles. */
+.colaboradores-page .form-field select { box-sizing: border-box; width: 100%; height: 42px; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; outline: 0; font-size: 13px; line-height: 1.2; }
+/* Mantém o valor derivado legível mesmo sem permitir edição direta. */
+.colaboradores-page .form-field input:disabled { color: var(--ink); background: #f6f8fb; opacity: 1; }
+/* Ajusta o espaço interno do seletor de arquivo. */
+.colaboradores-page .form-field input[type="file"] { padding: 8px 12px; }
+.colaboradores-page .form-field input:focus,
+/* Destaca o controle que está sendo preenchido. */
+.colaboradores-page .form-field select:focus { border-color: var(--blue); }
+/* Mantém mensagens de validação visíveis junto aos campos. */
+.colaboradores-page .form-errors { color: #c53c3c; font-size: 12px; }
+/* Empilha visualização da foto e seleção de arquivo. */
+.colaboradores-page .photo-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+/* Reserva uma janela fixa para pré-visualização da foto atual. */
+.colaboradores-page .current-photo { position: relative; display: grid; place-items: center; width: 100%; height: 148px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; color: var(--soft-muted); background: #f6f8fb; font-size: 12px; }
+/* Ajusta a imagem para caber na prévia sem distorção. */
+.colaboradores-page .current-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 148px; object-fit: contain; }
+/* Posiciona um botão de ampliação sobre a prévia da foto. */
+.colaboradores-page .photo-expand { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(255,255,255,.75); border-radius: 6px; color: #fff; background: rgba(22, 35, 57, .82); cursor: pointer; font-size: 21px; line-height: 1; }
+/* Mostra foco e hover no botão de ampliação da imagem. */
+.colaboradores-page .photo-expand:hover, .colaboradores-page .photo-expand:focus-visible { background: var(--blue); outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; }
+/* Centraliza o aviso mostrado quando não há foto disponível. */
+.colaboradores-page .photo-placeholder { padding: 12px; text-align: center; }
+/* Agrupa o seletor de arquivo e a ação de limpar foto. */
+.colaboradores-page .photo-upload { display: grid; align-content: start; gap: 7px; min-width: 0; }
+/* Identifica o controle de envio da foto. */
+.colaboradores-page .upload-label { color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1.25; }
+/* Garante que o seletor de arquivo ocupe a largura do contêiner. */
+.colaboradores-page .photo-upload input[type="file"] { width: 100%; min-height: 42px; padding: 8px 12px; }
+/* Alinha a opção de limpar a foto atual. */
+.colaboradores-page .photo-clear { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--blue); font-size: 12px; font-weight: 700; cursor: pointer; }
+/* Mantém o checkbox de limpeza compacto. */
+.colaboradores-page .photo-clear input { width: 14px; height: 14px; margin: 0; }
+/* Alinha ações do formulário no final da área editável. */
+.colaboradores-page .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2px; padding-top: 2px; }
+/* Esconde o modal quando a prévia ampliada não está aberta. */
+.photo-modal[hidden] { display: none; }
+/* Cobre a janela e centraliza a imagem ampliada sobre a página. */
+.photo-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 32px; background: rgba(8, 15, 27, .92); }
+/* Mantém a foto dentro da tela sem distorcer sua proporção. */
+.photo-modal img { display: block; max-width: min(100%, 1200px); max-height: calc(100vh - 64px); object-fit: contain; }
+/* Posiciona um controle claro para fechar a imagem ampliada. */
+.photo-modal-close { position: absolute; top: 18px; right: 22px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 6px; color: #fff; background: rgba(22, 35, 57, .8); cursor: pointer; font-size: 28px; line-height: 1; }
+/* Dá destaque ao controle de fechar durante foco ou interação. */
+.photo-modal-close:hover, .photo-modal-close:focus-visible { background: var(--blue); outline: 2px solid #fff; outline-offset: 2px; }
+/* Impede a página de rolar enquanto a foto está ampliada. */
+.photo-modal-open { overflow: hidden; }
+
+/* Simplifica as colunas da lista quando a largura disponível diminui. */
+@media (max-width: 1100px) {
+    /* Reduz o número de colunas para preservar espaço para os dados principais. */
+    .colaboradores-page .employee-row { grid-template-columns: minmax(220px, 1.5fr) 1fr 70px 100px; }
+    /* Oculta o telefone antes que as colunas fiquem comprimidas. */
+    .colaboradores-page .employee-row .employee-detail:nth-child(3) { display: none; }
+}
+
+/* Ajusta navegação e cabeçalho para tablets e janelas mais estreitas. */
+@media (max-width: 820px) {
+    /* Reduz margens e largura da área principal junto à barra lateral. */
+    .colaboradores-page { max-width: calc(100% - 160px); margin-left: 160px; padding: 28px 24px; }
+    /* Empilha título e busca para evitar aperto horizontal. */
+    .colaboradores-page .panel-heading { flex-direction: column; }
+    /* Faz a busca ocupar a largura do cabeçalho. */
+    .colaboradores-page .search-form { width: 100%; }
+    /* Permite que o campo cresça no espaço disponível. */
+    .colaboradores-page .search-form input { flex: 1; width: auto; }
+}
+
+/* Empilha conteúdo e ações para telas de celular. */
+@media (max-width: 620px) {
+    /* Retira o recuo lateral da navegação fixa e reduz margens da página. */
+    .colaboradores-page { max-width: none; margin-left: 0; padding: 24px 14px 40px; }
+    /* Empilha título e ações no cabeçalho móvel. */
+    .colaboradores-page .page-header { flex-direction: column; gap: 16px; }
+    /* Permite que os controles quebrem em linhas. */
+    .colaboradores-page .header-actions { width: 100%; flex-wrap: wrap; }
+    .colaboradores-page .header-actions .period-control,
+    .colaboradores-page .header-actions .export-button,
+    /* Faz cada ação ocupar uma linha inteira em telas estreitas. */
+    .colaboradores-page .header-actions .primary-button { flex: 1 1 100%; }
+    /* Empilha os indicadores em uma única coluna. */
+    .colaboradores-page .metric-grid { grid-template-columns: 1fr; gap: 12px; }
+    /* Reduz a altura dos indicadores no celular. */
+    .colaboradores-page .metric-card { min-height: 100px; }
+    /* Reduz o espaço interno do diretório na tela estreita. */
+    .colaboradores-page .directory-panel { padding: 18px 14px 0; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .search-form. */
+    .colaboradores-page .search-form { flex-wrap: wrap; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .search-form input. */
+    .colaboradores-page .search-form input { min-width: 0; width: 100%; flex: 1 1 100%; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .employee-row. */
+    .colaboradores-page .employee-row { grid-template-columns: 1fr auto; gap: 10px; padding: 14px 0; }
+    .colaboradores-page .employee-detail,
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .status. */
+    .colaboradores-page .status { display: none; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .row-actions. */
+    .colaboradores-page .row-actions { grid-column: 2; grid-row: 1; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .employee-form. */
+    .colaboradores-page .employee-form { grid-template-columns: 1fr; }
+    .colaboradores-page .form-field-nome,
+    .colaboradores-page .form-field-cpf,
+    .colaboradores-page .form-field-status,
+    .colaboradores-page .form-field-salario_cargo,
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .form-actions. */
+    .colaboradores-page .form-actions { grid-column: auto; }
+    /* Regra de estilo aplicada ao seletor: .colaboradores-page .photo-layout. */
+    .colaboradores-page .photo-layout { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,163 @@
+<!-- Ativa a busca dos arquivos estáticos pelo Django. -->
+{% load static %}
+<!DOCTYPE html>
+<!-- Declara um documento HTML moderno. -->
+<html lang="pt-br">
+<!-- Guarda metadados e folhas de estilo antes do conteúdo da página. -->
+<head>
+	<!-- Permite exibir corretamente caracteres acentuados. -->
+	<meta charset="UTF-8">
+	<!-- Identifica a página de detalhes na aba do navegador. -->
+	<title>Detalhe do Candidato</title>
+	<!-- Carrega estilos usados pela área de recrutamento. -->
+	<link rel="stylesheet" href="{% static 'recrutamento/css/style.css' %}?v=7">
+	<!-- Reutiliza a navegação lateral compartilhada pelo dashboard. -->
+	<link rel="stylesheet" href="{% static 'dashboard/css/site-nav.css' %}?v=8">
+</head>
+<!-- Inicia o conteúdo visível para a pessoa. -->
+<body class="candidate-detail-page">
+	<!-- Reutiliza a barra lateral compartilhada entre as telas. -->
+	{% include 'components/sidebar.html' %}
+
+	<!-- Marca a região principal dos detalhes do candidato. -->
+	<main>
+		<!-- Apresenta título, contexto e ação de impressão. -->
+		<header>
+			<!-- Nomeia a página de detalhes. -->
+			<h1>Detalhe do Candidato</h1>
+			<!-- Resume o propósito informado para esta tela. -->
+			<p>Triagem avançada baseada em score e habilidades de engenharia.</p>
+			<!-- Abre o diálogo de impressão para salvar ou imprimir a página. -->
+			<button type="button" id="exportar-relatorio">Exportar Relatório</button>
+		</header>
+
+			<!-- Resume dados de contato e histórico do candidato selecionado. -->
+			<section class="candidate-detail-profile" aria-label="Resumo do candidato">
+			<!-- Cabeçalho da página ou de uma seção. -->
+			<header>
+				<!-- Elemento <p> usado na estrutura da interface. -->
+				<p>{{ candidato.nome|default:''|slice:':'|upper }}</p>
+				<!-- Elemento <h2> usado na estrutura da interface. -->
+				<h2>{{ candidato.nome|default:'' }}</h2>
+				<!-- Elemento <p> usado na estrutura da interface. -->
+				<p>Candidato a {{ candidato.cargo.nome|default:'' }}</p>
+			</header>
+
+			<!-- Apresenta pares de rótulo e valor para os dados pessoais. -->
+			<dl>
+				<!-- Elemento <dt> usado na estrutura da interface. -->
+				<dt>E-mail</dt>
+				<!-- Elemento <dd> usado na estrutura da interface. -->
+				<dd>{{ candidato.email|default:'' }}</dd>
+				<!-- Elemento <dt> usado na estrutura da interface. -->
+				<dt>Telefone</dt>
+				<!-- Elemento <dd> usado na estrutura da interface. -->
+				<dd>{{ candidato.telefone|default:'' }}</dd>
+				<!-- Elemento <dt> usado na estrutura da interface. -->
+				<dt>Pretensão salarial</dt>
+				<!-- Elemento <dd> usado na estrutura da interface. -->
+				<dd>R$ {{ candidato.pretensao_salarial|default:'' }}</dd>
+			</dl>
+
+			<!-- Elemento <h3> usado na estrutura da interface. -->
+			<h3>Sumário</h3>
+			<!-- Elemento <p> usado na estrutura da interface. -->
+			<p>{{ candidato.resumo|default:'' }}</p>
+		</section>
+
+		<!-- Reserva a área de avaliação profissional complementar. -->
+		<section aria-label="Avaliação profissional">
+			<!-- Cabeçalho da página ou de uma seção. -->
+			<header>
+				<!-- Elemento <h2> usado na estrutura da interface. -->
+				<h2></h2>
+				<!-- Elemento <p> usado na estrutura da interface. -->
+				<p></p>
+			</header>
+
+			<!-- Nomeia a lista de competências que a tela pretende exibir. -->
+			<h3>Principais competências</h3>
+			<!-- Elemento <ul> usado na estrutura da interface. -->
+			<ul>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+				<!-- Elemento <li> usado na estrutura da interface. -->
+				<li></li>
+			</ul>
+
+			<!-- Elemento <hr> usado na estrutura da interface. -->
+			<hr>
+
+			<!-- Reserva o espaço para experiências profissionais. -->
+			<section>
+				<!-- Elemento <h3> usado na estrutura da interface. -->
+				<h3>Histórico Profissional</h3>
+				<!-- Elemento <article> usado na estrutura da interface. -->
+				<article>
+					<!-- Elemento <h4> usado na estrutura da interface. -->
+					<h4></h4>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+				</article>
+				<!-- Elemento <article> usado na estrutura da interface. -->
+				<article>
+					<!-- Elemento <h4> usado na estrutura da interface. -->
+					<h4></h4>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+				</article>
+			</section>
+
+			<!-- Reserva o espaço para formação acadêmica. -->
+			<section>
+				<!-- Elemento <h3> usado na estrutura da interface. -->
+				<h3>Formação Acadêmica</h3>
+				<!-- Elemento <article> usado na estrutura da interface. -->
+				<article>
+					<!-- Elemento <h4> usado na estrutura da interface. -->
+					<h4></h4>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+					<!-- Elemento <p> usado na estrutura da interface. -->
+					<p></p>
+				</article>
+			</section>
+
+			<!-- Reúne ações finais para o candidato quando há registro selecionado. -->
+			<footer>
+				<!-- Só oferece ações quando a view encontrou um candidato. -->
+				{% if candidato %}
+				<!-- Envia POST para rejeitar o candidato após confirmação. -->
+				<form method="post" action="{% url 'vagas:rejeitar_candidato' candidato.pk %}" onsubmit="return confirm('Deseja realmente rejeitar este candidato?');">
+					<!-- Protege a ação contra requisições falsas. -->
+					{% csrf_token %}<button type="submit">Rejeitar Candidato</button>
+				</form>
+				<!-- Converte o candidato em colaborador no fluxo atual. -->
+				<a href="{% url 'vagas:cadastrar_colaborador' candidato.pk %}">Cadastrar como colaborador</a>
+				<!-- Fecha a condição de existência do candidato. -->
+				{% endif %}
+			</footer>
+		</section>
+	</main>
+
+	<!-- Usa o diálogo do navegador para imprimir ou salvar esta tela. -->
+	<script>
+		// Associa o botão à ação nativa de impressão.
+		document.querySelector('#exportar-relatorio').addEventListener('click', () => window.print());
+	</script>
+</body>
+</html>
