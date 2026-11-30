@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 # `render` monta uma página, `redirect` muda de endereço e `get_object_or_404` procura um registro com resposta 404.
 from django.shortcuts import render, redirect, get_object_or_404
 # Estas funções comparam senhas guardadas e transformam novas senhas em valores protegidos.
@@ -37,21 +40,25 @@ def index(request):
 
 
 # Mostra o cadastro e salva uma nova conta quando o formulário é válido.
+
 def cadastrar(request):
-	# Usa dados enviados no POST; sem POST, cria um formulário vazio.
-	form = CadastrarUsuarioForm(request.POST or None)
-	# Só salva quando a requisição enviou dados e todos os campos passaram na validação.
-	if request.method == 'POST' and form.is_valid():
-		# Cria o objeto sem gravá-lo ainda para proteger a senha primeiro.
-		usuario = form.save(commit=False)
-		# Guarda a senha em formato protegido em vez de texto legível.
-		usuario.password = make_password(usuario.password)
-		# Grava a conta pronta no banco de dados.
-		usuario.save()
-		# Leva a pessoa à tela de login depois do cadastro.
-		return redirect('login')
-	# Mostra novamente o formulário, inclusive erros, quando não foi salvo.
-	return render(request, 'login/cadastrar.html', {'form': form})
+    form = CadastrarUsuarioForm(request.POST or None)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            try:
+                usuario = form.save(commit=False)
+                usuario.password = make_password(usuario.password)
+                usuario.save()
+
+                return redirect('login')
+
+            except Exception:
+                logger.exception("ERRO AO CADASTRAR USUARIO")
+                raise
+
+    return render(request, 'login/cadastrar.html', {'form': form})
+
 
 
 # Confere as credenciais enviadas e abre uma sessão para uma conta válida.
