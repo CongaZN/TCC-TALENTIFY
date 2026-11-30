@@ -30,6 +30,8 @@ if not SECRET_KEY:
 
 # Lê domínios permitidos e remove entradas vazias ou espaços extras.
 ALLOWED_HOSTS = [
+    "tcc-talentify-production.up.railway.app",
+] + [
     host.strip()
     for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
     if host.strip()
@@ -39,7 +41,10 @@ if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured(
         'Defina DJANGO_ALLOWED_HOSTS com os domínios permitidos em produção.'
     )
-
+    
+CSRF_TRUSTED_ORIGINS = [
+    "https://tcc-talentify-production.up.railway.app",
+]
 # Registra recursos nativos do Django e aplicativos próprios do sistema.
 INSTALLED_APPS = [
     'django.contrib.admin',
